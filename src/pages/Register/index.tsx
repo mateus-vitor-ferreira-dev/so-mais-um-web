@@ -183,29 +183,51 @@ export default function Register({ initialMode = 'register' }) {
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
         {isRegister && (
           <Field>
-            <Label>Nome completo</Label>
-            <Input {...register('name')} placeholder="Ex: João da Silva" $error={!!errors.name} />
-            {errors.name && <ErrorMsg>{errors.name.message}</ErrorMsg>}
+            <Label htmlFor="auth-name">Nome completo</Label>
+            <Input
+              {...register('name')}
+              id="auth-name"
+              placeholder="Ex: João da Silva"
+              $error={!!errors.name}
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? 'auth-name-error' : undefined}
+            />
+            {errors.name && <ErrorMsg id="auth-name-error">{errors.name.message}</ErrorMsg>}
           </Field>
         )}
 
         <Field>
-          <Label>E-mail</Label>
-          <Input {...register('email')} type="email" placeholder="seu@email.com" $error={!!errors.email} />
-          {errors.email && <ErrorMsg>{errors.email.message}</ErrorMsg>}
+          <Label htmlFor="auth-email">E-mail</Label>
+          <Input
+            {...register('email')}
+            id="auth-email"
+            type="email"
+            placeholder="seu@email.com"
+            $error={!!errors.email}
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'auth-email-error' : undefined}
+          />
+          {errors.email && <ErrorMsg id="auth-email-error">{errors.email.message}</ErrorMsg>}
         </Field>
 
         {isRegister && (
           <Field>
-            <Label>Telefone</Label>
+            <Label htmlFor="auth-phone">Telefone</Label>
             <Controller
               name="phone"
               control={control}
               render={({ field }) => (
-                <PhoneInput {...field} value={field.value ?? ''} error={!!errors.phone} />
+                <PhoneInput
+                  {...field}
+                  id="auth-phone"
+                  value={field.value ?? ''}
+                  error={!!errors.phone}
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? 'auth-phone-error' : undefined}
+                />
               )}
             />
-            {errors.phone && <ErrorMsg>{errors.phone.message}</ErrorMsg>}
+            {errors.phone && <ErrorMsg id="auth-phone-error">{errors.phone.message}</ErrorMsg>}
           </Field>
         )}
 
@@ -213,34 +235,43 @@ export default function Register({ initialMode = 'register' }) {
           // Cadastro: senha e confirmação lado a lado
           <Row>
             <Field>
-              <Label>Senha</Label>
+              <Label htmlFor="auth-password">Senha</Label>
               <PasswordInput
                 {...register('password')}
+                id="auth-password"
                 placeholder="Mín. 6 caracteres"
                 $error={!!errors.password}
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? 'auth-password-error' : undefined}
               />
-              {errors.password && <ErrorMsg>{errors.password.message}</ErrorMsg>}
+              {errors.password && <ErrorMsg id="auth-password-error">{errors.password.message}</ErrorMsg>}
             </Field>
             <Field>
-              <Label>Confirmar</Label>
+              <Label htmlFor="auth-confirm-password">Confirmar</Label>
               <PasswordInput
                 {...register('confirmPassword')}
+                id="auth-confirm-password"
                 placeholder="Repita a senha"
                 $error={!!errors.confirmPassword}
+                aria-invalid={!!errors.confirmPassword}
+                aria-describedby={errors.confirmPassword ? 'auth-confirm-password-error' : undefined}
               />
-              {errors.confirmPassword && <ErrorMsg>{errors.confirmPassword.message}</ErrorMsg>}
+              {errors.confirmPassword && <ErrorMsg id="auth-confirm-password-error">{errors.confirmPassword.message}</ErrorMsg>}
             </Field>
           </Row>
         ) : (
           // Login: senha em campo único com link "Esqueci a senha"
           <Field>
-            <Label>Senha</Label>
+            <Label htmlFor="auth-password">Senha</Label>
             <PasswordInput
               {...register('password')}
+              id="auth-password"
               placeholder="Sua senha"
               $error={!!errors.password}
+              aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? 'auth-password-error' : undefined}
             />
-            {errors.password && <ErrorMsg>{errors.password.message}</ErrorMsg>}
+            {errors.password && <ErrorMsg id="auth-password-error">{errors.password.message}</ErrorMsg>}
             <ForgotLink type="button" onClick={() => navigate('/esqueci-senha')}>
               Esqueci minha senha
             </ForgotLink>
@@ -250,8 +281,9 @@ export default function Register({ initialMode = 'register' }) {
         {/* Seleção de modalidades — apenas no cadastro */}
         {isRegister && (
           <Field>
-            <Label>Modalidades que você joga</Label>
+            <Label htmlFor="auth-modalities">Modalidades que você joga</Label>
             <SportSelect
+              id="auth-modalities"
               sports={sports}
               value={modalities}
               onChange={setModalities}

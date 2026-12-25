@@ -74,7 +74,7 @@ export const LeftCenter = styled.div`
   padding-bottom: 80px;
 `
 
-export const Headline = styled.h1`
+export const Headline = styled.h2`
   font-size: 2.6rem;
   font-weight: ${({ theme }) => theme.fontWeights.bold};
   color: #fff; margin: 0; line-height: 1.15;
@@ -246,7 +246,7 @@ export const LeftQuote = styled.p`
 
 /* ── Right panel ─────────────────────────────────────────────────────────── */
 
-export const RightPanel = styled.div`
+export const RightPanel = styled.main`
   flex: 1;
   /* Sem isto, o item flex não encolhe abaixo da largura mínima do conteúdo, e
      a 360px o cartão passava 20px da borda (#511). */
