@@ -13,6 +13,8 @@ import PlanGate from './index'
 const assinatura = vi.hoisted(() => ({
   estado: { loading: false, temFuncionalidade: () => true } as {
     loading: boolean
+    erro?: boolean
+    tentarNovamente?: () => void
     temFuncionalidade: (funcionalidade: string) => boolean
   },
 }))
@@ -85,5 +87,27 @@ describe('PlanGate — verificando', () => {
     // Mostrar e retirar meio segundo depois é pior do que segurar por um instante.
     expect(screen.queryByText('lista de produtos')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(/verificando seu plano/i)
+  })
+})
+
+describe('PlanGate — falha ao verificar', () => {
+  it('explica a falha e tenta de novo, sem tratar como outro plano', async () => {
+    const tentarNovamente = vi.fn()
+    assinatura.estado = {
+      loading: false,
+      erro: true,
+      tentarNovamente,
+      temFuncionalidade: () => false,
+    }
+    const { user } = renderWithProviders(
+      <PlanGate funcionalidade="ESTOQUE"><p>lista de produtos</p></PlanGate>,
+    )
+
+    expect(screen.getByText(/não foi possível verificar seu plano agora/i)).toBeInTheDocument()
+    expect(screen.queryByText(/faz parte de outro plano/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ver planos' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(tentarNovamente).toHaveBeenCalled()
   })
 })

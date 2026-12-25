@@ -14,19 +14,22 @@ vi.mock('react-router-dom', async () => {
   return { ...real, useNavigate: () => navigate }
 })
 
-vi.mock('../../../services/subscriptionService')
 vi.mock('../../../services/ownerService')
 // A agenda do dia tem teste próprio; aqui ela só não pode sair pela rede.
 vi.mock('../../../components/TempoNaAgenda', () => ({ default: () => null }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }))
 
-const temFuncionalidade = vi.fn()
-vi.mock('../../../hooks/useSubscription', () => ({ useSubscription: () => ({ temFuncionalidade }) }))
+const assinatura = vi.hoisted(() => ({
+  sub: null as SubscriptionStatus | null,
+  loading: false,
+  erro: false,
+  tentarNovamente: vi.fn(),
+  temFuncionalidade: vi.fn(),
+}))
+vi.mock('../../../hooks/useSubscription', () => ({ useSubscription: () => assinatura }))
 
-import { subscriptionService } from '../../../services/subscriptionService'
 import { ownerService } from '../../../services/ownerService'
 
-const getStatus = vi.mocked(subscriptionService.getStatus)
 const getStats = vi.mocked(ownerService.getStats)
 
 const pro: Plan = {
@@ -47,12 +50,15 @@ beforeEach(() => {
   // real de quem vê os próximos passos — e a razão de o estado dos passos sair
   // do `usage`, e não daqui.
   getStats.mockResolvedValue(null as never)
-  temFuncionalidade.mockReturnValue(false)
+  assinatura.sub = null
+  assinatura.loading = false
+  assinatura.erro = false
+  assinatura.temFuncionalidade.mockReturnValue(false)
 })
 
 describe('Dashboard do dono, sem assinatura (#404)', () => {
   it('mostra os próximos passos no lugar da caixa que só apontava para /owner/plans', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 0, estabelecimentos: 0 }))
+    assinatura.sub = semPlano({ quadras: 0, estabelecimentos: 0 })
     renderWithProviders(<OwnerDashboard />)
 
     expect(await screen.findByText('Próximos passos')).toBeInTheDocument()
@@ -72,7 +78,7 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
   })
 
   it('nada cadastrado deixa os três passos pendentes', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 0, estabelecimentos: 0 }))
+    assinatura.sub = semPlano({ quadras: 0, estabelecimentos: 0 })
     renderWithProviders(<OwnerDashboard />)
 
     const espaco = await screen.findByRole('button', { name: /Cadastre seu espaço/ })
@@ -83,7 +89,7 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
   })
 
   it('o que já existe aparece feito, e diz quantos são', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 3, estabelecimentos: 1 }))
+    assinatura.sub = semPlano({ quadras: 3, estabelecimentos: 1 })
     renderWithProviders(<OwnerDashboard />)
 
     const espaco = await screen.findByRole('button', { name: /Cadastre seu espaço/ })
@@ -101,7 +107,7 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
   })
 
   it('o estado dos passos vem do usage, e não das estatísticas que o 403 zera', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 2, estabelecimentos: 1 }))
+    assinatura.sub = semPlano({ quadras: 2, estabelecimentos: 1 })
     getStats.mockRejectedValue(new Error('403'))
     renderWithProviders(<OwnerDashboard />)
 
@@ -110,7 +116,7 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
   })
 
   it('cada passo leva à tela onde ele se resolve', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 0, estabelecimentos: 0 }))
+    assinatura.sub = semPlano({ quadras: 0, estabelecimentos: 0 })
     const { user } = renderWithProviders(<OwnerDashboard />)
 
     await user.click(await screen.findByRole('button', { name: /Cadastre seu espaço/ }))
@@ -126,7 +132,7 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
   })
 
   it('o caminho para assinar continua a um clique na coluna da esquerda', async () => {
-    getStatus.mockResolvedValue(semPlano({ quadras: 0, estabelecimentos: 0 }))
+    assinatura.sub = semPlano({ quadras: 0, estabelecimentos: 0 })
     const { user } = renderWithProviders(<OwnerDashboard />)
 
     await user.click(await screen.findByRole('button', { name: /Ver planos e assinar/ }))
@@ -136,13 +142,13 @@ describe('Dashboard do dono, sem assinatura (#404)', () => {
 
 describe('Dashboard do dono, com assinatura (#404)', () => {
   it('continua mostrando o que o plano abre, e não os próximos passos', async () => {
-    getStatus.mockResolvedValue({
+    assinatura.sub = {
       status: 'active',
       currentPeriodEnd: '2026-10-01T12:00:00.000Z',
       plan: pro,
       usage: { quadras: 6, estabelecimentos: 2 },
-    })
-    temFuncionalidade.mockReturnValue(true)
+    }
+    assinatura.temFuncionalidade.mockReturnValue(true)
     getStats.mockResolvedValue({
       totalPlaces: 2,
       totalCourts: 6,
@@ -156,5 +162,18 @@ describe('Dashboard do dono, com assinatura (#404)', () => {
     expect(screen.queryByText('Próximos passos')).not.toBeInTheDocument()
 
     await waitFor(() => expect(screen.getByText('Só+1 Pro')).toBeInTheDocument())
+  })
+})
+
+describe('Dashboard do dono, falha ao verificar a assinatura', () => {
+  it('não apresenta ESTATISTICAS como parte de outro plano e permite tentar de novo', async () => {
+    assinatura.erro = true
+    const { user } = renderWithProviders(<OwnerDashboard />)
+
+    expect(screen.queryByText(/Estatísticas do espaço fazem parte de outro plano/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/Não foi possível verificar seu plano agora/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(assinatura.tentarNovamente).toHaveBeenCalled()
   })
 })

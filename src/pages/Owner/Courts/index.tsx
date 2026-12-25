@@ -87,7 +87,7 @@ type FormValues = yup.InferType<typeof schema>
 export default function OwnerCourts() {
   const { placeId } = useParams<{ placeId: string }>()
   const navigate = useNavigate()
-  const { sub, isActive, loading: subLoading, podeAlterar } = useSubscription()
+  const { sub, isActive, loading: subLoading, erro: subErro, tentarNovamente, podeAlterar } = useSubscription()
 
   const [place, setPlace]       = useState<Place | null>(null)
   const [courts, setCourts]     = useState<Court[]>([])
@@ -318,7 +318,7 @@ export default function OwnerCourts() {
           Nova Quadra
         </NewBtn>
       </PageActions>
-      <SubscriptionGate isActive={isActive} loading={subLoading} sub={sub}>
+      <SubscriptionGate isActive={isActive} loading={subLoading} erro={subErro} tentarNovamente={tentarNovamente} sub={sub}>
         <BackBtn onClick={() => navigate('/owner/places')}>
           <ArrowLeft size={15} />
           Voltar

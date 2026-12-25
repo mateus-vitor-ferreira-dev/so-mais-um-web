@@ -106,6 +106,10 @@ export function useSubscription(): {
   sub: SubscriptionStatus | null
   isActive: boolean
   loading: boolean
+  /** A consulta falhou; não confundir com a resposta válida `inactive`. */
+  erro: boolean
+  /** Repete a consulta depois de uma falha transitória. */
+  tentarNovamente: () => void
   /**
    * Pode gravar? **Leitura é livre; escrita exige assinatura em dia.**
    *
@@ -131,13 +135,23 @@ export function useSubscription(): {
   const { user } = useAuth()
   const [sub, setSub] = useState<SubscriptionStatus | null>(null)
   const [loading, setLoading] = useState(true)
+  const [erro, setErro] = useState(false)
 
-  useEffect(() => {
+  const carregar = useCallback(() => {
+    setLoading(true)
+    setErro(false)
     subscriptionService.getStatus()
       .then(setSub)
-      .catch(() => setSub({ status: 'inactive', currentPeriodEnd: null }))
+      .catch(() => {
+        setSub(null)
+        setErro(true)
+      })
       .finally(() => setLoading(false))
   }, [])
+
+  useEffect(() => {
+    carregar()
+  }, [carregar])
 
   const ehAdmin = user?.role === 'ADMIN'
 
@@ -160,6 +174,8 @@ export function useSubscription(): {
     sub,
     isActive,
     loading,
+    erro,
+    tentarNovamente: carregar,
     podeAlterar: isActive && !loading,
     funcionalidades,
     temFuncionalidade,

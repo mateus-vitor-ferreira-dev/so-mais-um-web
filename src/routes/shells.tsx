@@ -139,7 +139,7 @@ export function AdminPanelLayout() {
 /** Layout do painel do owner, com o menu que depende do papel e do plano. */
 export function OwnerPanelLayout() {
   const { user } = useAuth()
-  const { temFuncionalidade, loading } = useSubscription()
+  const { temFuncionalidade, loading, erro } = useSubscription()
   const pendentes = useSolicitacoesPendentes('minhas')
 
   // `ownerNavItems` monta um array novo a cada chamada; sem o memo, o layout
@@ -150,12 +150,11 @@ export function OwnerPanelLayout() {
   // instante, e quem clicar antes da hora encontra o portão da própria página.
   const navItems = useMemo(
     () => comContador(
-      ownerNavItems(user?.role, loading ? undefined : temFuncionalidade),
+      ownerNavItems(user?.role, loading || erro ? undefined : temFuncionalidade),
       '/owner/requests',
       pendentes,
     ),
-    [user?.role, loading, temFuncionalidade, pendentes],
+    [user?.role, loading, erro, temFuncionalidade, pendentes],
   )
   return <DashboardLayout navItems={navItems} tagline="Painel do Dono" accent="warning" />
 }
-

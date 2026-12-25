@@ -19,6 +19,8 @@ const ROTA_ASSINATURA = '/owner/plans'
 export interface SubscriptionGateProps {
   isActive: boolean
   loading: boolean
+  erro?: boolean
+  tentarNovamente?: () => void
   /**
    * Assinatura crua, só para o aviso de atraso. Opcional: sem ela o componente
    * continua funcionando, apenas sem avisar quem está em `past_due`.
@@ -60,7 +62,14 @@ export interface SubscriptionGateProps {
  *  3. **em atraso, dentro da tolerância** — faixa avisando quantos dias restam.
  *     Nada bloqueado, nem aqui nem no servidor.
  */
-export default function SubscriptionGate({ isActive, loading, sub, children }: SubscriptionGateProps) {
+export default function SubscriptionGate({
+  isActive,
+  loading,
+  erro = false,
+  tentarNovamente,
+  sub,
+  children,
+}: SubscriptionGateProps) {
   const navigate = useNavigate()
 
   if (loading) {
@@ -76,6 +85,23 @@ export default function SubscriptionGate({ isActive, loading, sub, children }: S
           </Carregando>
         </Overlay>
       </div>
+    )
+  }
+
+  if (erro && !isActive) {
+    return (
+      <>
+        <Aviso role="alert">
+          <AlertTriangle size={16} />
+          <AvisoTexto>
+            Não foi possível verificar seu plano agora. Tente novamente para confirmar seu acesso.
+          </AvisoTexto>
+          <AvisoBtn type="button" onClick={tentarNovamente}>
+            Tentar de novo
+          </AvisoBtn>
+        </Aviso>
+        {children}
+      </>
     )
   }
 

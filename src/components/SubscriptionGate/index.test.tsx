@@ -12,7 +12,7 @@
  * em dia, o conteúdo continua visível e clicável** — é o que a API faz, já que
  * o `requireActiveSubscription` só existe nos verbos de escrita.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { renderWithProviders, screen } from '../../test/render'
 import SubscriptionGate from './index'
 import type { SubscriptionStatus } from '../../types/api'
@@ -78,6 +78,29 @@ describe('SubscriptionGate — sem assinatura', () => {
     // "Só+1 Pro" estava fixo no componente. O plano vem do banco desde a #118,
     // e com a grade da #112 deixa de ser um só.
     expect(screen.queryByText(/Só\+1 Pro/)).not.toBeInTheDocument()
+  })
+})
+
+describe('SubscriptionGate — falha ao verificar', () => {
+  it('mantém o conteúdo visível e oferece nova tentativa sem falar em assinatura ativa', async () => {
+    const tentarNovamente = vi.fn()
+    const { user } = renderWithProviders(
+      <SubscriptionGate
+        isActive={false}
+        loading={false}
+        erro
+        tentarNovamente={tentarNovamente}
+      >
+        {conteudo}
+      </SubscriptionGate>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Criar quadra' })).toBeVisible()
+    expect(screen.getByText(/não foi possível verificar seu plano agora/i)).toBeInTheDocument()
+    expect(screen.queryByText(/precisa de uma assinatura ativa/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(tentarNovamente).toHaveBeenCalled()
   })
 })
 

@@ -37,7 +37,7 @@ const STATUS_LABEL = { OPEN: 'Aberto', CLOSED: 'Fechado' }
 export default function OwnerPlaces() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const { sub, isActive, loading: subLoading, podeAlterar } = useSubscription()
+  const { sub, isActive, loading: subLoading, erro: subErro, tentarNovamente, podeAlterar } = useSubscription()
   const [places, setPlaces]   = useState<Place[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState<string | null>(null)
@@ -132,7 +132,7 @@ export default function OwnerPlaces() {
 
   return (
     <>
-      <SubscriptionGate isActive={isActive} loading={subLoading} sub={sub}>
+      <SubscriptionGate isActive={isActive} loading={subLoading} erro={subErro} tentarNovamente={tentarNovamente} sub={sub}>
       <GradeDeNumeros>
         <StatCard label="Estabelecimentos" value={places.length} accent="#f59e0b" />
         <StatCard label="Quadras"          value={totalCourts}   accent="#22c55e" />
