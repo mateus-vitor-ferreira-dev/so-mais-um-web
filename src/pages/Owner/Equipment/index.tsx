@@ -61,7 +61,7 @@ function localDate(date: string) {
 
 export default function OwnerEquipment() {
   const { user } = useAuth()
-  const { sub, isActive, loading: subLoading, podeAlterar } = useSubscription()
+  const { sub, isActive, loading: subLoading, erro: subErro, tentarNovamente, podeAlterar } = useSubscription()
   const [searchParams, setSearchParams] = useSearchParams()
   const [places, setPlaces] = useState<Place[]>([])
   const [placeId, setPlaceId] = useState(searchParams.get('placeId') ?? '')
@@ -208,7 +208,7 @@ export default function OwnerEquipment() {
 
   return (
     <>
-      <SubscriptionGate isActive={isActive} loading={subLoading} sub={sub}>
+      <SubscriptionGate isActive={isActive} loading={subLoading} erro={subErro} tentarNovamente={tentarNovamente} sub={sub}>
         <Toolbar>
           <Select aria-label="Estabelecimento" value={placeId} onChange={(event) => changePlace(event.target.value)}>
             {places.length === 0 && <option value="">Nenhum estabelecimento</option>}

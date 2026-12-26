@@ -123,6 +123,36 @@ describe('Cadastro — modalidades', () => {
   })
 })
 
+describe('Login e cadastro — acessibilidade do formulário', () => {
+  it('liga todos os rótulos aos controles e mantém uma única região principal com h1', () => {
+    renderWithProviders(<Register initialMode="register" />, { route: '/register' })
+
+    const main = screen.getByRole('main')
+    expect(main).toContainElement(document.querySelector('form'))
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+    expect(screen.getByLabelText('Nome completo')).toHaveAttribute('id', 'auth-name')
+    expect(screen.getByLabelText('E-mail')).toHaveAttribute('id', 'auth-email')
+    expect(screen.getByLabelText('Telefone')).toHaveAttribute('id', 'auth-phone')
+    expect(screen.getByLabelText('Senha')).toHaveAttribute('id', 'auth-password')
+    expect(screen.getByLabelText('Confirmar')).toHaveAttribute('id', 'auth-confirm-password')
+    expect(screen.getByLabelText('Modalidades que você joga')).toHaveAttribute('id', 'auth-modalities')
+    expect(screen.getByLabelText('Modalidades que você joga')).toHaveAccessibleDescription(/modalidades|carregando/i)
+  })
+
+  it('identifica o campo inválido e liga sua mensagem de erro', async () => {
+    const { user } = renderWithProviders(<Register initialMode="register" />, { route: '/register' })
+    const telefone = screen.getByLabelText('Telefone')
+
+    await user.type(telefone, '123')
+    await user.click(screen.getByRole('button', { name: /criar conta grátis/i }))
+
+    expect(telefone).toHaveAttribute('aria-invalid', 'true')
+    expect(telefone).toHaveAttribute('aria-describedby', 'auth-phone-error')
+    expect(document.getElementById('auth-phone-error')).toHaveTextContent(/telefone inválido/i)
+  })
+})
+
 /**
  * Renderiza a tela em modo login e devolve os campos.
  *

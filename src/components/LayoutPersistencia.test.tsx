@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { useEffect } from 'react'
 import { Inbox } from 'lucide-react'
 import { Link, Route, Routes } from 'react-router-dom'
-import { renderWithProviders, screen } from '../test/render'
+import { act, fireEvent, renderWithProviders, screen, waitFor } from '../test/render'
 import DashboardLayout, { tituloPadrao } from './DashboardLayout'
 import MainLayout from './MainLayout'
 import { PageActions, usePageHeader } from './DashboardLayout/pageHeader'
@@ -149,6 +149,64 @@ describe('publicação da página na topbar', () => {
     )
 
     expect(await screen.findByText('7')).toBeInTheDocument()
+  })
+})
+
+describe('menu móvel por teclado', () => {
+  it('leva o foco para o menu, isola o conteúdo e fecha com Escape devolvendo o foco', async () => {
+    const itens = [{ to: '/painel/inicio', label: 'Início', icon: Inbox }]
+    const { user } = renderWithProviders(
+      <Routes>
+        <Route element={<DashboardLayout navItems={itens} tagline="Painel" accent="primary" />}>
+          <Route index element={<button type="button">Ação do conteúdo</button>} />
+        </Route>
+      </Routes>,
+    )
+
+    const abrir = screen.getByLabelText('Abrir menu')
+    const focarBotao = vi.spyOn(abrir, 'focus')
+    const acaoDoConteudo = screen.getByRole('button', { name: 'Ação do conteúdo' })
+    fireEvent.click(abrir)
+
+    expect(screen.getByRole('link', { name: 'Início' })).toHaveFocus()
+    expect(acaoDoConteudo.closest('[inert]')).not.toBeNull()
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('button', { name: 'Fechar menu' })).not.toBeInTheDocument()
+    await waitFor(() => expect(focarBotao).toHaveBeenCalled())
+    expect(acaoDoConteudo.closest('[inert]')).toBeNull()
+  })
+
+  it('fecha sozinho quando a tela vira desktop, para o conteúdo não ficar travado', () => {
+    let aoMudar = () => {}
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query.startsWith('(min-width'),
+      addEventListener: (_: string, ouvinte: () => void) => { aoMudar = ouvinte },
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+
+    try {
+      const itens = [{ to: '/painel/inicio', label: 'Início', icon: Inbox }]
+      renderWithProviders(
+        <Routes>
+          <Route element={<DashboardLayout navItems={itens} tagline="Painel" accent="primary" />}>
+            <Route index element={<button type="button">Ação do conteúdo</button>} />
+          </Route>
+        </Routes>,
+      )
+      fireEvent.click(screen.getByLabelText('Abrir menu'))
+      const conteudo = screen.getByRole('button', { name: 'Ação do conteúdo' })
+      expect(conteudo.closest('[inert]')).not.toBeNull()
+
+      act(() => aoMudar())
+
+      expect(conteudo.closest('[inert]')).toBeNull()
+    } finally {
+      window.matchMedia = original
+    }
   })
 })
 

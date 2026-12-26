@@ -1,9 +1,10 @@
 import { Sun, Moon, LogOut, Menu, X, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Suspense, useCallback, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useThemeMode } from '../../contexts/ThemeContext'
+import { LARGURAS } from '../../styles/telas'
 import { useAuth } from '../../contexts/AuthContext'
 import LogoSvg from '../LogoSvg'
 import NotificationBell from '../NotificationBell'
@@ -107,6 +108,9 @@ export default function DashboardLayout({
   const location = useLocation()
   const { logout, user } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null)
   const [header, setHeaderState] = useState<{ title: string; sub?: string }>({ title: '' })
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
 
@@ -125,6 +129,63 @@ export default function DashboardLayout({
     [setHeader, actionsSlot],
   )
 
+  const fecharMenuMobile = useCallback((devolverFoco = false) => {
+    setMobileMenuOpen(false)
+    if (devolverFoco) {
+      requestAnimationFrame(() => mobileMenuBtnRef.current?.focus())
+    }
+  }, [])
+
+  useEffect(() => {
+    mainRef.current?.toggleAttribute('inert', mobileMenuOpen)
+    if (!mobileMenuOpen) return
+
+    const sidebar = sidebarRef.current
+    const focaveis = () => [...(sidebar?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    ) ?? [])]
+
+    focaveis()[0]?.focus()
+
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented) return
+      const alvo = event.target instanceof Element ? event.target : null
+      if (alvo?.closest('[role="dialog"], [aria-modal="true"]')) return
+
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        fecharMenuMobile(true)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+      const itens = focaveis()
+      if (itens.length === 0) return
+      const primeiro = itens[0]!
+      const ultimo = itens[itens.length - 1]!
+
+      if (event.shiftKey && document.activeElement === primeiro) {
+        event.preventDefault()
+        ultimo.focus()
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault()
+        primeiro.focus()
+      }
+    }
+
+    // Virou desktop com a gaveta aberta (tablet girado): sem fechar, o conteúdo
+    // seguiria `inert` e já não haveria overlay nem botão para sair.
+    const desktop = window.matchMedia(`(min-width: ${LARGURAS.tablet + 1}px)`)
+    const aoVirarDesktop = () => { if (desktop.matches) fecharMenuMobile() }
+
+    document.addEventListener('keydown', onKeyDown)
+    desktop.addEventListener('change', aoVirarDesktop)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      desktop.removeEventListener('change', aoVirarDesktop)
+    }
+  }, [fecharMenuMobile, mobileMenuOpen])
+
   function handleLogout() {
     logout()
     navigate('/login')
@@ -132,8 +193,14 @@ export default function DashboardLayout({
 
   return (
     <Shell>
-      {mobileMenuOpen && <MobileOverlay onClick={() => setMobileMenuOpen(false)} />}
-      <Sidebar $open={mobileMenuOpen}>
+      {mobileMenuOpen && (
+        <MobileOverlay
+          type="button"
+          aria-label="Fechar menu"
+          onClick={() => fecharMenuMobile(true)}
+        />
+      )}
+      <Sidebar ref={sidebarRef} $open={mobileMenuOpen}>
         <Logo>
           <LogoIcon>
             <LogoSvg height={30} />
@@ -205,10 +272,11 @@ export default function DashboardLayout({
         )}
       </Sidebar>
 
-      <Main>
+      <Main ref={mainRef}>
         <Topbar>
           <TopbarRow>
             <MobileMenuBtn
+              ref={mobileMenuBtnRef}
               type="button"
               aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={mobileMenuOpen}

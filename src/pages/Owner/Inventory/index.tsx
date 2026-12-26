@@ -58,7 +58,7 @@ type MovementModal = { product: InventoryProduct; tipo: InventoryMovementType }
 
 export default function OwnerInventory() {
   const { user } = useAuth()
-  const { sub, isActive, loading: subLoading, podeAlterar } = useSubscription()
+  const { sub, isActive, loading: subLoading, erro: subErro, tentarNovamente, podeAlterar } = useSubscription()
   const [searchParams, setSearchParams] = useSearchParams()
   const [places, setPlaces] = useState<Place[]>([])
   const [products, setProducts] = useState<InventoryProduct[]>([])
@@ -268,7 +268,7 @@ export default function OwnerInventory() {
 
   return (
     <>
-      <SubscriptionGate isActive={isActive} loading={subLoading} sub={sub}>
+      <SubscriptionGate isActive={isActive} loading={subLoading} erro={subErro} tentarNovamente={tentarNovamente} sub={sub}>
       <Toolbar>
         <div>
           <Label htmlFor="place">Estabelecimento</Label>

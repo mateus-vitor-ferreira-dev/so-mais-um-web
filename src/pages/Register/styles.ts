@@ -26,7 +26,7 @@ export const Tab = styled.button<{ $active?: boolean; }>`
 `
 
 /* ── Form header ───────────────────────────────────────────────────────────── */
-export const FormTitle = styled.h2`
+export const FormTitle = styled.h1`
   font-size: ${({ theme }) => theme.fontSizes.xl};
   font-weight: ${({ theme }) => theme.fontWeights.bold};
   color: ${({ theme }) => theme.colors.textPrimary};

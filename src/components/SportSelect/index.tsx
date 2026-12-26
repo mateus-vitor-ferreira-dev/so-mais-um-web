@@ -14,6 +14,7 @@ export interface SportSelectProps {
   value?: CourtType[]
   onChange: (ids: CourtType[]) => void
   loading?: boolean
+  id?: string
 }
 
 /**
@@ -30,6 +31,7 @@ export default function SportSelect({
   value = [],
   onChange,
   loading,
+  id,
 }: SportSelectProps) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -68,7 +70,15 @@ export default function SportSelect({
 
   return (
     <Wrapper ref={wrapperRef} onKeyDown={onKeyDown}>
-      <Trigger ref={triggerRef} $open={open} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <Trigger
+        ref={triggerRef}
+        id={id}
+        $open={open}
+        aria-expanded={open}
+        // O <label> toma o nome do botão; sem isto, a escolha deixaria de ser lida.
+        aria-describedby={id}
+        onClick={() => setOpen((v) => !v)}
+      >
         {loading ? (
           <Placeholder>Carregando…</Placeholder>
         ) : selectedSports.length === 0 ? (

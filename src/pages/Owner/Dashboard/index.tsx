@@ -3,7 +3,6 @@ import { usePageHeader } from '../../../components/DashboardLayout/pageHeader'
 import { CreditCard, Loader2, MapPin, Shield, CalendarCheck, Bell, BarChart3 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { subscriptionService } from '../../../services/subscriptionService'
 import { useSubscription } from '../../../hooks/useSubscription'
 import { ownerService } from '../../../services/ownerService'
 import { formatarPrecoCentavos } from '../../../utils/formatCurrency'
@@ -76,10 +75,9 @@ function passosDeQuemNaoAssinou(sub: SubscriptionStatus | null): Passo[] {
 export default function OwnerDashboard() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [sub, setSub] = useState<SubscriptionStatus | null>(null)
-  const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState<OwnerStats | null>(null)
-  const { temFuncionalidade } = useSubscription()
+  const [statsLoading, setStatsLoading] = useState(true)
+  const { sub, loading, erro, tentarNovamente, temFuncionalidade } = useSubscription()
 
   useEffect(() => {
     const payment = searchParams.get('payment')
@@ -88,16 +86,10 @@ export default function OwnerDashboard() {
   }, [searchParams])
 
   useEffect(() => {
-    Promise.all([
-      subscriptionService.getStatus().catch(() => ({ status: 'inactive', currentPeriodEnd: null })),
-      // 403 quando o plano não abre estatísticas — cai no `null` e a grade abaixo
-      // mostra o convite em vez dos números. O `catch` já engolia qualquer falha;
-      // o que muda é a tela saber a diferença entre "não deu" e "não é do seu plano".
-      ownerService.getStats().catch(() => null),
-    ]).then(([subData, statsData]) => {
-      setSub(subData)
-      setStats(statsData)
-    }).finally(() => setLoading(false))
+    ownerService.getStats()
+      .then(setStats)
+      .catch(() => setStats(null))
+      .finally(() => setStatsLoading(false))
   }, [])
 
   const isActive = sub?.status === 'active' || sub?.status === 'trialing'
@@ -112,7 +104,7 @@ export default function OwnerDashboard() {
         {/* Estatística é funcionalidade de plano (api#278). Sem ela, no lugar dos
             números vai o convite — mostrar quatro traços deixaria o dono achando
             que o painel quebrou. */}
-        {temFuncionalidade('ESTATISTICAS') ? (
+        {erro || temFuncionalidade('ESTATISTICAS') ? (
         <StatsGrid>
           {[
             { icon: MapPin,       color: '#3b82f6', label: 'Estabelecimentos', value: stats?.totalPlaces  ?? '—' },
@@ -123,7 +115,7 @@ export default function OwnerDashboard() {
             <StatCard key={label}>
               <StatIcon $color={color}><Icon size={20} /></StatIcon>
               <StatInfo>
-                <StatValue>{loading ? '—' : value}</StatValue>
+                <StatValue>{statsLoading ? '—' : value}</StatValue>
                 <StatLabel>{label}</StatLabel>
               </StatInfo>
             </StatCard>
@@ -151,6 +143,15 @@ export default function OwnerDashboard() {
               <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}>
                 <Loader2 size={24} style={{ animation: 'spin 1s linear infinite' }} />
               </div>
+            ) : erro ? (
+              <ConviteEstatisticas>
+                <BarChart3 size={20} />
+                <div>
+                  <strong>Não foi possível verificar seu plano agora</strong>
+                  <p>Tente novamente para carregar os dados da sua assinatura.</p>
+                </div>
+                <PrimaryButton onClick={tentarNovamente}>Tentar de novo</PrimaryButton>
+              </ConviteEstatisticas>
             ) : (
               <>
                 <PlanHighlight>
