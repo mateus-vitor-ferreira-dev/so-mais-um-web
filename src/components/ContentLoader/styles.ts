@@ -4,13 +4,14 @@ const spin = keyframes`
   to { transform: rotate(360deg); }
 `
 
-export const Wrapper = styled.div`
+export const Wrapper = styled.div<{ $telaInteira: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
   /* Altura mínima em vez de 100vh: o loader vive dentro do conteúdo, e a
      sidebar e a topbar continuam na tela durante a troca de rota. */
-  min-height: 240px;
+  min-height: ${({ $telaInteira }) => ($telaInteira ? '100vh' : '240px')};
+  ${({ $telaInteira }) => $telaInteira && 'min-height: 100dvh;'}
   padding: 48px 0;
 `
 

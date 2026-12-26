@@ -193,6 +193,9 @@ export const LegalText = styled.p`
   a {
     color: ${({ theme }) => theme.colors.textSecondary};
     &:hover { color: ${({ theme }) => theme.colors.primary}; }
+    ${alvoDeToque}
+    display: inline-flex;
+    align-items: center;
   }
 `
 

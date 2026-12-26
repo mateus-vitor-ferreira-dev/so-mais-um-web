@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { renderWithProviders, screen, within } from '../../../test/render'
 import { erroDaApi } from '../../../test/factories'
+import { lightTheme } from '../../../styles/theme'
 import OwnerCourts from './index'
 
 const assinatura = vi.hoisted(() => ({ isActive: true, loading: false }))
@@ -94,6 +95,12 @@ describe('OwnerCourts — assinatura inativa', () => {
     expect(screen.queryByText(/pode consultar, mas precisa/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nova Quadra' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveStyle({
+      color: lightTheme.colors.textSecondary,
+    })
+    expect(screen.getByRole('button', { name: 'Excluir' })).toHaveStyle({
+      color: lightTheme.colors.error,
+    })
   })
 
   it('enquanto o status não chegou, ninguém grava', async () => {

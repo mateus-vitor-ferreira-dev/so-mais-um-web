@@ -10,6 +10,7 @@ import LogoSvg from '../LogoSvg'
 import NotificationBell from '../NotificationBell'
 import ContentLoader from '../ContentLoader'
 import { prefetchRota } from '../../routes/paginas'
+import { papel } from '../../constants/papeis'
 import { PageHeaderProvider } from './pageHeader'
 import {
   Shell, Sidebar, Logo, LogoIcon, LogoText, LogoName, LogoTagline,
@@ -266,7 +267,7 @@ export default function DashboardLayout({
             <Avatar>{getInitials(user.name)}</Avatar>
             <UserInfo>
               <UserName>{user.name}</UserName>
-              <UserRole accent={sobreOUsuario ? undefined : accent}>{sobreOUsuario ?? user.role}</UserRole>
+              <UserRole accent={sobreOUsuario ? undefined : accent}>{sobreOUsuario ?? papel(user.role).label}</UserRole>
             </UserInfo>
           </UserCard>
         )}

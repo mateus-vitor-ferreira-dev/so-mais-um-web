@@ -78,6 +78,7 @@ export const TabsRow = styled.div`
   overflow-x: auto;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  scroll-padding-inline: calc(${ALVO_DE_TOQUE} + 8px);
   &::-webkit-scrollbar { display: none; }
 `
 
@@ -145,6 +146,7 @@ export const Tab = styled.button<{ $active?: boolean; }>`
   white-space: nowrap;
   font-family: ${({ theme }) => theme.fonts.sans};
   flex-shrink: 0;
+  scroll-margin-inline: calc(${ALVO_DE_TOQUE} + 8px);
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.primary};

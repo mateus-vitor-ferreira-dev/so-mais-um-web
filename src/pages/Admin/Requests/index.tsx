@@ -99,7 +99,7 @@ export default function AdminRequests() {
 
   const counts = contagem.data ?? { total: 0, pending: 0, approved: 0, rejected: 0 }
 
-  usePageHeader("Solicitações de Estabelecimento", "Aprove ou rejeite solicitações de Owners para cadastro de novos estabelecimentos")
+  usePageHeader("Solicitações de Estabelecimento", "Aprove ou rejeite solicitações de proprietários para cadastro de novos estabelecimentos")
 
   return (
     <>
@@ -138,7 +138,7 @@ export default function AdminRequests() {
                   */}
                 <RequestTitle>{req.name ?? 'Estabelecimento'}</RequestTitle>
                 <RequestMeta>
-                  Owner: <strong>{req.owner?.name ?? '—'}</strong>
+                  Proprietário: <strong>{req.owner?.name ?? '—'}</strong>
                   {' · '}
                   {req.owner?.email ?? '—'}
                 </RequestMeta>

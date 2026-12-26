@@ -187,7 +187,7 @@ export default function AdminPlaces() {
                         : place.status === 'OPEN' ? 'Fechar' : 'Abrir'}
                     </ActionBtn>
                     <ActionBtn variant="secondary" onClick={() => openAssignModal(place)}>
-                      {place.ownerId ? 'Trocar Owner' : 'Atribuir Owner'}
+                      {place.ownerId ? 'Trocar proprietário' : 'Atribuir proprietário'}
                     </ActionBtn>
                   </ActionGroup>
                 </td>
@@ -227,13 +227,13 @@ export default function AdminPlaces() {
 
             {!promoteMode && (
               <PromoteLink onClick={openPromoteMode}>
-                Usuário não tem role Owner ainda? Promover aqui →
+                Usuário ainda não é proprietário? Promover aqui →
               </PromoteLink>
             )}
 
             {promoteMode && (
               <PromoteBox>
-                <label>Promover jogador para Owner</label>
+                <label>Promover jogador para proprietário</label>
                 <BuscaDePessoa
                   papel="PLAYER"
                   rotulo="Jogador"
