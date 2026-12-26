@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { CircleCheck, Hourglass } from 'lucide-react'
+import { CircleCheck, Hourglass, Plus } from 'lucide-react'
 import { usePageHeader, PageActions } from '../../../components/DashboardLayout/pageHeader'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -159,7 +159,14 @@ export default function OwnerRequests() {
       {/* Ficava clicável com a assinatura vencida, porque mora fora do
           portão: o conteúdo abaixo era apagado e este botão não. */}
       <PageActions>
-        <NewBtn onClick={() => setShowModal(true)} disabled={!podeAlterar}>+ Nova Solicitação</NewBtn>
+        <NewBtn
+          aria-label="Nova Solicitação"
+          onClick={() => setShowModal(true)}
+          disabled={!podeAlterar}
+        >
+          <Plus size={16} aria-hidden />
+          Nova Solicitação
+        </NewBtn>
       </PageActions>
       <SubscriptionGate isActive={isActive} loading={subLoading} erro={subErro} tentarNovamente={tentarNovamente} sub={sub}>
       <GradeDeNumeros>

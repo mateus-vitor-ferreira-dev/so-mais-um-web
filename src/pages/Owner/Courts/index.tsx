@@ -379,7 +379,7 @@ export default function OwnerCourts() {
                     Editar
                   </ActionBtn>
                   <ActionBtn
-                    variant={court.status === 'OPEN' ? 'danger' : 'success'}
+                    variant={court.status === 'OPEN' ? 'secondary' : 'success'}
                     onClick={() => handleToggleStatus(court)}
                     disabled={toggling === court.id || !podeAlterar}
                   >

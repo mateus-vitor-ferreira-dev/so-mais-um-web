@@ -8,6 +8,7 @@ const LARGURA_DO_CONTEUDO = '1440px'
 export const Shell = styled.div`
   display: flex;
   height: 100vh;
+  height: 100dvh;
   background: ${({ theme }) => theme.colors.bgApp};
   font-family: ${({ theme }) => theme.fonts.sans};
 `
@@ -18,6 +19,7 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
   width: 240px;
   min-width: 240px;
   height: 100vh;
+  height: 100dvh;
   background: ${({ theme }) => theme.colors.bgSidebar};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
   display: flex;
@@ -33,6 +35,8 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
     transform: translateX(${({ $open }) => $open ? '0' : '-100%'});
     transition: transform 0.2s ease;
     box-shadow: ${({ theme }) => theme.shadows.lg};
+    padding-top: calc(24px + env(safe-area-inset-top));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 `
 
@@ -304,7 +308,10 @@ export const Topbar = styled.header`
   padding: 16px 32px;
 
   ${ate.tablet} {
-    padding: 12px 16px;
+    padding: calc(12px + env(safe-area-inset-top))
+      calc(16px + env(safe-area-inset-right))
+      12px
+      calc(16px + env(safe-area-inset-left));
   }
 `
 
@@ -333,13 +340,20 @@ export const TopbarTitle = styled.h1`
   color: ${({ theme }) => theme.colors.textPrimary};
   margin: 0 0 2px;
 
-  /* No celular o título divide a linha com o menu, o sino e a ação da página:
-     uma linha só, cortada, em vez de empurrar a barra para duas (web#493). */
+  /* No tablet o título ainda divide uma linha com os controles. No celular,
+     pode quebrar para não virar "Minh..." quando a página também tem ação. */
   ${ate.tablet} {
     font-size: ${({ theme }) => theme.fontSizes.lg};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  ${ate.celular} {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.15;
   }
 `
 
@@ -378,6 +392,10 @@ export const TopbarActions = styled.div`
       margin: 0 !important;
     }
   }
+
+  ${ate.celular} {
+    gap: 8px;
+  }
 `
 
 export const TopbarRow = styled.div`
@@ -398,6 +416,10 @@ export const TopbarRow = styled.div`
       flex: 1;
     }
   }
+
+  ${ate.celular} {
+    gap: 8px;
+  }
 `
 
 export const Content = styled.main`
@@ -406,7 +428,10 @@ export const Content = styled.main`
   padding: 28px 32px;
 
   ${ate.tablet} {
-    padding: 20px 16px;
+    padding: 20px
+      calc(16px + env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom))
+      calc(16px + env(safe-area-inset-left));
   }
 `
 

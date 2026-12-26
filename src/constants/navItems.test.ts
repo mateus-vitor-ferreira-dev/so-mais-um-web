@@ -93,7 +93,7 @@ describe('ownerNavItems — ADMIN', () => {
     // sempre verdadeiro para ADMIN — aqui só se confirma que o menu respeita.
     const itens = ownerNavItems('ADMIN', () => true)
 
-    expect(rotulos(itens)).toContain('Painel Admin')
+    expect(rotulos(itens)).toContain('Painel Administrativo')
     expect(bloqueados(itens)).toEqual([])
   })
 })

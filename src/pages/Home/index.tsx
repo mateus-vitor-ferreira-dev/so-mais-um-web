@@ -200,6 +200,11 @@ export default function Home() {
                   ref={active ? activeTabRef : null}
                   $active={active}
                   aria-pressed={active}
+                  onFocus={(event) => event.currentTarget.scrollIntoView({
+                    behavior: 'auto',
+                    inline: 'nearest',
+                    block: 'nearest',
+                  })}
                   onClick={() => setActiveSport(tab.id)}
                 >
                   <span><SportIcon icon={tab.icon} fallback={tab.iconFallback} /></span>

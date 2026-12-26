@@ -58,12 +58,17 @@ export const RoleFilters = styled.div`
   flex-wrap: wrap;
   gap: 8px;
 
-  /* Os quatro papéis numa linha só, em partes iguais: com quebra, o "ADMIN"
-     descia sozinho para a linha de baixo. */
+  /* Os quatro papéis em partes iguais: com quebra livre, o último descia
+     sozinho para a linha de baixo. No celular, dois a dois: "Administradores"
+     não cabe em um quarto da largura. */
   ${ate.tablet} {
     flex-basis: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  ${ate.celular} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `
 

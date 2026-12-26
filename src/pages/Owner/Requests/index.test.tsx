@@ -86,6 +86,15 @@ async function preencheTudo(user: Awaited<ReturnType<typeof abreModal>>['user'])
 }
 
 describe('OwnerRequests — formulário de nova solicitação', () => {
+  it('mantém o nome acessível no botão compacto do cabeçalho', async () => {
+    renderWithProviders(<OwnerRequests />)
+    await waitFor(() => expect(listarMinhas).toHaveBeenCalled())
+
+    const botao = screen.getByRole('button', { name: 'Nova Solicitação' })
+    expect(botao).toHaveAttribute('aria-label', 'Nova Solicitação')
+    expect(botao.querySelector('svg')).not.toBeNull()
+  })
+
   it('envia exatamente os campos que a API espera', async () => {
     const { user } = await abreModal()
     await preencheTudo(user)

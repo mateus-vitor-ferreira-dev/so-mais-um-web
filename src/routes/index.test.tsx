@@ -15,6 +15,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
+import { ThemeProvider } from 'styled-components'
+import { lightTheme } from '../styles/theme'
 
 const auth = vi.hoisted(() => ({
   estado: { user: null as { role: string } | null, loading: false, isAuthenticated: false },
@@ -146,17 +148,14 @@ describe('rota da partida', () => {
         expect(await screen.findByText('MainLayout')).toBeInTheDocument()
     })
 
-    it('não devolve nada enquanto a sessão está sendo verificada', async () => {
+    it('mostra o carregamento sem antecipar a versão pública ou autenticada', () => {
         auth.estado = { user: null, loading: true, isAuthenticated: false }
 
-        render(<AppRoutes />)
+        render(<ThemeProvider theme={lightTheme}><AppRoutes /></ThemeProvider>)
 
-        // Sem isto, quem tem sessão veria a versão de visitante piscar antes de
-        // a verificação terminar.
-        await waitFor(() => {
-            expect(screen.queryByText('PartidaDetail')).not.toBeInTheDocument()
-            expect(screen.queryByText('MainLayout')).not.toBeInTheDocument()
-        })
+        expect(screen.getByRole('status', { name: 'Carregando página' })).toBeInTheDocument()
+        expect(screen.queryByText('PartidaDetail')).not.toBeInTheDocument()
+        expect(screen.queryByText('MainLayout')).not.toBeInTheDocument()
     })
 
     it('a busca continua atrás do login — o escopo não foi alargado', async () => {
