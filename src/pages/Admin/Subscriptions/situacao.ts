@@ -41,7 +41,8 @@ export const venceuPorData = (a: AssinaturaDoAdmin) => a.origem === 'MANUAL' || 
 export function situacao(assinatura: AssinaturaDoAdmin): { tom: TomDeSelo; rotulo: string } {
   if (!venceuPorData(assinatura)) {
     return {
-      tom: assinatura.emDia ? 'ok' : 'erro',
+      // Atrasado com acesso é a tolerância da Stripe: ainda vale, mas não está tudo certo.
+      tom: !assinatura.emDia ? 'erro' : assinatura.status === 'past_due' ? 'alerta' : 'ok',
       rotulo: STATUS_DA_STRIPE[assinatura.status] ?? assinatura.status,
     }
   }
