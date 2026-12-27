@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders, screen } from '../../test/render'
 import Tournaments from './index'
 import { listTournaments } from '../../services/tournaments'
+import { mine } from '../../services/places'
 import type { Tournament } from '../../types/api'
 
 vi.mock('../../components/PartidasParaApitar', () => ({ default: () => null }))
@@ -59,10 +60,23 @@ describe('Torneios — a lista', () => {
     expect(nomes).toEqual(['Copa de setembro', 'Copa de outubro', 'Copa sem data'])
   })
 
-  it('o dono vê o rascunho', async () => {
-    vi.mocked(listTournaments).mockResolvedValueOnce({ data: lista } as never)
+  it('o dono vê o rascunho do seu espaço, e não o de outro', async () => {
+    vi.mocked(mine).mockResolvedValueOnce({ data: { data: [{ id: 'meu-espaco' }] } } as never)
+    vi.mocked(listTournaments).mockResolvedValueOnce({ data: [
+      { ...torneio('Rascunho da casa', 'DRAFT'), placeId: 'meu-espaco' },
+      { ...torneio('Rascunho do vizinho', 'DRAFT'), placeId: 'outro-espaco' },
+    ] } as never)
     renderWithProviders(<Tournaments />)
     expect(await screen.findByText('Rascunho da casa')).toBeInTheDocument()
+    expect(screen.queryByText('Rascunho do vizinho')).not.toBeInTheDocument()
+  })
+
+  it('com uma data só, diz qual é', async () => {
+    vi.mocked(listTournaments).mockResolvedValueOnce({ data: [
+      { ...torneio('Copa', 'OPEN'), startDate: '2026-10-05T12:00:00.000Z' },
+    ] } as never)
+    renderWithProviders(<Tournaments />)
+    expect(await screen.findByText(/^Começa em /)).toBeInTheDocument()
   })
 })
 

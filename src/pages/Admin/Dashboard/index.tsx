@@ -4,23 +4,14 @@ import api from '../../../services/api'
 import {
   Container, KpiGrid, KpiCard, Section, Table, Badge, ActionButton,
   DetailModal, DetailOverlay, DetailBox, DetailHeader, DetailTitle, CloseBtn,
-  DetailRow, DetailLabel, DetailValue, SeloDeStatus,
+  DetailRow, DetailLabel, DetailValue,
 } from './styles'
 import { dataCurta } from '../../../utils/datas'
 import { X } from 'lucide-react'
-
-const STATUS_LABEL: Record<string, string> = { active: 'Ativo', trialing: 'Trial', past_due: 'Vencida', canceled: 'Cancelada', inactive: 'Inativo' }
-
-/** Contrato como o /admin/subscriptions o devolve (ver admin.service.listSubscriptions). */
-interface Contract {
-  id: string
-  owner: { name: string; email: string }
-  place: { name: string } | null
-  planName: string
-  monthlyValue: string
-  status: string
-  currentPeriodEnd: string | null
-}
+import type { AssinaturaDoAdmin } from '../../../types/api'
+// O mesmo selo de Assinaturas: lido só do `status`, o contrato vencido aparecia como "Ativo".
+import { situacao } from '../Subscriptions/situacao'
+import { Selo } from '../Subscriptions/styles'
 
 /**
  * ⚠️ Forma que a tabela de pagamentos espera. O endpoint /admin/payments é um
@@ -47,10 +38,10 @@ interface DashboardStats {
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats>({ totalArenas: 0, active: 0, revenue: '0,00', expiring: 0 })
-  const [contracts, setContracts] = useState<Contract[]>([])
+  const [contracts, setContracts] = useState<AssinaturaDoAdmin[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
   const [loading, setLoading] = useState(true)
-  const [detailContract, setDetailContract] = useState<Contract | null>(null)
+  const [detailContract, setDetailContract] = useState<AssinaturaDoAdmin | null>(null)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -64,7 +55,7 @@ export default function AdminDashboard() {
         // O `?? statsRes.data` cobre o fallback do .catch acima, que devolve o
         // objeto cru em vez do envelope { success, data } da API.
         setStats((statsRes.data?.data ?? statsRes.data) as DashboardStats)
-        setContracts((contractsRes.data?.data ?? contractsRes.data ?? []) as Contract[])
+        setContracts((contractsRes.data?.data ?? contractsRes.data ?? []) as AssinaturaDoAdmin[])
         setPayments((paymentsRes.data?.data ?? paymentsRes.data ?? []) as Payment[])
       } finally {
         setLoading(false)
@@ -99,13 +90,13 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody>
-              {contracts.map((contract: Contract) => (
+              {contracts.map((contract: AssinaturaDoAdmin) => (
                 <tr key={contract.id}>
                   <td className="principal"><strong>{contract.place?.name}</strong></td>
                   <td data-rotulo="Proprietário">{contract.owner?.name}</td>
                   <td data-rotulo="Plano" className="plano">{contract.planName || 'Básico'}</td>
                   <td data-rotulo="Valor mensal" className="valor">R$ {contract.monthlyValue}</td>
-                  <td data-rotulo="Status"><SeloDeStatus $status={contract.status}>{STATUS_LABEL[contract.status] ?? contract.status}</SeloDeStatus></td>
+                  <td data-rotulo="Status"><Selo $tom={situacao(contract).tom}>{situacao(contract).rotulo}</Selo></td>
                   <td className="acoes"><ActionButton onClick={() => setDetailContract(contract)}>Ver Detalhes</ActionButton></td>
                 </tr>
               ))}
@@ -174,9 +165,7 @@ export default function AdminDashboard() {
             <DetailRow>
               <DetailLabel>Status</DetailLabel>
               <DetailValue>
-                <SeloDeStatus $status={detailContract.status}>
-                  {STATUS_LABEL[detailContract.status] ?? detailContract.status}
-                </SeloDeStatus>
+                <Selo $tom={situacao(detailContract).tom}>{situacao(detailContract).rotulo}</Selo>
               </DetailValue>
             </DetailRow>
             {detailContract.currentPeriodEnd && (
