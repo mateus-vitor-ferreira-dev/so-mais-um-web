@@ -285,9 +285,10 @@ const schema = yup.object({
   description:     yup.string().nullable(),
 })
 
-function formatDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return '—'
-  return dataCurta(dateStr)
+function periodo({ startDate, endDate }: Pick<Tournament, 'startDate' | 'endDate'>): string {
+  if (startDate && endDate) return `${dataCurta(startDate)} → ${dataCurta(endDate)}`
+  if (startDate) return `Começa em ${dataCurta(startDate)}`
+  return endDate ? `Termina em ${dataCurta(endDate)}` : 'Data a definir'
 }
 
 export default function Tournaments() {
@@ -315,11 +316,14 @@ export default function Tournaments() {
   const [tournaments, setTournaments]   = useState<Tournament[]>([])
   const [loading, setLoading]           = useState(true)
 
-  // Rascunho ainda não foi publicado: só interessa a quem organiza.
+  const [places, setPlaces]             = useState<Place[]>([])
+
+  // Rascunho só para quem manda nele, a mesma regra da API: admin, dono do espaço ou organizador.
   const visiveis = useMemo(() => tournaments
-    .filter((t) => t.status !== 'DRAFT' || canCreate || t.organizerUserId === user?.id)
+    .filter((t) => t.status !== 'DRAFT' || user?.role === 'ADMIN'
+      || t.organizerUserId === user?.id || places.some((p) => p.id === t.placeId))
     .sort(emOrdemDeInteresse),
-  [tournaments, canCreate, user?.id])
+  [tournaments, places, user?.role, user?.id])
 
   usePageHeader(
     'Torneios',
@@ -328,7 +332,6 @@ export default function Tournaments() {
   const [statusFilter, setStatusFilter] = useState('')
   const [selected, setSelected]         = useState<Tournament | null>(null)
   const [showModal, setShowModal]       = useState(false)
-  const [places, setPlaces]             = useState<Place[]>([])
   const [submitting, setSubmitting]     = useState(false)
   const [apiError, setApiError]         = useState<string | null>(null)
   const [categories, setCategories]     = useState<string[]>([])
@@ -363,12 +366,12 @@ export default function Tournaments() {
   // Carrega estabelecimentos: owner vê só os seus, admin vê todos — e quem
   // decide é a api (api#618). Só dono e admin criam campeonato.
   useEffect(() => {
-    if (!showModal) return
+    if (!canCreate) return
     placesService
       .mine()
       .then((res) => setPlaces(res.data.data))
       .catch(() => setPlaces([]))
-  }, [showModal])
+  }, [canCreate, showModal])
 
   function closeModal() {
     setShowModal(false)
@@ -509,9 +512,7 @@ export default function Tournaments() {
                     )}
                     <MetaRow>
                       <Calendar />
-                      {t.startDate || t.endDate
-                        ? `${formatDate(t.startDate)} → ${formatDate(t.endDate)}`
-                        : 'Data a definir'}
+                      {periodo(t)}
                     </MetaRow>
                     {t.place?.name && (
                       <MetaRow><MapPin />{t.place.name}</MetaRow>
