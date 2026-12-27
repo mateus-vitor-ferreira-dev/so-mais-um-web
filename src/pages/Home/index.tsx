@@ -83,7 +83,7 @@ function paraOCartao(event: EventoSolto): PartidaDoCartao {
 export default function Home() {
   const { user } = useAuth()
   // A saudação vai para a topbar, no lugar do título (web#493).
-  usePageHeader(`${getGreeting()}, ${user?.name?.split(' ')[0] || 'Jogador'}!`, 'E aí, bora jogar hoje?')
+  usePageHeader(`${getGreeting()}, ${user?.name?.split(' ')[0] || 'Jogador'}!`, 'Seu próximo jogo pode estar aqui.')
   const navigate = useNavigate()
   const { sports: allSports } = useSports()
   const SPORT_TABS = [ALL_TAB, ...allSports]
@@ -158,7 +158,7 @@ export default function Home() {
         <CTARow>
           <CTAPrimary onClick={() => navigate('/quero-jogar')}>
             <Search size={18} />
-            Encontrar uma partida
+            Encontrar partida
           </CTAPrimary>
           <CTASecondary onClick={() => navigate('/minhas-partidas?action=criar')}>
             <Zap size={18} />
@@ -250,7 +250,7 @@ export default function Home() {
                esperar. O esqueleto ainda mostra a forma do que vem (#315). */
             <GamesGrid><SkeletonCard count={4} /></GamesGrid>
           ) : filteredEvents.length === 0 ? (
-            <EmptyState>Nenhuma partida disponível no momento.</EmptyState>
+            <EmptyState>Nenhuma partida aberta agora. Crie a sua e chame a galera.</EmptyState>
           ) : (
             <GamesGrid>
               {filteredEvents.slice(0, 4).map((event: EventoSolto) => (

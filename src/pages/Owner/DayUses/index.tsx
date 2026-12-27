@@ -105,7 +105,7 @@ export default function OwnerDayUses() {
   const [incluirCancelados, setIncluirCancelados] = useState(false)
   const [semExpediente, setSemExpediente] = useState(false)
 
-  usePageHeader('Day use', 'Um dia avulso: paga-se um valor fixo, por pessoa, e joga-se até o espaço fechar')
+  usePageHeader('Day use', 'Dia avulso com preço por pessoa.')
 
   useEffect(() => {
     placesService.mine().then((resposta) => {

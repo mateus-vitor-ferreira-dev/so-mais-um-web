@@ -63,7 +63,6 @@ export const LinkBox = styled.div`
 export const LinkTexto = styled.span`
   flex: 1;
   font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: ${({ theme }) => theme.colors.textSecondary};
   overflow-wrap: anywhere;
 `

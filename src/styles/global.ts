@@ -53,6 +53,9 @@ const GlobalStyles = createGlobalStyle`
     cursor: pointer;
   }
 
+  /* Sem isto o navegador põe a fonte dele: em parte dos aparelhos saía serifada. */
+  button, input, select, textarea { font-family: inherit; }
+
   input, select, textarea {
     background: ${({ theme }) => theme.colors.bgInput};
     color: ${({ theme }) => theme.colors.textPrimary};

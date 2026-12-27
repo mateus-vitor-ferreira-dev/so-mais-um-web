@@ -32,7 +32,7 @@ describe('o convite de dono', () => {
     } as Awaited<ReturnType<typeof authService.verifyInvite>>)
     monta()
 
-    expect(await screen.findByText(/a conta já nasce com 30 dias de cortesia no plano Pro, contados a partir do cadastro/))
+    expect(await screen.findByText(/A conta recebe 30 dias de cortesia no plano Pro, contados a partir do cadastro/))
       .toBeInTheDocument()
     expect(auth.verifyInvite).toHaveBeenCalledWith('abc')
   })
@@ -44,7 +44,7 @@ describe('o convite de dono', () => {
     } as Awaited<ReturnType<typeof authService.verifyInvite>>)
     monta()
 
-    expect(await screen.findByText('Convite válido — bem-vindo ao portal de parceiros')).toBeInTheDocument()
+    expect(await screen.findByText('Convite válido. Bem-vindo ao portal de parceiros.')).toBeInTheDocument()
     expect(screen.queryByText(/cortesia/)).not.toBeInTheDocument()
   })
 })

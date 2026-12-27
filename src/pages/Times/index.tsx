@@ -58,7 +58,7 @@ export default function Times() {
     onSuccess: (time) => {
       queryClient.invalidateQueries({ queryKey: chaves.times.meus() })
       fecharModal()
-      toast.success(`Time ${time.name} criado!`)
+      toast.success(`Time ${time.name} criado.`)
     },
     onError: (err: unknown) => setErro(mensagemDeErro(err)),
   })
@@ -121,16 +121,15 @@ export default function Times() {
 
       {times && times.length === 0 && (
         <EmptyState
-          titulo="Você ainda não tem time"
+          titulo="Você ainda não criou um time"
           acao={
             <CreateButton type="button" onClick={() => setModalAberto(true)}>
               <Plus size={18} aria-hidden="true" />
-              Criar meu primeiro time
+              Criar primeiro time
             </CreateButton>
           }
         >
-          Time é o grupo que joga junto toda semana. Crie o seu, chame a galera
-          e a vaga de vocês para de ser disputada com estranhos.
+          Junte num só lugar quem joga com você toda semana.
         </EmptyState>
       )}
 

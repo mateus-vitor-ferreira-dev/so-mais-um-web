@@ -106,7 +106,7 @@ export default function OwnerProfessores() {
   const [espacos, setEspacos] = useState<Place[]>([])
   const [placeId, setPlaceId] = useState('')
 
-  usePageHeader('Professores', 'Convide quem dá aula no seu espaço e acompanhe os convites')
+  usePageHeader('Professores', 'Convide e acompanhe os convites.')
 
   /*
    * O espaço vem do seletor, e não da URL da rota — mesmo desenho do Estoque e

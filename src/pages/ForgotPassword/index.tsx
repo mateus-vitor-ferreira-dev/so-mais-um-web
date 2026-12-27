@@ -34,17 +34,17 @@ export default function ForgotPassword() {
       await authService.forgotPassword(email)
       setSent(true)
     } catch {
-      setError('root', { message: 'Erro ao enviar o e-mail. Tente novamente.' })
+      setError('root', { message: 'Não foi possível enviar o e-mail. Tente de novo.' })
     }
   }
 
   if (sent) {
     return (
       <AuthLayout>
-        <FormTitle>Verifique seu e-mail</FormTitle>
+        <FormTitle>Confira seu e-mail</FormTitle>
         <FormSubtitle>
-          Se o endereço estiver cadastrado, você receberá um link de redefinição em alguns minutos.
-          Verifique também a caixa de spam.
+          Se o e-mail estiver cadastrado, o link chegará em alguns minutos.
+          Confira também o spam.
         </FormSubtitle>
         <SuccessBox>
           O link expira em <strong>1 hora</strong>.
@@ -60,7 +60,7 @@ export default function ForgotPassword() {
     <AuthLayout>
       <FormTitle>Esqueceu a senha?</FormTitle>
       <FormSubtitle>
-        Digite seu e-mail e enviaremos um link para redefinir sua senha.
+        Digite seu e-mail para receber o link de redefinição.
       </FormSubtitle>
 
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -78,7 +78,7 @@ export default function ForgotPassword() {
         {errors.root && <ErrorMsg>{errors.root.message}</ErrorMsg>}
 
         <SubmitButton type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Enviando...' : 'Enviar link de redefinição'}
+          {isSubmitting ? 'Enviando...' : 'Enviar link'}
         </SubmitButton>
       </Form>
 

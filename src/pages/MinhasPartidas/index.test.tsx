@@ -360,7 +360,7 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
   it('a aba Participando convida a achar uma partida', async () => {
     renderWithProviders(<MinhasPartidas />)
 
-    expect(await screen.findByText('Você não está em nenhuma partida')).toBeInTheDocument()
+    expect(await screen.findByText('Você ainda não entrou em uma partida')).toBeInTheDocument()
     expect((await vazio()).getByRole('button', { name: 'Quero Jogar' })).toBeInTheDocument()
   })
 
@@ -370,7 +370,7 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
 
-    expect(await screen.findByText('Você nunca criou nenhuma partida')).toBeInTheDocument()
+    expect(await screen.findByText('Você ainda não criou uma partida')).toBeInTheDocument()
     expect((await vazio()).getByRole('button', { name: 'Criar Partida' })).toBeInTheDocument()
   })
 
@@ -402,11 +402,11 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
 
     // Participando tem uma partida: nada de vazio aqui.
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
-    expect(screen.queryByText('Você não está em nenhuma partida')).not.toBeInTheDocument()
+    expect(screen.queryByText('Você ainda não entrou em uma partida')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
 
-    expect(await screen.findByText('Você nunca criou nenhuma partida')).toBeInTheDocument()
+    expect(await screen.findByText('Você ainda não criou uma partida')).toBeInTheDocument()
   })
 
   /**
@@ -420,12 +420,12 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
 
     renderWithProviders(<MinhasPartidas />)
 
-    expect(screen.queryByText('Você não está em nenhuma partida')).not.toBeInTheDocument()
+    expect(screen.queryByText('Você ainda não entrou em uma partida')).not.toBeInTheDocument()
 
     liberar(envelope([]))
 
     // E aparece assim que a resposta chega — o vazio é o depois, não o durante.
-    expect(await screen.findByText('Você não está em nenhuma partida')).toBeInTheDocument()
+    expect(await screen.findByText('Você ainda não entrou em uma partida')).toBeInTheDocument()
   })
 
   /**
@@ -440,6 +440,6 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
     // do cabeçalho continua na tela, fora da região do vazio. São dois caminhos
     // que coexistem, e não um substituindo o outro.
     expect(regiao.queryByRole('button', { name: 'Criar Partida' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Criar Partida/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Criar partida/ })).toBeInTheDocument()
   })
 })

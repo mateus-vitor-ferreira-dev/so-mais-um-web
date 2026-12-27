@@ -51,7 +51,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
           justifyContent: 'center',
           gap: 16,
           padding: 24,
-          fontFamily: 'sans-serif',
+          fontFamily: "'Inter', sans-serif",
           textAlign: 'center',
         }}>
           <img src={logoSoMaisUm} alt="Só+1" style={{ height: 56, marginBottom: 8 }} />

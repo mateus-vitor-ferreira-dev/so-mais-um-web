@@ -57,7 +57,6 @@ export const PixBox = styled.div`
   margin-top: ${({ theme }) => theme.spacing[4]};
 
   span {
-    font-family: monospace;
     color: ${({ theme }) => theme.colors.textPrimary};
     font-size: ${({ theme }) => theme.fontSizes.sm};
     min-width: 0;

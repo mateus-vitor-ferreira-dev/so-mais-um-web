@@ -37,7 +37,7 @@ type AbaAtiva = 'amigos' | 'seguidores' | 'seguindo'
  * mais barato que responder à dúvida depois.
  */
 export default function Amigos() {
-  usePageHeader('Amigos', 'Amigo é quem você segue e que segue você de volta. Aqui também estão quem te segue e quem você segue.')
+  usePageHeader('Amigos', 'Amigos, seguidores e quem você segue.')
   const { user } = useAuth()
   const [aba, setAba] = useState<AbaAtiva>('amigos')
   const eu = user?.id
@@ -65,9 +65,9 @@ export default function Amigos() {
 
   const vazios: Record<AbaAtiva, string> = {
     amigos:
-      'Você ainda não tem amigos aqui. Amizade acontece quando você segue alguém que já te segue — não há convite a enviar.',
+      'Você ainda não tem amigos aqui. Quando duas pessoas se seguem, a amizade aparece nesta lista.',
     seguindo:
-      'Você ainda não segue ninguém. Abra o perfil de alguém que jogou com você e toque em Seguir.',
+      'Você ainda não segue ninguém. Abra o perfil de quem jogou com você e toque em Seguir.',
     seguidores: 'Ninguém te segue ainda.',
   }
 

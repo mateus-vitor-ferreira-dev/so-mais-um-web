@@ -88,8 +88,8 @@ describe('Meus Times', () => {
 
       renderWithProviders(<Times />)
 
-      expect(await screen.findByText('Você ainda não tem time')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /Criar meu primeiro time/ })).toBeInTheDocument()
+      expect(await screen.findByText('Você ainda não criou um time')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Criar primeiro time/ })).toBeInTheDocument()
     })
 
     // Um time só deixava a grade com um cartão no canto e o resto vazio (#492).
