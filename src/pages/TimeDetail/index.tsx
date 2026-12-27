@@ -28,6 +28,7 @@ import EmptyState from '../../components/EmptyState'
 import { dataEHora } from '../../utils/datas'
 import Botao from '../../components/Botao'
 import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
+import { Obrigatorio } from '../../components/CampoObrigatorio'
 
 const formatarData = (iso: string) => dataEHora(iso)
 
@@ -320,7 +321,7 @@ export default function TimeDetail() {
 
             <Form onSubmit={enviarConvite} noValidate>
               <label htmlFor="email-do-convidado">
-                E-mail da conta no Só+1
+                E-mail da conta no Só+1<Obrigatorio />
                 <input
                   id="email-do-convidado"
                   ref={campoEmail}
@@ -328,6 +329,7 @@ export default function TimeDetail() {
                   value={convite}
                   onChange={(e) => setConvite(e.target.value)}
                   placeholder="jogador@exemplo.com"
+                  aria-required="true"
                 />
               </label>
 
@@ -371,9 +373,10 @@ export default function TimeDetail() {
 
             <Form onSubmit={salvarEdicao} noValidate>
               <label htmlFor="editar-nome">
-                Nome
+                Nome<Obrigatorio />
                 <input
                   id="editar-nome"
+                  aria-required="true"
                   ref={primeiroCampo}
                   value={edicao.name}
                   maxLength={60}
@@ -382,9 +385,10 @@ export default function TimeDetail() {
               </label>
 
               <label htmlFor="editar-modalidade">
-                Modalidade principal
+                Modalidade principal<Obrigatorio />
                 <select
                   id="editar-modalidade"
+                  aria-required="true"
                   value={edicao.sport}
                   onChange={(e) => setEdicao({ ...edicao, sport: e.target.value as CourtType })}
                 >
@@ -396,9 +400,10 @@ export default function TimeDetail() {
               </label>
 
               <label htmlFor="editar-cidade">
-                Cidade
+                Cidade<Obrigatorio />
                 <input
                   id="editar-cidade"
+                  aria-required="true"
                   value={edicao.city}
                   maxLength={80}
                   onChange={(e) => setEdicao({ ...edicao, city: e.target.value })}

@@ -69,6 +69,34 @@ describe('OwnerInventory', () => {
     expect(screen.getByRole('combobox', { name: 'Estabelecimento' })).toHaveValue('place-1')
   })
 
+  it('recusa campos numéricos vazios e aceita zero digitado ao cadastrar', async () => {
+    vi.mocked(inventoryService.createProduct).mockResolvedValue(product)
+    const { user } = renderWithProviders(<OwnerInventory />, { route: '/owner/inventory?placeId=place-1' })
+    await user.click(await screen.findByRole('button', { name: 'Novo produto' }))
+    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Água')
+
+    const fields = [
+      ['Preço de venda (R$)', 'Informe o preço de venda.'],
+      ['Quantidade atual', 'Informe a quantidade atual.'],
+      ['Estoque mínimo', 'Informe o estoque mínimo.'],
+    ] as const
+
+    const save = screen.getByRole('button', { name: 'Salvar' })
+    for (const [name, message] of fields) {
+      const input = screen.getByRole('spinbutton', { name })
+      await user.clear(input)
+      await user.click(save)
+      expect(input.parentElement).toHaveTextContent(message)
+      expect(inventoryService.createProduct).not.toHaveBeenCalled()
+      await user.type(input, '0')
+    }
+
+    await user.click(save)
+    expect(inventoryService.createProduct).toHaveBeenCalledWith('place-1', {
+      nome: 'Água', unidade: 'UNIDADE', precoVendaCentavos: 0, quantidadeAtual: 0, estoqueMinimo: 0,
+    })
+  })
+
   it('registra venda rápida com a quantidade escolhida e atualiza os dados', async () => {
     vi.mocked(inventoryService.createMovement).mockResolvedValue({} as never)
     const { user } = renderWithProviders(<OwnerInventory />, { route: '/owner/inventory?placeId=place-1' })

@@ -8,6 +8,7 @@ import SportIcon from '../SportIcon'
 import { chaves } from '../../lib/queryClient'
 import { mensagemDeErro } from '../../utils/apiError'
 import { sportTextLabel } from '../../utils/sportText'
+import { NotaDeObrigatorios, Obrigatorio } from '../CampoObrigatorio'
 import { NIVEIS, posicoesDe, rotuloDoNivel } from '../../constants/sportPositions'
 import type { CompetitionLevel, CourtType, SportProfile } from '../../types/api'
 import {
@@ -206,9 +207,10 @@ export function PerfilEsportivo() {
 
       {form ? (
         <Formulario onSubmit={salvar}>
+          <NotaDeObrigatorios />
           <Campos>
             <Campo>
-              <label htmlFor="modalidade-esportiva">Modalidade</label>
+              <label htmlFor="modalidade-esportiva">Modalidade<Obrigatorio /></label>
               <select
                 id="modalidade-esportiva"
                 value={form.sport}
@@ -221,6 +223,7 @@ export function PerfilEsportivo() {
                   // modalidade não oferece.
                   setForm({ ...form, sport: e.target.value as CourtType, position: '' })
                 }
+                aria-required="true"
               >
                 {disponiveis.map(s => (
                   <option key={s.id} value={s.id}>
@@ -231,11 +234,12 @@ export function PerfilEsportivo() {
             </Campo>
 
             <Campo>
-              <label htmlFor="nivel-esportivo">Seu nível</label>
+              <label htmlFor="nivel-esportivo">Seu nível<Obrigatorio /></label>
               <select
                 id="nivel-esportivo"
                 value={form.level}
                 onChange={e => setForm({ ...form, level: e.target.value as CompetitionLevel })}
+                aria-required="true"
               >
                 {form.level === '' && (
                   <option value="" disabled>
@@ -248,6 +252,7 @@ export function PerfilEsportivo() {
                   </option>
                 ))}
               </select>
+              {form.level === '' && <span className="ajuda">Escolha seu nível para salvar.</span>}
             </Campo>
           </Campos>
 

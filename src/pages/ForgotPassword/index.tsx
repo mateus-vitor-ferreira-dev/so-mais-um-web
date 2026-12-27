@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import AuthLayout from '../../components/AuthLayout'
+import { Obrigatorio } from '../../components/CampoObrigatorio'
 import * as authService from '../../services/auth'
 import {
   FormTitle, FormSubtitle,
@@ -65,12 +66,14 @@ export default function ForgotPassword() {
 
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Field>
-          <Label>E-mail</Label>
+          <Label htmlFor="forgot-email">E-mail<Obrigatorio /></Label>
           <Input
+            id="forgot-email"
             {...register('email')}
             type="email"
             placeholder="seu@email.com"
             $error={!!errors.email}
+            aria-required="true"
           />
           {errors.email && <ErrorMsg>{errors.email.message}</ErrorMsg>}
         </Field>

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import AuthLayout from '../../components/AuthLayout'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 import PasswordInput from '../../components/PasswordInput'
 import * as authService from '../../services/auth'
 import { mensagemDeErro } from '../../utils/apiError'
@@ -72,21 +73,26 @@ export default function ResetPassword() {
       <FormSubtitle>Escolha uma senha segura para sua conta.</FormSubtitle>
 
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <NotaDeObrigatorios />
         <Field>
-          <Label>Nova senha</Label>
+          <Label htmlFor="reset-new-password">Nova senha<Obrigatorio /></Label>
           <PasswordInput
+            id="reset-new-password"
             {...register('newPassword')}
-            placeholder="Mín. 6 caracteres"
+            placeholder="6+ caracteres"
             $error={!!errors.newPassword}
+            aria-required="true"
           />
           {errors.newPassword && <ErrorMsg>{errors.newPassword.message}</ErrorMsg>}
         </Field>
         <Field>
-          <Label>Confirmar nova senha</Label>
+          <Label htmlFor="reset-confirm-password">Confirmar nova senha<Obrigatorio /></Label>
           <PasswordInput
+            id="reset-confirm-password"
             {...register('confirmPassword')}
             placeholder="Repita a nova senha"
             $error={!!errors.confirmPassword}
+            aria-required="true"
           />
           {errors.confirmPassword && <ErrorMsg>{errors.confirmPassword.message}</ErrorMsg>}
         </Field>

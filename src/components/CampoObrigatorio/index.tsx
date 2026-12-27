@@ -21,6 +21,8 @@ export function Obrigatorio() {
 }
 
 const Nota = styled.p`
+  /* Dentro de uma grade de campos, ocupa a linha inteira em vez de virar a 1ª coluna. */
+  grid-column: 1 / -1;
   margin: 0;
   font-size: ${({ theme }) => theme.fontSizes.xs};
   color: ${({ theme }) => theme.colors.textSecondary};

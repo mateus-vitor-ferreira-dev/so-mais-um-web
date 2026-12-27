@@ -175,7 +175,7 @@ export function EnderecoDoJogador() {
           <Dica id="dica-cep" $erro={Boolean(erroDoCep)}>
             {consultando
               ? 'Consultando…'
-              : (erroDoCep ?? 'Preenche cidade e estado sozinho. Não sabe? Deixe em branco.')}
+              : (erroDoCep ?? 'Preenche cidade e UF sozinho. Sem CEP, informe os dois.')}
           </Dica>
         </Campo>
 

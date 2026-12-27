@@ -77,6 +77,7 @@ export default function EmailDoDono({ contas, carregando, assinam, pendentes, em
       <Busca
         type="email"
         required
+        aria-required="true"
         role="combobox"
         aria-label="E-mail do dono"
         aria-expanded={listaAberta}

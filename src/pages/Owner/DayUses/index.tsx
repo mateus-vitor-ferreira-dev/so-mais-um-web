@@ -22,6 +22,7 @@ import {
 } from './styles'
 import { formatarReais } from '../../../utils/formatCurrency'
 import { diaDaSemanaEData, hora } from '../../../utils/datas'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const schema = yup.object({
   courtId: yup.string().required('Escolha a quadra'),
@@ -237,9 +238,10 @@ export default function OwnerDayUses() {
 
         {abrindo && (
           <Form onSubmit={handleSubmit((dados) => criar.mutate(dados))}>
+            <NotaDeObrigatorios />
             <Campo>
-              <Rotulo htmlFor="courtId">Quadra</Rotulo>
-              <Select id="courtId" {...register('courtId')}>
+              <Rotulo htmlFor="courtId">Quadra<Obrigatorio /></Rotulo>
+              <Select id="courtId" {...register('courtId')} aria-required="true">
                 <option value="">Escolha…</option>
                 {(quadras.data ?? []).map((quadra) => (
                   <option key={quadra.id} value={quadra.id}>{quadra.name}</option>
@@ -249,11 +251,12 @@ export default function OwnerDayUses() {
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="inicio">Começa</Rotulo>
+              <Rotulo htmlFor="inicio">Começa<Obrigatorio /></Rotulo>
               <Input
                 id="inicio"
                 type="datetime-local"
                 {...register('inicio', { onBlur: (e) => void sugerirFim(e.target.value) })}
+                aria-required="true"
               />
               {errors.inicio && <ErroDoCampo>{errors.inicio.message}</ErroDoCampo>}
             </Campo>
@@ -270,19 +273,19 @@ export default function OwnerDayUses() {
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="precoGeral">Preço</Rotulo>
-              <Input id="precoGeral" type="number" step="0.01" min="0" {...register('precoGeral')} />
+              <Rotulo htmlFor="precoGeral">Preço<Obrigatorio /></Rotulo>
+              <Input id="precoGeral" type="number" step="0.01" min="0" {...register('precoGeral')} aria-required="true" />
               {errors.precoGeral && <ErroDoCampo>{errors.precoGeral.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="precoAluno">Preço para alunos (opcional)</Rotulo>
+              <Rotulo htmlFor="precoAluno">Preço para alunos</Rotulo>
               <Input id="precoAluno" type="number" step="0.01" min="0" {...register('precoAluno')} />
               <Explicacao>Em branco = preço único para todo mundo.</Explicacao>
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="maxPessoas">Máximo de pessoas (opcional)</Rotulo>
+              <Rotulo htmlFor="maxPessoas">Máximo de pessoas</Rotulo>
               <Input id="maxPessoas" type="number" min="1" {...register('maxPessoas')} />
               <Explicacao>Em branco = sem limite.</Explicacao>
             </Campo>

@@ -21,6 +21,7 @@ import {
   Revogar, RodapeDoLink, Selo, SeletorDeEspaco, TituloDaCaixa, Usos, Vazio,
 } from './styles'
 import { dataCurta } from '../../../utils/datas'
+import { Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const schema = yup.object({
   email: yup.string().trim().email('E-mail inválido').required('Informe o e-mail do professor'),
@@ -242,12 +243,15 @@ export default function OwnerProfessores() {
 
         <Form onSubmit={handleSubmit((dados) => convidar.mutate(dados))} noValidate>
           <CampoEmail>
+            <label htmlFor="email-do-professor">E-mail do professor<Obrigatorio /></label>
             <Input
+              id="email-do-professor"
               type="email"
               placeholder="email@doprofessor.com"
               aria-label="E-mail do professor"
               $erro={Boolean(errors.email)}
               {...register('email')}
+              aria-required="true"
             />
             {errors.email && <ErroDoCampo>{errors.email.message}</ErroDoCampo>}
           </CampoEmail>

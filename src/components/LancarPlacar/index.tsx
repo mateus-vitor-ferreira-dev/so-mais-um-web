@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { submitMatchResult } from '../../services/tournaments'
 import type { MatchResultInput } from '../../services/tournaments'
 import { mensagemDeErro } from '../../utils/apiError'
@@ -8,6 +8,7 @@ import {
   EscolhaDoWo, Acoes, Botao, BotaoNeutro, Aviso,
   Confirmacao, TextoDaConfirmacao,
 } from './styles'
+import { NotaDeObrigatorios, Obrigatorio } from '../CampoObrigatorio'
 
 interface Props {
   tournamentId: string
@@ -36,6 +37,7 @@ const nomeDe = (lado: TournamentMatch['participantA']) => lado?.user.name ?? 'A 
  * da API também aparece na tela, em vez de a tela assumir que já filtrou tudo.
  */
 export default function LancarPlacar({ tournamentId, divisionId, match, onLancado, onCancelar }: Props) {
+  const placarId = useId()
   const [placarA, setPlacarA] = useState('')
   const [placarB, setPlacarB] = useState('')
   const [wo, setWo] = useState<string | null>(null)
@@ -148,30 +150,35 @@ export default function LancarPlacar({ tournamentId, divisionId, match, onLancad
 
   return (
     <Caixa>
+      <NotaDeObrigatorios />
       <Confronto>
         <LadoDoPlacar>
-          <NomeDoLado>{nomeA}</NomeDoLado>
+          <NomeDoLado as="label" htmlFor={`${placarId}-A`}>{nomeA}{wo === null && <Obrigatorio />}</NomeDoLado>
           <CampoDePlacar
             type="number"
             min={0}
             inputMode="numeric"
+            id={`${placarId}-A`}
             aria-label={`Placar de ${nomeA}`}
             value={placarA}
             disabled={wo !== null}
             onChange={(e) => setPlacarA(e.target.value)}
+            aria-required={wo === null}
           />
         </LadoDoPlacar>
 
         <LadoDoPlacar>
-          <NomeDoLado>{nomeB}</NomeDoLado>
+          <NomeDoLado as="label" htmlFor={`${placarId}-B`}>{nomeB}{wo === null && <Obrigatorio />}</NomeDoLado>
           <CampoDePlacar
             type="number"
             min={0}
             inputMode="numeric"
+            id={`${placarId}-B`}
             aria-label={`Placar de ${nomeB}`}
             value={placarB}
             disabled={wo !== null}
             onChange={(e) => setPlacarB(e.target.value)}
+            aria-required={wo === null}
           />
         </LadoDoPlacar>
       </Confronto>

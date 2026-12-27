@@ -209,6 +209,9 @@ export const MarketingConsent = styled.label`
   cursor: pointer;
 
   input {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
     margin-top: 2px;
     accent-color: ${({ theme }) => theme.colors.primary};
   }

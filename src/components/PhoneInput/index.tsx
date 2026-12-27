@@ -30,6 +30,7 @@ export interface PhoneInputProps {
   id?: string
   'aria-describedby'?: string
   'aria-invalid'?: boolean
+  'aria-required'?: boolean | 'true' | 'false'
 }
 
 export default function PhoneInput({
@@ -41,6 +42,7 @@ export default function PhoneInput({
   id,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
 }: PhoneInputProps) {
   const [country, setCountry]         = useState(DEFAULT_COUNTRY)
   const [localNumber, setLocalNumber] = useState('')
@@ -119,6 +121,7 @@ export default function PhoneInput({
           name={name}
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
+          aria-required={ariaRequired}
           value={localNumber}
           onChange={handleNumberChange}
           placeholder={placeholder}

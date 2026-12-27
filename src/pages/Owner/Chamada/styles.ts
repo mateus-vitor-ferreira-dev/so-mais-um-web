@@ -20,7 +20,7 @@ export const Botao = styled(BotaoBase)``
  * marcado em destaque: eram rádios de 13px com rótulo de 20px, na tela que se
  * usa em pé, na beira da quadra, aluno por aluno.
  */
-export const Opcoes = styled.div`display:flex;gap:8px;flex-wrap:wrap;label{display:flex;gap:5px;align-items:center;cursor:pointer;}input{accent-color:${({theme})=>theme.colors.primary};}
+export const Opcoes = styled.div`display:flex;gap:8px;flex-wrap:wrap;label{display:flex;gap:5px;align-items:center;cursor:pointer;}input{width:17px;height:17px;flex:0 0 17px;accent-color:${({theme})=>theme.colors.primary};}
   ${ate.tablet}{
     label{min-height:${ALVO_DE_TOQUE};padding:0 14px;border:1px solid ${({theme})=>theme.colors.border};border-radius:8px;}
     label:has(input:checked){border-color:${({theme})=>theme.colors.primary};background:${({theme})=>theme.colors.primaryLight};color:${({theme})=>theme.colors.textPrimary};font-weight:600;}

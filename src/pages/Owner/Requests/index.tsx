@@ -23,6 +23,7 @@ import {
 } from './styles'
 import EmptyState from '../../../components/EmptyState'
 import { dataCurta } from '../../../utils/datas'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const STATUS_LABEL = { PENDING: 'Aguardando', APPROVED: 'Aprovada', REJECTED: 'Rejeitada' }
 /* O tom de cada status, por token (#511): o #16a34a do "Aprovada" dava 3,00:1
@@ -249,6 +250,7 @@ export default function OwnerRequests() {
             </ModalHeader>
 
             <Form onSubmit={handleSubmit(onSubmit)}>
+              <NotaDeObrigatorios />
               {formError && <ErrorMsg>{formError}</ErrorMsg>}
 
               {/*
@@ -258,27 +260,27 @@ export default function OwnerRequests() {
                 o campo, e o campo era anunciado sem nome.
               */}
               <FormGroup>
-                <Label htmlFor="solicitacao-nome">Nome do Estabelecimento *</Label>
-                <Input id="solicitacao-nome" {...register('name')} placeholder="Ex.: Arena Verde Futebol" />
+                <Label htmlFor="solicitacao-nome">Nome do Estabelecimento<Obrigatorio /></Label>
+                <Input id="solicitacao-nome" {...register('name')} placeholder="Ex.: Arena Verde Futebol" aria-required="true" />
                 {errors.name && <FieldError>{errors.name.message}</FieldError>}
               </FormGroup>
 
               <FormGroup>
-                <Label htmlFor="solicitacao-cep">CEP *</Label>
-                <Input id="solicitacao-cep" {...register('zipCode')} placeholder="00000-000" inputMode="numeric" />
+                <Label htmlFor="solicitacao-cep">CEP<Obrigatorio /></Label>
+                <Input id="solicitacao-cep" aria-required="true" {...register('zipCode')} placeholder="00000-000" inputMode="numeric" />
                 {errors.zipCode && <FieldError>{errors.zipCode.message}</FieldError>}
               </FormGroup>
 
               <FormRow $proporcao="3fr 1fr">
                 <FormGroup>
-                  <Label htmlFor="solicitacao-rua">Rua *</Label>
-                  <Input id="solicitacao-rua" {...register('street')} placeholder="Ex.: Av. Brasil" />
+                  <Label htmlFor="solicitacao-rua">Rua<Obrigatorio /></Label>
+                  <Input id="solicitacao-rua" {...register('street')} placeholder="Ex.: Av. Brasil" aria-required="true" />
                   {errors.street && <FieldError>{errors.street.message}</FieldError>}
                 </FormGroup>
 
                 <FormGroup>
-                  <Label htmlFor="solicitacao-numero">Número *</Label>
-                  <Input id="solicitacao-numero" {...register('number')} placeholder="123" />
+                  <Label htmlFor="solicitacao-numero">Número<Obrigatorio /></Label>
+                  <Input id="solicitacao-numero" {...register('number')} placeholder="123" aria-required="true" />
                   {errors.number && <FieldError>{errors.number.message}</FieldError>}
                 </FormGroup>
               </FormRow>
@@ -289,21 +291,21 @@ export default function OwnerRequests() {
               </FormGroup>
 
               <FormGroup>
-                <Label htmlFor="solicitacao-bairro">Bairro *</Label>
-                <Input id="solicitacao-bairro" {...register('neighborhood')} placeholder="Ex.: Centro" />
+                <Label htmlFor="solicitacao-bairro">Bairro<Obrigatorio /></Label>
+                <Input id="solicitacao-bairro" {...register('neighborhood')} placeholder="Ex.: Centro" aria-required="true" />
                 {errors.neighborhood && <FieldError>{errors.neighborhood.message}</FieldError>}
               </FormGroup>
 
               <FormRow $proporcao="3fr 1fr">
                 <FormGroup>
-                  <Label htmlFor="solicitacao-cidade">Cidade *</Label>
-                  <Input id="solicitacao-cidade" {...register('city')} placeholder="Ex.: Lavras" />
+                  <Label htmlFor="solicitacao-cidade">Cidade<Obrigatorio /></Label>
+                  <Input id="solicitacao-cidade" {...register('city')} placeholder="Ex.: Lavras" aria-required="true" />
                   {errors.city && <FieldError>{errors.city.message}</FieldError>}
                 </FormGroup>
 
                 <FormGroup>
-                  <Label htmlFor="solicitacao-uf">UF *</Label>
-                  <Input id="solicitacao-uf" {...register('state')} placeholder="MG" maxLength={2} />
+                  <Label htmlFor="solicitacao-uf">UF<Obrigatorio /></Label>
+                  <Input id="solicitacao-uf" {...register('state')} placeholder="MG" maxLength={2} aria-required="true" />
                   {errors.state && <FieldError>{errors.state.message}</FieldError>}
                 </FormGroup>
               </FormRow>

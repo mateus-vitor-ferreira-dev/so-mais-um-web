@@ -51,6 +51,8 @@ export const EscolhaDoWo = styled.label`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.textSecondary};
   cursor: pointer;
+
+  input { width: 17px; height: 17px; flex: 0 0 17px; }
 `
 
 export const Acoes = styled.div`

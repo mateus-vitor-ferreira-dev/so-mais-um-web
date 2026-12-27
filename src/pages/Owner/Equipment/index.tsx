@@ -26,6 +26,7 @@ import {
   Quantity, SecondaryButton, SectionHeader, SectionHint, SectionTitle, Select, SummaryCard,
   SummaryGrid, SummaryLabel, SummaryValue, Textarea, Timeline, TimelineItem, Toolbar, ToolbarActions,
 } from './styles'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const CONDITIONS: Array<{ value: EquipmentCondition; label: string }> = [
   { value: 'BOM', label: 'Bom estado' },
@@ -301,10 +302,11 @@ export default function OwnerEquipment() {
             <ModalTitle>{itemModal === 'new' ? 'Novo equipamento' : 'Editar equipamento'}</ModalTitle>
             <Meta>Cadastre por quantidade; não é necessário numerar cada unidade.</Meta>
             <Form onSubmit={submitItem}>
-              <Field>Nome<Input name="nome" required maxLength={100} defaultValue={itemModal === 'new' ? '' : itemModal.nome} placeholder="Ex.: Bola de beach tennis" /></Field>
+              <NotaDeObrigatorios />
+              <Field>Nome<Obrigatorio /><Input name="nome" required aria-required="true" maxLength={100} defaultValue={itemModal === 'new' ? '' : itemModal.nome} placeholder="Ex.: Bola de beach tennis" /></Field>
               <Field>Modalidade<Select name="modalidade" defaultValue={itemModal === 'new' ? '' : itemModal.modalidade ?? ''}><option value="">Sem modalidade</option>{MODALITIES.map((type) => <option key={type} value={type}>{getSportMeta(type).label}</option>)}</Select></Field>
-              {itemModal === 'new' ? <Field>Quantidade total<Input name="quantidadeTotal" type="number" min={1} step={1} required defaultValue={1} /></Field> : <Help>Total atual: {itemModal.quantidadeTotal}. Perdas e quebras devem ser lançadas na pendência correspondente.</Help>}
-              <Field>Estado<Select name="estado" defaultValue={itemModal === 'new' ? 'BOM' : itemModal.estado}>{CONDITIONS.map((condition) => <option key={condition.value} value={condition.value}>{condition.label}</option>)}</Select></Field>
+              {itemModal === 'new' ? <Field>Quantidade total<Obrigatorio /><Input name="quantidadeTotal" type="number" min={1} step={1} required aria-required="true" defaultValue={1} /></Field> : <Help>Total atual: {itemModal.quantidadeTotal}. Perdas e quebras devem ser lançadas na pendência correspondente.</Help>}
+              <Field>Estado<Obrigatorio /><Select name="estado" defaultValue={itemModal === 'new' ? 'BOM' : itemModal.estado} aria-required="true">{CONDITIONS.map((condition) => <option key={condition.value} value={condition.value}>{condition.label}</option>)}</Select></Field>
               <ModalActions><SecondaryButton type="button" onClick={() => setItemModal(null)}>Cancelar</SecondaryButton><PrimaryButton type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</PrimaryButton></ModalActions>
             </Form>
           </ModalBox>
@@ -317,10 +319,11 @@ export default function OwnerEquipment() {
           <ModalBox>
             <ModalTitle>Registrar saída</ModalTitle><Meta>{loanModal.nome} · {loanModal.quantidadeDisponivel} disponíveis agora</Meta>
             <Form onSubmit={submitLoan}>
+              <NotaDeObrigatorios />
               <Field>Buscar quem levou<Input value={borrowerSearch} onChange={(event) => setBorrowerSearch(event.target.value)} placeholder="Nome ou apelido" /></Field>
-              <Field>Quem levou<Select name="borrowerId" required defaultValue=""><option value="" disabled>Selecione a pessoa</option>{borrowers.map((person) => <option key={person.id} value={person.id}>{person.nickname ? `${person.nickname} (${person.name})` : person.name}</option>)}</Select></Field>
-              <Field>Quantidade<Input name="quantidade" type="number" min={1} max={loanModal.quantidadeDisponivel} step={1} defaultValue={1} required /></Field>
-              <Field>Partida (opcional)<Select name="matchId" defaultValue=""><option value="">Sem vínculo com partida</option>{partidas.map((partida) => <option key={partida.id} value={partida.id}>{partida.court.name} · {localDate(partida.date)}</option>)}</Select></Field>
+              <Field>Quem levou<Obrigatorio /><Select name="borrowerId" required aria-required="true" defaultValue=""><option value="" disabled>Selecione a pessoa</option>{borrowers.map((person) => <option key={person.id} value={person.id}>{person.nickname ? `${person.nickname} (${person.name})` : person.name}</option>)}</Select></Field>
+              <Field>Quantidade<Obrigatorio /><Input name="quantidade" type="number" min={1} max={loanModal.quantidadeDisponivel} step={1} defaultValue={1} required aria-required="true" /></Field>
+              <Field>Partida<Select name="matchId" defaultValue=""><option value="">Sem vínculo com partida</option>{partidas.map((partida) => <option key={partida.id} value={partida.id}>{partida.court.name} · {localDate(partida.date)}</option>)}</Select></Field>
               <Field>Observação<Textarea name="observacao" maxLength={300} placeholder="Ex.: Material entregue ao organizador" /></Field>
               <ModalActions><SecondaryButton type="button" onClick={() => setLoanModal(null)}>Cancelar</SecondaryButton><PrimaryButton type="submit" disabled={saving}>{saving ? 'Registrando…' : 'Confirmar saída'}</PrimaryButton></ModalActions>
             </Form>
@@ -334,8 +337,9 @@ export default function OwnerEquipment() {
           <ModalBox>
             <ModalTitle>Resolver pendência</ModalTitle><Meta>{settlementModal.equipment.nome} com {settlementModal.borrower.nickname || settlementModal.borrower.name} · {settlementModal.quantidadePendente} pendentes</Meta>
             <Form onSubmit={submitSettlement}>
-              <Field>O que aconteceu?<Select name="tipo" defaultValue="DEVOLUCAO"><option value="DEVOLUCAO">Devolução</option><option value="PERDA">Perda</option><option value="QUEBRA">Quebra</option></Select><Help>Perda ou quebra reduz a quantidade total e fica registrada no histórico.</Help></Field>
-              <Field>Quantidade<Input name="quantidade" type="number" min={1} max={settlementModal.quantidadePendente} step={1} defaultValue={settlementModal.quantidadePendente} required /><Help>Pode devolver só uma parte agora; o restante continua pendente.</Help></Field>
+              <NotaDeObrigatorios />
+              <Field>O que aconteceu?<Obrigatorio /><Select name="tipo" defaultValue="DEVOLUCAO" aria-required="true"><option value="DEVOLUCAO">Devolução</option><option value="PERDA">Perda</option><option value="QUEBRA">Quebra</option></Select><Help>Perda ou quebra reduz a quantidade total e fica registrada no histórico.</Help></Field>
+              <Field>Quantidade<Obrigatorio /><Input name="quantidade" type="number" min={1} max={settlementModal.quantidadePendente} step={1} defaultValue={settlementModal.quantidadePendente} required aria-required="true" /><Help>Pode devolver só uma parte agora; o restante continua pendente.</Help></Field>
               <Field>Observação<Textarea name="observacao" maxLength={300} placeholder="Opcional" /></Field>
               <ModalActions><SecondaryButton type="button" onClick={() => setSettlementModal(null)}>Cancelar</SecondaryButton><PrimaryButton type="submit" disabled={saving}>{saving ? 'Registrando…' : 'Confirmar'}</PrimaryButton></ModalActions>
             </Form>
