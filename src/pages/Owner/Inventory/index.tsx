@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePageHeader } from '../../../components/DashboardLayout/pageHeader'
 import {
   AlertTriangle, ArrowDown, ArrowUp, History, Package, Plus, ShoppingCart,
@@ -18,7 +18,7 @@ import type {
 import { codigoDeErro, mensagemDeErro } from '../../../utils/apiError'
 import { toastErroDeApi } from '../../../utils/toastErro'
 import {
-  Actions, AlertBadge, DangerActions, DangerButton, FilterToggle, FormGrid,
+  Actions, AlertBadge, DangerActions, FilterToggle, FormGrid,
   HeaderActions, HistoryCard, HistoryHeader, HistoryItem, HistoryList, Input,
   Label, Modal, ModalActions, ModalBox, ModalOverlay, PageGrid,
   PrimaryButton, ProductCard, ProductGrid, ProductHeader, ProductMeta,
@@ -28,6 +28,8 @@ import {
 import EmptyState from '../../../components/EmptyState'
 import { SkeletonCard } from '../../../components/Skeleton'
 import { dataEHora } from '../../../utils/datas'
+import Botao from '../../../components/Botao'
+import SegurarParaConfirmar from '../../../components/SegurarParaConfirmar'
 
 const UNIDADES: Array<{ value: InventoryUnit; label: string }> = [
   { value: 'UNIDADE', label: 'Unidade' },
@@ -77,6 +79,7 @@ export default function OwnerInventory() {
     quantidade: 1,
   })
   const [saleQuantities, setSaleQuantities] = useState<Record<string, string>>({})
+  const botaoNovoProduto = useRef<HTMLButtonElement>(null)
 
   const placeId = searchParams.get('placeId') ?? ''
 
@@ -183,14 +186,8 @@ export default function OwnerInventory() {
 
   const deleteProduct = async (product: InventoryProduct) => {
     if (!podeAlterar || !placeId) return
-    if (!window.confirm(`Excluir o produto "${product.nome}"? Esta ação não pode ser desfeita.`)) return
-
     try {
-      setSaving(true)
       await inventoryService.deleteProduct(placeId, product.id)
-      setProductModal(false)
-      toast.success('Produto excluído.')
-      await loadInventory()
     } catch (error) {
       if (codigoDeErro(error) === 'PRODUCT_HAS_MOVEMENTS') {
         toast.error(mensagemDeErro(error, 'Este produto tem movimentações e não pode ser excluído.'), {
@@ -203,9 +200,15 @@ export default function OwnerInventory() {
       } else {
         toastErroDeApi(error, 'Não foi possível excluir o produto.')
       }
-    } finally {
-      setSaving(false)
+      throw error
     }
+  }
+
+  const concluirExclusao = (product: InventoryProduct) => {
+    setProducts((atuais) => atuais.filter((item) => item.id !== product.id))
+    setProductModal(false)
+    setEditing(null)
+    requestAnimationFrame(() => botaoNovoProduto.current?.focus())
   }
 
   const sell = async (product: InventoryProduct) => {
@@ -295,7 +298,7 @@ export default function OwnerInventory() {
             />
             Só estoque baixo
           </FilterToggle>
-          <PrimaryButton onClick={openNew} disabled={!placeId || !podeAlterar}>
+          <PrimaryButton ref={botaoNovoProduto} onClick={openNew} disabled={!placeId || !podeAlterar}>
             <Plus size={18} /> Novo produto
           </PrimaryButton>
         </HeaderActions>
@@ -499,18 +502,22 @@ export default function OwnerInventory() {
             <ModalActions>
               {editing && (
                 <DangerActions>
-                  <DangerButton onClick={() => { void deleteProduct(editing) }} disabled={saving}>
-                    Excluir
-                  </DangerButton>
-                  <DangerButton onClick={() => { void deactivateProduct(editing) }} disabled={saving}>
+                  <SegurarParaConfirmar
+                    rotulo="Excluir"
+                    nomeDoQueAfeta={`produto ${editing.nome}`}
+                    onConfirm={() => deleteProduct(editing)}
+                    aoConcluir={() => concluirExclusao(editing)}
+                    disabled={saving}
+                  />
+                  <Botao tipo="perigo" onClick={() => { void deactivateProduct(editing) }} disabled={saving}>
                     Desativar
-                  </DangerButton>
+                  </Botao>
                 </DangerActions>
               )}
-              <SecondaryButton onClick={() => setProductModal(false)}>Cancelar</SecondaryButton>
-              <PrimaryButton onClick={() => { void saveProduct() }} disabled={saving}>
-                {saving ? 'Salvando…' : 'Salvar'}
-              </PrimaryButton>
+              <Botao onClick={() => setProductModal(false)}>Cancelar</Botao>
+              <Botao tipo="principal" onClick={() => { void saveProduct() }} carregando={saving}>
+                Salvar
+              </Botao>
             </ModalActions>
           </ModalBox>
         </Modal>

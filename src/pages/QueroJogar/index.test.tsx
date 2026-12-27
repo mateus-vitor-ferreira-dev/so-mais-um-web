@@ -167,7 +167,7 @@ describe('QueroJogar — filtros que refazem a busca na API', () => {
     )
     expect(buscaEventos.mock.calls[0][0]).not.toHaveProperty('courtType')
 
-    await user.selectOptions(selectComOpcao('👟 Futsal'), 'FUTSAL')
+    await user.selectOptions(selectComOpcao('Futsal'), 'FUTSAL')
 
     await waitFor(() => {
       expect(buscaEventos).toHaveBeenLastCalledWith(

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 export const Container = styled.div`
   display: flex;
@@ -34,7 +35,7 @@ export const Explicacao = styled.p`
   line-height: 1.6;
 `
 
-export const Tentar = styled.button`
+export const Tentar = styled(Botao).attrs({ tipo: 'principal' })`
   padding: 12px;
   border: none;
   border-radius: ${({ theme }) => theme.radii.md};
@@ -48,7 +49,7 @@ export const Tentar = styled.button`
 
 /* Discreto de propósito: sair é a saída de emergência, não o caminho sugerido —
    quem chegou aqui provavelmente não precisa entrar de novo. */
-export const Sair = styled.button`
+export const Sair = styled(Botao).attrs({ tipo: 'discreto' })`
   padding: 8px;
   border: none;
   background: none;

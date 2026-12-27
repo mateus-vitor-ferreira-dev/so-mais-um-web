@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
 export const PageWrapper = styled.div`
@@ -217,7 +218,7 @@ export const FieldError = styled.span`
   color: ${({ theme }) => theme.colors.error};
 `
 
-export const SaveBtn = styled.button`
+export const SaveBtn = styled(Botao).attrs({ tipo: 'principal' })`
   align-self: flex-start;
   padding: 9px 24px;
   border-radius: ${({ theme }) => theme.radii.md};
@@ -263,7 +264,7 @@ export const DangerSection = styled.section`
   p { margin: 6px 0 14px; color: ${({ theme }) => theme.colors.textSecondary}; font-size: ${({ theme }) => theme.fontSizes.sm}; line-height: 1.5; }
 `
 
-export const DangerBtn = styled.button`
+export const DangerBtn = styled(Botao).attrs({ tipo: 'perigo' })`
   border: none;
   border-radius: ${({ theme }) => theme.radii.md};
   padding: 9px 16px;
@@ -320,11 +321,14 @@ export const DeleteActions = styled.div`
   ${ate.celular} { flex-wrap: wrap; button { flex: 1 1 auto; } }
 `
 
+export const DeleteCancel = styled(Botao)``
+export const DeleteConfirm = styled(Botao).attrs({ tipo: 'perigo' })``
+
 // ── Logout ────────────────────────────────────────────────────────────────────
 
 export const LogoutSection = styled.section``
 
-export const LogoutBtn = styled.button`
+export const LogoutBtn = styled(Botao).attrs({ tipo: 'perigo' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;

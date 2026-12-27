@@ -10,7 +10,7 @@ import type { Place } from '../../../types/api'
 import type { PaginaDeEspacos } from '../../../services/places'
 import {
   Table, OwnerCell, NoOwner, StatusBadge, ActionGroup,
-  ActionBtn, ErrorMsg, Modal, ModalOverlay, ModalBox, ModalTitle,
+  ErrorMsg, Modal, ModalOverlay, ModalBox, ModalTitle,
   ModalActions, CancelBtn, ConfirmBtn, PromoteLink,
   PromoteBox, PromoteBtn, Busca,
 } from './styles'
@@ -20,6 +20,7 @@ import BuscaDePessoa from '../../../components/BuscaDePessoa'
 import { useListaPaginada } from '../../../hooks/useListaPaginada'
 import { useValorAtrasado } from '../../../hooks/useValorAtrasado'
 import { chaves } from '../../../lib/queryClient'
+import Botao from '../../../components/Botao'
 
 const STATUS_LABEL = { OPEN: 'Aberto', CLOSED: 'Fechado' }
 
@@ -177,18 +178,19 @@ export default function AdminPlaces() {
                 </td>
                 <td className="acoes">
                   <ActionGroup>
-                    <ActionBtn
-                      variant={place.status === 'OPEN' ? 'danger' : 'success'}
+                    <Botao
+                      tamanho="pequeno"
+                      tipo={place.status === 'OPEN' ? 'secundario' : 'principal'}
                       onClick={() => handleToggleStatus(place)}
                       disabled={togglingId === place.id}
                     >
                       {togglingId === place.id
                         ? '...'
                         : place.status === 'OPEN' ? 'Fechar' : 'Abrir'}
-                    </ActionBtn>
-                    <ActionBtn variant="secondary" onClick={() => openAssignModal(place)}>
+                    </Botao>
+                    <Botao tamanho="pequeno" onClick={() => openAssignModal(place)}>
                       {place.ownerId ? 'Trocar proprietário' : 'Atribuir proprietário'}
-                    </ActionBtn>
+                    </Botao>
                   </ActionGroup>
                 </td>
               </tr>

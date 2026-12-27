@@ -1,5 +1,6 @@
-import styled, { css } from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
+import styled from 'styled-components'
+import Botao from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate } from '../../../styles/telas'
 
 export const PlaceGrid = styled.div`
   display: grid;
@@ -93,51 +94,6 @@ export const PlaceActions = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-`
-
-type VariantKey = keyof typeof VARIANT_STYLES
-
-/**
- * Pelos tokens do tema: os hexadecimais de antes eram do tema claro, e no escuro
- * os botões viravam blocos cinza-claro e rosa-claro no cartão escuro.
- */
-const VARIANT_STYLES = {
-  secondary: css`
-    background: ${({ theme }) => theme.colors.bgApp};
-    border-color: ${({ theme }) => theme.colors.border};
-    color: ${({ theme }) => theme.colors.textSecondary};
-    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.borderLight}; color: ${({ theme }) => theme.colors.textPrimary}; }
-  `,
-  success: css`
-    background: ${({ theme }) => theme.colors.successLight};
-    border-color: ${({ theme }) => theme.colors.success};
-    color: ${({ theme }) => theme.colors.success};
-    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.success}; color: ${({ theme }) => theme.colors.textOnPrimary}; }
-  `,
-  danger: css`
-    background: ${({ theme }) => theme.colors.errorLight};
-    border-color: ${({ theme }) => theme.colors.error};
-    color: ${({ theme }) => theme.colors.error};
-    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.error}; color: ${({ theme }) => theme.colors.textOnPrimary}; }
-  `,
-}
-
-export const ActionBtn = styled.button<{ variant?: VariantKey }>`
-  flex: 1 1 90px;
-  padding: 9px 12px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-  border: 1px solid;
-  ${({ variant = 'secondary' }) => VARIANT_STYLES[variant]}
-  transition: all 0.15s;
-
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
 `
 
 export const ErrorMsg = styled.p`
@@ -250,31 +206,6 @@ export const ModalActions = styled.div`
   }
 `
 
-export const CancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  transition: background 0.15s;
+export const CancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.borderLight}; }
-`
-
-export const SubmitBtn = styled.button`
-  padding: 9px 20px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: background 0.15s;
-
-  &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryHover}; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-`
+export const SubmitBtn = styled(Botao).attrs({ tipo: 'principal' })``

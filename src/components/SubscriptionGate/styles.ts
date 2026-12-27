@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 export const Overlay = styled.div`
   position: absolute;
@@ -68,7 +69,7 @@ export const AvisoTexto = styled.span`
   line-height: 1.5;
 `
 
-export const AvisoBtn = styled.button`
+export const AvisoBtn = styled(Botao).attrs({ tamanho: 'pequeno' })`
   padding: 6px 14px;
   border-radius: ${({ theme }) => theme.radii.sm};
   border: 1px solid #92400e;

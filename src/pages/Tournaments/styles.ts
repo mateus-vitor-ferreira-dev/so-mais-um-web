@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { cartaoClicavel } from '../../styles/cartaoClicavel'
 import type { TournamentStatus } from '../../types/api'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
@@ -7,25 +8,7 @@ import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
    repete o padding do conteúdo nem se centraliza por conta própria. */
 export const Container = styled.div``
 
-export const CreateButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  border: none;
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: 10px 18px;
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  transition: background 0.15s;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primaryHover};
-  }
-
-  ${alvoDeToque}
+export const CreateButton = styled(Botao).attrs({ tipo: 'principal' })`
   ${ate.celular} { width: 100%; justify-content: center; }
 `
 
@@ -130,7 +113,8 @@ export const TournamentName = styled.h2`
  */
 export const SportIcon = styled.span`
   flex-shrink: 0;
-  font-size: 1.1em;
+  font-size: 18px;
+  color: ${({ theme }) => theme.colors.textSecondary};
   line-height: 1;
 `
 
@@ -194,28 +178,9 @@ export const MetaRow = styled.div`
  * campeonato tem — é o que alinha os botões de uma fileira inteira sem chumbar
  * altura em lugar nenhum. Depende do `display: flex` do `TournamentCard`.
  */
-export const ViewBracketBtn = styled.button`
+export const ViewBracketBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   width: 100%;
-  padding: 9px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.primary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  transition: all 0.15s;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primarySubtle};
-  }
-
-  ${alvoDeToque}
 `
 
 export const BracketSection = styled.div`
@@ -347,36 +312,9 @@ export const ModalActions = styled.div`
   ${ate.celular} { flex-direction: column-reverse; }
 `
 
-export const CancelButton = styled.button`
-  padding: 10px 20px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  transition: all 0.15s;
+export const CancelButton = styled(Botao)``
 
-  &:hover { border-color: ${({ theme }) => theme.colors.textSecondary}; }
-  ${alvoDeToque}
-`
-
-export const SubmitButton = styled.button`
-  padding: 10px 24px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  transition: background 0.15s;
-
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  ${alvoDeToque}
-`
+export const SubmitButton = styled(Botao).attrs({ tipo: 'principal' })``
 
 
 export const FormatHint = styled.div`

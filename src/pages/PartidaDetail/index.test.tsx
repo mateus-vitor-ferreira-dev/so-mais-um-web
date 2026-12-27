@@ -7,7 +7,7 @@
  * entrar (a partida não enche).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderWithProviders, screen, waitFor, fireEvent, within } from '../../test/render'
+import { act, renderWithProviders, screen, waitFor, fireEvent, within } from '../../test/render'
 import {
   criaJogadorSorteado,
   criaParticipante,
@@ -522,6 +522,27 @@ describe('PartidaDetail — sorteio de times', () => {
     abrePartida()
 
     expect(await screen.findByRole('button', { name: /sortear times/i })).toBeInTheDocument()
+  })
+
+  it('cancela segurando e recarrega só depois do sucesso visível', async () => {
+    buscaPartida.mockResolvedValue(minhaPartida())
+    vi.mocked(playerService.updateEventStatus).mockResolvedValue(envelope({} as never))
+    abrePartida()
+    const cancelar = await screen.findByRole('button', { name: /Cancelar partida em Quadra 1/i })
+    const confirmar = vi.spyOn(window, 'confirm')
+
+    vi.useFakeTimers()
+    fireEvent.pointerDown(cancelar, { button: 0 })
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+
+    expect(playerService.updateEventStatus).toHaveBeenCalledWith('quadra-1', 'partida-1', 'CANCELLED')
+    expect(confirmar).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(buscaPartida).toHaveBeenCalledTimes(1)
+    await act(async () => vi.advanceTimersByTimeAsync(916))
+    expect(buscaPartida).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: /Voltar/i })).toHaveFocus()
+    vi.useRealTimers()
   })
 
   it('oferece o sorteio também quando a partida já lotou', async () => {
@@ -1194,6 +1215,9 @@ describe('PartidaDetail — visitante sem sessão', () => {
       'href',
       `/login?next=${encodeURIComponent('/partida/partida-1?convite=token-abc')}`,
     )
+    // `as={Link}` no styled-component trocava o Botao inteiro e deixava só o
+    // `width: 100%` de JoinBtn. A cor prova que a variante principal sobrevive.
+    expect(link).toHaveStyle({ background: '#15803d' })
   })
 
   it('repassa o token do convite na leitura da partida', async () => {

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 export const Wrapper = styled.div`
   width: 100%;
@@ -271,13 +272,4 @@ export const MatchMeta = styled.div`
   color: ${({ theme }) => theme.colors.textMuted};
 `
 
-export const BotaoDeResultado = styled.button`
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.primary};
-  border-radius: ${({ theme }) => theme.radii.sm};
-  padding: 4px 10px;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-`
+export const BotaoDeResultado = styled(Botao).attrs({ tamanho: 'pequeno' })``

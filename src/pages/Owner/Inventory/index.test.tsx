@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError } from 'axios'
-import { renderWithProviders, screen, waitFor } from '../../../test/render'
+import { act, fireEvent, renderWithProviders, screen, waitFor } from '../../../test/render'
 import OwnerInventory from './index'
 
 const subscriptionState = vi.hoisted(() => ({ isActive: true, loading: false }))
@@ -107,14 +107,17 @@ describe('OwnerInventory', () => {
   })
 
   it('oferece desativar quando um produto com histórico não pode ser excluído', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(inventoryService.deleteProduct).mockRejectedValue(apiError(
       'PRODUCT_HAS_MOVEMENTS',
       'O produto possui movimentações e não pode ser excluído.',
     ))
     const { user } = renderWithProviders(<OwnerInventory />, { route: '/owner/inventory?placeId=place-1' })
     await user.click(await screen.findByRole('button', { name: 'Editar' }))
-    await user.click(screen.getByRole('button', { name: 'Excluir' }))
+    const excluir = screen.getByRole('button', { name: 'Excluir produto Gatorade' })
+    vi.useFakeTimers()
+    fireEvent.pointerDown(excluir, { button: 0 })
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+    vi.useRealTimers()
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
       'O produto possui movimentações e não pode ser excluído.',

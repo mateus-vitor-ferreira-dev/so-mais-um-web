@@ -15,11 +15,12 @@ import { linkDeAssinaturaNoWhatsApp } from '../../../constants/contato'
 import type { Plan, SubscriptionStatus, SwitchPlanPreview } from '../../../types/api'
 import {
   Container, UsageCard, UsageGrid, UsageItem, UsageLabel, UsageValue,
-  PlansGrid, PlanCard, CurrentBadge, PlanName, PlanPrice, PlanFeatures, PlanButton,
+  PlansGrid, PlanCard, CurrentBadge, PlanName, PlanPrice, PlanFeatures,
   Modal, ModalOverlay, ModalBox, ModalTitle, EffectRow, WarningBox, ModalActions, CancelBtn, ConfirmBtn,
   CenteredSpinner, ScheduledBox, CancelScheduleBtn, PaymentWarning, PixBox, PixLink, TrialNotice,
 } from './styles'
 import { dataCurta } from '../../../utils/datas'
+import Botao from '../../../components/Botao'
 
 const STATUS_COM_TROCA = ['active', 'trialing', 'past_due']
 
@@ -379,18 +380,20 @@ export default function OwnerPlans() {
                     fecharia a única porta que a tela precisa manter aberta.
                   */}
                   {éAtual && !emCortesia ? (
-                    <PlanButton $variant="current" disabled>Plano atual</PlanButton>
+                    <Botao disabled>Plano atual</Botao>
                   ) : podeTrocar ? (
-                    <PlanButton
+                    <Botao
+                      tipo="principal"
                       onClick={() => abrirTroca(plano)}
                       disabled={stripeIndisponivel || previewLoading || confirmando}
                     >
                       {/* Desabilitado e mudo faria a pessoa procurar o que ela fez
                           de errado. O rótulo diz o motivo onde ela está olhando. */}
                       {stripeIndisponivel ? 'Cartão indisponível' : 'Trocar para este plano'}
-                    </PlanButton>
+                    </Botao>
                   ) : (
-                    <PlanButton
+                    <Botao
+                      tipo="principal"
                       onClick={() => handleAssinar(plano.id)}
                       disabled={stripeIndisponivel || carregandoEsse}
                     >
@@ -399,7 +402,7 @@ export default function OwnerPlans() {
                         : carregandoEsse
                           ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> Aguarde...</>
                           : 'Assinar'}
-                    </PlanButton>
+                    </Botao>
                   )}
 
                   {/* O Pix não tem botão de pagamento porque não é pagamento na

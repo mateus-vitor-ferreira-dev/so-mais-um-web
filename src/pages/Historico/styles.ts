@@ -20,6 +20,9 @@ export const StatsCard = styled.div`
   .stat-item {
     text-align: center;
     h2 {
+      display: inline-flex;
+      align-items: center;
+      gap: ${({ theme }) => theme.spacing[2]};
       font-size: ${({ theme }) => theme.fontSizes['3xl']};
       margin-bottom: 4px;
     }

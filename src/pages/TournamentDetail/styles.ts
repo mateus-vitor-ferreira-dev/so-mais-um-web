@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { alvoDeToque, ate } from '../../styles/telas'
 
 /** Tons semânticos aceitos pelo Badge desta página. */
@@ -8,20 +9,8 @@ export const Container = styled.div`
   max-width: 720px;
 `
 
-export const BackBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-  padding: 0;
+export const BackBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   margin-bottom: 20px;
-  transition: color 0.15s;
-  &:hover { color: ${({ theme }) => theme.colors.textPrimary}; }
-  ${alvoDeToque}
 `
 
 export const Header = styled.div`

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { usePageHeader } from '../../../components/DashboardLayout/pageHeader'
-import { CreditCard, Loader2, MapPin, Shield, CalendarCheck, Bell, BarChart3 } from 'lucide-react'
+import { Check, CreditCard, Loader2, MapPin, Shield, CalendarCheck, Bell, BarChart3 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useSubscription } from '../../../hooks/useSubscription'
@@ -204,7 +204,7 @@ export default function OwnerDashboard() {
                 ...sub.plan.funcionalidades.map(f => ROTULOS_DE_FUNCIONALIDADE[f]),
               ].map(item => (
                 <div className="row item" key={item}>
-                  <span className="check" aria-hidden="true">✓</span>
+                  <span className="check" aria-hidden="true"><Check size={15} /></span>
                   <span className="value">{item}</span>
                 </div>
               ))}
@@ -216,10 +216,12 @@ export default function OwnerDashboard() {
                  já cadastrou o espaço. O `usage` vem junto do status e não
                  depende de funcionalidade nenhuma. */
               <PassosList>
-                {passosDeQuemNaoAssinou(sub).map(passo => (
+                {passosDeQuemNaoAssinou(sub).map((passo, indice) => (
                   <li key={passo.titulo} data-feito={String(passo.feito)}>
                     <button type="button" onClick={() => navigate(passo.destino)}>
-                      <span className="marcador" aria-hidden="true" />
+                      <span className="marcador" aria-hidden="true">
+                        {passo.feito ? <Check size={14} /> : indice + 1}
+                      </span>
                       <span>
                         <strong>{passo.titulo}</strong>
                         <p>{passo.feito ? passo.descricaoFeito : passo.descricao}</p>

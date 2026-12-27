@@ -65,6 +65,8 @@ export const Hero = styled.header`
     align-items: center;
     gap: ${({ theme }) => theme.spacing[2]};
   }
+
+  .meta svg[data-modalidade] { font-size: 18px; }
 `
 
 export const CaptainActions = styled.div`
@@ -82,6 +84,25 @@ export const CaptainActions = styled.div`
   }
 
   button { min-height: ${ALVO_DE_TOQUE}; }
+
+  .exclusao-do-time {
+    display: flex;
+    align-items: flex-start;
+    gap: ${({ theme }) => theme.spacing[3]};
+    flex-basis: 100%;
+
+    p {
+      max-width: 58ch;
+      margin: 0;
+      color: ${({ theme }) => theme.colors.textSecondary};
+      font-size: ${({ theme }) => theme.fontSizes.xs};
+      line-height: 1.5;
+    }
+  }
+
+  ${ate.celular} {
+    .exclusao-do-time { flex-direction: column; }
+  }
 `
 
 export const Section = styled.section`
@@ -213,4 +234,3 @@ export const StatusChip = styled.span<{ $tom: 'aberta' | 'cheia' | 'fim' | 'canc
     : $tom === 'cancelada' ? theme.colors.error
     : theme.colors.textSecondary};
 `
-

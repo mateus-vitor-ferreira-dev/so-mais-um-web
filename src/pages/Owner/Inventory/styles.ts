@@ -1,5 +1,6 @@
 import styled from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
+import Botao from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate } from '../../../styles/telas'
 
 export const Toolbar = styled.div`
   display: flex;
@@ -92,53 +93,11 @@ export const Textarea = styled.textarea`
   color: ${({ theme }) => theme.colors.textPrimary};
 `
 
-export const PrimaryButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-weight: 700;
-  cursor: pointer;
+export const PrimaryButton = styled(Botao).attrs({ tipo: 'principal' })``
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+export const SecondaryButton = styled(Botao)``
 
-  ${alvoDeToque}
-`
-
-export const SecondaryButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 11px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: 8px;
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  ${alvoDeToque}
-`
-
-export const DangerButton = styled(SecondaryButton)`
-  border-color: ${({ theme }) => theme.colors.error};
-  background: ${({ theme }) => theme.colors.errorLight};
-  color: ${({ theme }) => theme.colors.error};
-`
+export const DangerButton = styled(Botao).attrs({ tipo: 'perigo' })``
 
 export const StockSummary = styled.div`
   display: grid;
@@ -250,10 +209,7 @@ export const QuickSale = styled.div`
   margin-bottom: 10px;
 `
 
-export const SaleButton = styled(PrimaryButton)`
-  padding: 10px;
-  background: ${({ theme }) => theme.colors.success};
-`
+export const SaleButton = styled(Botao).attrs({ tipo: 'principal' })``
 
 export const Actions = styled.div`
   display: grid;
@@ -381,6 +337,9 @@ export const ModalActions = styled.div`
 
 export const DangerActions = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: 8px;
   margin-right: auto;
+
+  > [data-segurar-para-confirmar] > span:first-child { min-width: 100%; }
 `

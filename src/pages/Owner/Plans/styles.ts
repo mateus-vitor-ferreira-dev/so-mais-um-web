@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../../components/Botao'
 import { alvoDeToque, ate } from '../../../styles/telas'
 
 export const Container = styled.div`
@@ -267,34 +268,6 @@ export const PlanFeatures = styled.ul`
   svg { flex-shrink: 0; color: ${({ theme }) => theme.colors.primary}; }
 `
 
-export const PlanButton = styled.button<{ $variant?: 'primary' | 'secondary' | 'current'; }>`
-  padding: 12px;
-  border-radius: 8px;
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  font-size: 14px;
-  cursor: pointer;
-  border: ${({ $variant, theme }) => $variant === 'secondary'
-    ? `1px solid ${theme.colors.border}`
-    : $variant === 'current' ? `1px solid ${theme.colors.primaryLight}` : 'none'};
-  background: ${({ $variant, theme }) => $variant === 'secondary'
-    ? 'transparent'
-    : $variant === 'current' ? theme.colors.primaryLight : theme.colors.primary};
-  color: ${({ $variant, theme }) => $variant === 'secondary'
-    ? theme.colors.textSecondary
-    : $variant === 'current' ? theme.colors.primaryDark : theme.colors.textOnPrimary};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  &:disabled {
-    opacity: ${({ $variant }) => $variant === 'current' ? 1 : 0.6};
-    cursor: ${({ $variant }) => $variant === 'current' ? 'default' : 'not-allowed'};
-  }
-
-  ${alvoDeToque}
-`
-
 // ── Modal de troca de plano ─────────────────────────────────────────────────
 
 export const Modal = styled.div`
@@ -381,36 +354,9 @@ export const ModalActions = styled.div`
   }
 `
 
-export const CancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
+export const CancelBtn = styled(Botao)``
 
-  ${alvoDeToque}
-`
-
-export const ConfirmBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  ${alvoDeToque}
-`
+export const ConfirmBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
 export const CenteredSpinner = styled.div`
   display: flex;
@@ -449,21 +395,6 @@ export const ScheduledBox = styled.div`
   }
 `
 
-export const CancelScheduleBtn = styled.button`
+export const CancelScheduleBtn = styled(Botao).attrs({ tipo: 'perigo' })`
   flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.warningBorder};
-  background: transparent;
-  color: inherit;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  ${alvoDeToque}
 `

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../styles/telas'
 
 /** 16px no celular: abaixo disso o Safari do iPhone dá zoom ao focar o campo. */
@@ -105,7 +106,7 @@ export const CabecalhoDaRegra = styled.div`
   }
 `
 
-export const BotaoRemover = styled.button`
+export const BotaoRemover = styled(Botao).attrs({ tipo: 'perigo', tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   gap: 4px;

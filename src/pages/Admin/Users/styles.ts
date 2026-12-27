@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../../components/Botao'
 import { TabelaResponsiva } from '../../../components/TabelaResponsiva'
 export { CaixaDaTabela } from '../../../components/TabelaResponsiva'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
@@ -95,28 +96,7 @@ export const RoleBtn = styled.button<{ active?: boolean; }>`
   }
 `
 
-export const BotaoConvidar = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: none;
-  /* A cor primária do tema, e não o #22c55e fixo: branco sobre aquele verde dava
-     2,3:1, abaixo dos 4,5:1 do texto normal. O tema escuro troca o par sozinho. */
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-
-  ${alvoDeToque}
-
+export const BotaoConvidar = styled(Botao).attrs({ tipo: 'principal' })`
   ${ate.tablet} {
     flex-basis: 100%;
   }
@@ -187,30 +167,7 @@ export const UserEmail = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `
 
-export const ActionBtn = styled.button`
-  padding: 6px 12px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  background: ${({ theme }) => theme.colors.primaryLight};
-  color: ${({ theme }) => theme.colors.primaryDark};
-  transition: all 0.15s;
-  white-space: nowrap;
-
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textOnPrimary};
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  ${alvoDeToque}
-`
+export const ActionBtn = styled(Botao).attrs({ tamanho: 'pequeno' })``
 
 /* ── Modal compartilhado (convite + confirmação de role) ─────────────────────── */
 export const ModalWrap = styled.div`
@@ -294,34 +251,11 @@ export const ModalActions = styled.div`
   }
 `
 
-export const ModalCancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-  transition: background 0.15s;
+export const ModalCancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.bgApp}; }
-`
-
-export const ModalConfirmBtn = styled.button<{ $danger?: boolean; }>`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: none;
-  background: ${({ $danger, theme }) => $danger ? theme.colors.error : theme.colors.primary};
-  color: ${({ $danger, theme }) => $danger ? theme.colors.textOnError : theme.colors.textOnPrimary};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-  transition: opacity 0.15s;
-
-  &:hover:not(:disabled) { opacity: 0.85; }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-`
+export const ModalConfirmBtn = styled(Botao).attrs<{ $danger?: boolean }>(({ $danger }) => ({
+  tipo: $danger ? 'perigo' : 'principal',
+}))<{ $danger?: boolean }>``
 
 
 export const ErrorMsg = styled.p`

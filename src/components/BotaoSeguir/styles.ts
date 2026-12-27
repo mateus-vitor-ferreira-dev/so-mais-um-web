@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import BotaoBase from '../Botao'
 import { alvoDeToque } from '../../styles/telas'
 
 /**
@@ -8,7 +9,7 @@ import { alvoDeToque } from '../../styles/telas'
  * verde escrito "Seguindo" convida ao toque que desfaz — é o erro clássico
  * desse par. Preenchido para seguir, contornado para o estado já alcançado.
  */
-export const Botao = styled.button<{ $seguindo: boolean }>`
+export const Botao = styled(BotaoBase).attrs<{ $seguindo: boolean }>(({ $seguindo }) => ({ tipo: $seguindo ? 'secundario' : 'principal', tamanho: 'pequeno' }))<{ $seguindo: boolean }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;

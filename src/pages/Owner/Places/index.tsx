@@ -16,10 +16,11 @@ import type { PlaceInput } from '../../../services/places'
 import type { Place } from '../../../types/api'
 import {
   PlaceGrid, PlaceCard, PlaceCardHeader, PlaceInfo, PlaceName,
-  PlaceMeta, StatusBadge, PlaceDesc, PlaceActions, ActionBtn, ErrorMsg,
+  PlaceMeta, StatusBadge, PlaceDesc, PlaceActions, ErrorMsg,
   Modal, ModalOverlay, ModalBox, ModalHeader, ModalTitle, Form, FormGroup,
   Label, Input, FieldError, ModalActions, CancelBtn, SubmitBtn,
 } from './styles'
+import Botao from '../../../components/Botao'
 import EmptyState from '../../../components/EmptyState'
 import { formatarNota } from '../../../utils/numeros'
 
@@ -172,36 +173,37 @@ export default function OwnerPlaces() {
             )}
 
             <PlaceActions>
-              <ActionBtn variant="secondary" onClick={() => navigate(`/owner/inventory?placeId=${place.id}`)}>
+              <Botao tamanho="pequeno" onClick={() => navigate(`/owner/inventory?placeId=${place.id}`)}>
                 Estoque
-              </ActionBtn>
-              <ActionBtn variant="secondary" onClick={() => navigate(`/owner/equipment?placeId=${place.id}`)}>
+              </Botao>
+              <Botao tamanho="pequeno" onClick={() => navigate(`/owner/equipment?placeId=${place.id}`)}>
                 Equipamentos
-              </ActionBtn>
-              <ActionBtn variant="secondary" onClick={() => navigate(`/owner/places/${place.id}/courts`)}>
+              </Botao>
+              <Botao tamanho="pequeno" onClick={() => navigate(`/owner/places/${place.id}/courts`)}>
                 Quadras
-              </ActionBtn>
+              </Botao>
               {/* Convidar professor não depende de assinatura (api#451), então
                   entra na parte da linha que só navega — e não junto de editar
                   e abrir/fechar, que a API tranca sem plano em dia. */}
-              <ActionBtn variant="secondary" onClick={() => navigate(`/owner/professores?placeId=${place.id}`)}>
+              <Botao tamanho="pequeno" onClick={() => navigate(`/owner/professores?placeId=${place.id}`)}>
                 Professores
-              </ActionBtn>
+              </Botao>
               {/* Editar e abrir/fechar gravam; o resto desta linha navega. Sem
                   assinatura em dia os dois ficam desabilitados, e a leitura do
                   estabelecimento continua de pé — é o que a API faz. */}
-              <ActionBtn variant="secondary" onClick={() => openEdit(place)} disabled={!podeAlterar}>
+              <Botao tamanho="pequeno" onClick={() => openEdit(place)} disabled={!podeAlterar}>
                 Editar
-              </ActionBtn>
-              <ActionBtn
-                variant={place.status === 'OPEN' ? 'danger' : 'success'}
+              </Botao>
+              <Botao
+                tamanho="pequeno"
+                tipo={place.status === 'OPEN' ? 'secundario' : 'principal'}
                 onClick={() => handleToggleStatus(place)}
                 disabled={toggling === place.id || !podeAlterar}
               >
                 {toggling === place.id
                   ? '...'
                   : place.status === 'OPEN' ? 'Fechar' : 'Abrir'}
-              </ActionBtn>
+              </Botao>
             </PlaceActions>
           </PlaceCard>
         ))}

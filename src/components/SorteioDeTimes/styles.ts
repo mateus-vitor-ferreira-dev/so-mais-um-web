@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { alvoDeToque, ate } from '../../styles/telas'
 
 /**
@@ -149,7 +150,7 @@ export const TeamGrid = styled.div`
 /**
  * Layout de confronto — só para 2 times.
  *
- * O slider de "Quantos times?" vai de 2 a 10, e o ✕ do meio só quer dizer
+ * O slider de "Quantos times?" vai de 2 a 10, e o marcador do meio só quer dizer
  * alguma coisa quando são exatamente dois. Com 3+ o resultado continua no
  * `TeamGrid`, que é a grade de sempre.
  *
@@ -162,7 +163,7 @@ export const TeamVersus = styled.div`
   align-items: start;
   gap: ${({ theme }) => theme.spacing[3]};
 
-  /* Abaixo de 480px os dois cartões espremeriam o nome dos jogadores. O ✕ vai
+  /* Abaixo de 480px os dois cartões espremeriam o nome dos jogadores. O marcador vai
      para o meio da coluna, entre um time e outro, e o confronto se lê de cima
      para baixo. */
   ${ate.celular} {
@@ -177,6 +178,8 @@ export const VersusMark = styled.span`
   font-weight: 800;
   line-height: 1;
   user-select: none;
+
+  svg { width: 1em; height: 1em; }
 `
 
 export const TeamCard = styled.div<{ $color?: string; }>`
@@ -277,7 +280,7 @@ export const AcoesDoResultado = styled.div`
  * oferecem o sorteio precisam dele com a mesma cara — o cartão de "Minhas Partidas"
  * e as ações do organizador no detalhe da partida.
  */
-export const SortearBtn = styled.button`
+export const SortearBtn = styled(Botao).attrs({ tipo: 'principal' })`
   width: 100%;
   margin-top: ${({ theme }) => theme.spacing[3]};
   padding: ${({ theme }) => theme.spacing[2]} ${({ theme }) => theme.spacing[4]};

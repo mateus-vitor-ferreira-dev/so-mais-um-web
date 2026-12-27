@@ -112,7 +112,8 @@ const FORMAT_SVG: Record<string, ReactElement> = {
       <line x1="152" y1="20" x2="152" y2="66" stroke="rgba(34,197,94,0.5)" strokeWidth="0.8"/>
       <line x1="152" y1="43" x2="158" y2="43" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
       <rect x="158" y="36" width="52" height="14" rx="2" fill="rgba(234,179,8,0.12)" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
-      <text x="162" y="46" fill="#ca8a04" fontSize="8.5" fontFamily="system-ui,sans-serif" fontWeight="bold">🏆 Final</text>
+      <Trophy x={161} y={38.5} width={7} height={7} color="#ca8a04" strokeWidth={1.8} />
+      <text x="170" y="46" fill="#ca8a04" fontSize="8.5" fontFamily="system-ui,sans-serif" fontWeight="bold">Final</text>
     </svg>
   ),
 
@@ -182,7 +183,8 @@ const FORMAT_SVG: Record<string, ReactElement> = {
       <line x1="48" y1="80" x2="162" y2="80" stroke="rgba(34,197,94,0.5)" strokeWidth="0.8"/>
       <line x1="105" y1="80" x2="105" y2="88" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
       <rect x="79" y="88" width="52" height="13" rx="2" fill="rgba(234,179,8,0.12)" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
-      <text x="83" y="97.5" fill="#ca8a04" fontSize="8" fontFamily="system-ui,sans-serif" fontWeight="bold">🏆 Final</text>
+      <Trophy x={82} y={90} width={7} height={7} color="#ca8a04" strokeWidth={1.8} />
+      <text x="91" y="97.5" fill="#ca8a04" fontSize="8" fontFamily="system-ui,sans-serif" fontWeight="bold">Final</text>
     </svg>
   ),
 
@@ -216,7 +218,8 @@ const FORMAT_SVG: Record<string, ReactElement> = {
       <line x1="144" y1="24" x2="144" y2="76" stroke="rgba(100,116,139,0.4)" strokeWidth="0.8"/>
       <line x1="144" y1="50" x2="148" y2="50" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
       <rect x="148" y="43" width="62" height="14" rx="2" fill="rgba(234,179,8,0.12)" stroke="rgba(234,179,8,0.6)" strokeWidth="1"/>
-      <text x="151" y="52.5" fill="#ca8a04" fontSize="7.5" fontFamily="system-ui,sans-serif" fontWeight="bold">🏆 Grande Final</text>
+      <Trophy x={151} y={45} width={7} height={7} color="#ca8a04" strokeWidth={1.8} />
+      <text x="160" y="52.5" fill="#ca8a04" fontSize="7.5" fontFamily="system-ui,sans-serif" fontWeight="bold">Grande Final</text>
     </svg>
   ),
 

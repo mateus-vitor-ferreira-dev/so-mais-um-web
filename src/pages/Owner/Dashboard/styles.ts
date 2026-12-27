@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../../components/Botao'
 import { alvoDeToque, ate } from '../../../styles/telas'
 
 export const Container = styled.div`
@@ -108,23 +109,9 @@ export const RowList = styled.div`
     flex-shrink: 0;
   }
 `
-export const PrimaryButton = styled.button`
+export const PrimaryButton = styled(Botao).attrs({ tipo: 'principal' })`
   width: 100%;
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: ${({ theme }) => theme.colors.primary};
-  /* O par do tema: no escuro o primary é verde-claro, e branco nele não se lê. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
   margin-top: 16px;
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-  ${alvoDeToque}
 `
 export const StatsGrid = styled.div`
   display: grid;
@@ -254,7 +241,7 @@ export const ConviteEstatisticas = styled.div`
  *
  * É `ol` porque a ordem é real: sem espaço não há quadra, e sem quadra o plano
  * não abre nada. O contador vem do `counter-reset`/`counter-increment` em vez
- * de número escrito, para o passo concluído poder trocar o número pelo ✓ sem
+ * de número escrito, para o passo concluído poder trocar o número pelo ícone sem
  * desalinhar os de baixo.
  */
 export const PassosList = styled.ol`
@@ -290,7 +277,7 @@ export const PassosList = styled.ol`
     border-color: ${({ theme }) => theme.colors.border};
   }
 
-  /* O marcador: número enquanto falta, ✓ quando está feito. Tamanho fixo para
+  /* O marcador: número enquanto falta, ícone quando está feito. Tamanho fixo para
      os títulos alinharem entre passos de estados diferentes. */
   .marcador {
     flex-shrink: 0;
@@ -305,15 +292,11 @@ export const PassosList = styled.ol`
     color: ${({ theme }) => theme.colors.textSecondary};
   }
 
-  .marcador::before { content: counter(passo); }
-
   li[data-feito='true'] .marcador {
     border-color: ${({ theme }) => theme.colors.primary};
     background: ${({ theme }) => theme.colors.primary};
     color: ${({ theme }) => theme.colors.textOnPrimary};
   }
-
-  li[data-feito='true'] .marcador::before { content: '✓'; }
 
   strong {
     display: block;

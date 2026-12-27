@@ -1,5 +1,6 @@
 import styled from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, LARGURA_DE_LEITURA } from '../../../styles/telas'
+import BotaoBase from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate, LARGURA_DE_LEITURA } from '../../../styles/telas'
 
 /** 16px no celular: abaixo disso o Safari do iPhone dá zoom ao focar o campo. */
 const campoNoCelular = `
@@ -72,55 +73,9 @@ export const Explicacao = styled.p`
   line-height: 1.55;
 `
 
-export const Botao = styled.button`
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal' })``
 
-  &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryHover}; }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 2px;
-  }
-`
-
-export const BotaoLeve = styled.button`
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textPrimary};
-  }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 2px;
-  }
-
-  ${alvoDeToque}
-`
+export const BotaoLeve = styled(BotaoBase).attrs({ tamanho: 'pequeno' })``
 
 export const Form = styled.form`
   display: grid;

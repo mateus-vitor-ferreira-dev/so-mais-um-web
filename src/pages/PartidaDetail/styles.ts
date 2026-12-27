@@ -1,6 +1,7 @@
 import styled from 'styled-components'
 import { Link } from 'react-router-dom'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../styles/telas'
+import Botao from '../../components/Botao'
+import { ALVO_DE_TOQUE, ate, telaDeToque } from '../../styles/telas'
 
 export const Container = styled.div`
   max-width: 680px;
@@ -11,22 +12,9 @@ export const Container = styled.div`
   ${ate.tablet} { padding: 0; }
 `
 
-export const BackBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing[2]};
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  padding: 0;
+export const BackBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   margin-bottom: ${({ theme }) => theme.spacing[5]};
-  transition: color 0.15s;
-  &:hover { color: ${({ theme }) => theme.colors.textPrimary}; }
-
-  ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; margin-bottom: ${({ theme }) => theme.spacing[2]}; }
+  ${ate.tablet} { margin-bottom: ${({ theme }) => theme.spacing[2]}; }
 `
 
 export const Card = styled.div`
@@ -184,6 +172,8 @@ export const ProgressLabel = styled.div`
 export const ProgressText = styled.span`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.textSecondary};
+
+  svg[data-modalidade] { font-size: 18px; }
 `
 
 export const VagasText = styled.span<{ $isFull?: boolean; }>`
@@ -236,24 +226,8 @@ export const PixKey = styled.span`
   word-break: break-all;
 `
 
-export const CopyBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: ${({ theme }) => theme.colors.primary};
-  /* O par do tema: no escuro o primary é verde-claro, e branco nele não se lê. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  border: none;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  padding: 6px 12px;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
+export const CopyBtn = styled(Botao).attrs({ tamanho: 'pequeno', tipo: 'secundario' })`
   flex-shrink: 0;
-  transition: background 0.15s;
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-
-  ${alvoDeToque}
 `
 
 /**
@@ -264,53 +238,23 @@ export const CopyBtn = styled.button`
  * lotado muda quando alguém sai, e requisito não. Reaproveitar o `$full` faria
  * a tela chamar de "cheia" uma partida com vaga sobrando.
  */
-export const JoinBtn = styled.button<{ $full?: boolean; $joined?: boolean; $bloqueado?: boolean; }>`
+export const JoinBtn = styled(Botao).attrs<{ $full?: boolean; $joined?: boolean; $bloqueado?: boolean }>((props) => ({
+  tipo: props.$joined || props.$full || props.$bloqueado ? 'secundario' : 'principal',
+}))<{ $full?: boolean; $joined?: boolean; $bloqueado?: boolean }>`
   width: 100%;
-  padding: ${({ theme }) => theme.spacing[4]};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  border: none;
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
-  transition: background 0.15s, opacity 0.15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.spacing[2]};
-  background: ${({ $joined, $full, $bloqueado, theme }) =>
-    $joined              ? theme.colors.successLight :
-    $full || $bloqueado  ? theme.colors.borderLight  : theme.colors.primary};
-  color: ${({ $joined, $full, $bloqueado, theme }) =>
-    $joined              ? theme.colors.primaryDark  :
-    $full || $bloqueado  ? theme.colors.textMuted    : theme.colors.textOnPrimary};
-  opacity: ${({ disabled }) => disabled ? 0.75 : 1};
-  &:hover:not(:disabled) { background: ${({ $joined, theme }) => $joined ? theme.colors.successLight : theme.colors.primaryHover}; }
 `
 
 export const OrganizerActions = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: ${({ theme }) => theme.spacing[3]};
-`
 
-export const ActionBtn = styled.button<{ $variant?: string; }>`
-  flex: 1;
-  padding: ${({ theme }) => theme.spacing[3]};
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ $variant, theme }) => $variant === 'danger' ? theme.colors.error : theme.colors.border};
-  background: ${({ $variant, theme }) => $variant === 'danger' ? theme.colors.errorLight : theme.colors.bgCard};
-  color: ${({ $variant, theme }) => $variant === 'danger' ? theme.colors.error : theme.colors.textPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: opacity 0.15s;
-  &:hover { opacity: 0.8; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  > button,
+  > [data-segurar-para-confirmar] { flex: 1; }
+  > button { min-height: ${ALVO_DE_TOQUE}; }
 
-  ${alvoDeToque}
+  > [data-segurar-para-confirmar] > span:first-child,
+  > [data-segurar-para-confirmar] button { width: 100%; }
 `
 
 export const OrganizerTag = styled.div`
@@ -442,32 +386,9 @@ export const MapLink = styled.a`
 
 /* ── Sair da partida ─────────────────────────────────────────────────────── */
 
-export const LeaveBtn = styled.button`
+export const LeaveBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   width: 100%;
   margin-top: ${({ theme }) => theme.spacing[3]};
-  padding: ${({ theme }) => theme.spacing[3]};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.spacing[2]};
-  transition: color 0.15s, border-color 0.15s;
-
-  /* Discreto de propósito: sair é uma saída, não uma ação que se promove
-     ao lado do "Você está confirmado". Só ganha a cor de perigo no hover. */
-  &:hover:not(:disabled) {
-    color: ${({ theme }) => theme.colors.error};
-    border-color: ${({ theme }) => theme.colors.error};
-  }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  ${alvoDeToque}
 `
 
 export const Modal = styled.div`
@@ -546,39 +467,9 @@ export const ModalActions = styled.div`
   ${ate.celular} { flex-wrap: wrap; & > button { flex: 1 1 auto; white-space: nowrap; } }
 `
 
-export const ModalCancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  transition: background 0.15s;
+export const ModalCancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.borderLight}; }
-
-  ${alvoDeToque}
-`
-
-export const ModalConfirmBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.error};
-  /* O par do tema: no escuro o vermelho é claro, e branco nele não se lê. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: opacity 0.15s;
-
-  &:hover:not(:disabled) { opacity: 0.88; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
-`
+export const ModalConfirmBtn = styled(Botao).attrs({ tipo: 'perigo' })``
 
 /** O motivo de o botão de entrar estar desabilitado (#230). */
 export const MotivoDoPortao = styled.p`

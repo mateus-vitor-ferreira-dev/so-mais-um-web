@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 
 export type EstadoTom = 'ok' | 'espera' | 'recusa'
 
@@ -94,33 +95,11 @@ export const Estado = styled.span<{ $tom: EstadoTom }>`
         : theme.colors.warningLight};
 `
 
-export const Botao = styled.button`
-  border: none;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  padding: 7px 14px;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
+export const Botao = styled(BotaoBase).attrs({ tamanho: 'pequeno', tipo: 'principal' })``
 
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-`
+export const BotaoRecusa = styled(BotaoBase).attrs({ tamanho: 'pequeno', tipo: 'perigo' })``
 
-export const BotaoRecusa = styled(Botao)`
-  background: transparent;
-  color: ${({ theme }) => theme.colors.error};
-  border: 1px solid ${({ theme }) => theme.colors.error};
-`
-
-export const BotaoNeutro = styled(Botao)`
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-`
+export const BotaoNeutro = styled(BotaoBase).attrs({ tamanho: 'pequeno' })``
 
 export const CaixaDeRecusa = styled.div`
   display: flex;

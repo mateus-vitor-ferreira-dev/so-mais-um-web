@@ -1,4 +1,4 @@
-import { LandPlot, PartyPopper, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Check, LandPlot, PartyPopper, TriangleAlert, X } from 'lucide-react'
 import { AlvoDoCartao } from '../../styles/cartaoClicavel'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -329,7 +329,7 @@ export default function CriarPartida() {
             <div key={label} style={{ display: 'contents' }}>
               <Step $active={step === i} $done={step > i}>
                 <StepDot $active={step === i} $done={step > i}>
-                  {step > i ? '✓' : i + 1}
+                  {step > i ? <Check size={15} aria-hidden="true" /> : i + 1}
                 </StepDot>
                 {label}
               </Step>
@@ -347,13 +347,15 @@ export default function CriarPartida() {
             {filterSport && (
               <BreadcrumbBar>
                 <BreadcrumbTag onClick={() => { setFilterSport(''); setFilterPlace(null); setSelectedCourt(null) }}>
-                  {selectedSport && <SportIcon icon={selectedSport.icon} fallback={selectedSport.iconFallback} />} {selectedSport?.label}  ×
+                  {selectedSport && <SportIcon icon={selectedSport.icon} fallback={selectedSport.iconFallback} />} {selectedSport?.label}
+                  <X size={14} aria-hidden="true" />
                 </BreadcrumbTag>
                 {filterPlace && (
                   <>
                     <BreadcrumbSep>›</BreadcrumbSep>
                     <BreadcrumbTag onClick={() => { setFilterPlace(null); setSelectedCourt(null) }}>
-                      {filterPlace.name}  ×
+                      {filterPlace.name}
+                      <X size={14} aria-hidden="true" />
                     </BreadcrumbTag>
                   </>
                 )}
@@ -578,13 +580,13 @@ export default function CriarPartida() {
 
               <Actions>
                 <BackButton type="button" onClick={() => setStep(0)}>
-                  ← Voltar
+                  <ArrowLeft size={16} aria-hidden="true" /> Voltar
                 </BackButton>
                 {/* Desabilitado com o conflito à vista logo acima: o aviso da
                     agenda já diz o motivo e o que fazer, e o botão morto sem
                     explicação é que seria o problema. */}
                 <NextButton type="submit" disabled={submitting || conflitoDeHorario != null}>
-                  {submitting ? 'Criando...' : 'Criar Partida ✓'}
+                  {submitting ? 'Criando...' : <><span>Criar Partida</span><Check size={16} aria-hidden="true" /></>}
                 </NextButton>
               </Actions>
             </Form>

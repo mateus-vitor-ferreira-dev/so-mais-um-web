@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 import { alvoDeToque } from '../../styles/telas'
 
 export const Rodape = styled.div`
@@ -15,7 +16,7 @@ export const Contagem = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase).attrs({ tipo: 'discreto' })`
   ${alvoDeToque}
   display: inline-flex;
   gap: 8px;

@@ -25,7 +25,7 @@ import {
   SaveBtn,
   LogoutSection, LogoutBtn,
   StepBox,
-  DangerSection, DangerBtn, DeleteModal, DeleteOverlay, DeleteBox, DeleteActions,
+  DangerSection, DangerBtn, DeleteModal, DeleteOverlay, DeleteBox, DeleteActions, DeleteCancel, DeleteConfirm,
 } from './styles'
 
 const profileSchema = yup.object({
@@ -457,10 +457,10 @@ export default function Profile() {
             </Field>
             {deleteError && <FieldError role="alert">{deleteError}</FieldError>}
             <DeleteActions>
-              <button type="button" onClick={closeDelete} disabled={deleting}>Cancelar</button>
-              <button type="button" onClick={handleDelete} disabled={deleting || deleteConfirmation !== 'EXCLUIR MINHA CONTA'}>
+              <DeleteCancel type="button" onClick={closeDelete} disabled={deleting}>Cancelar</DeleteCancel>
+              <DeleteConfirm type="button" onClick={handleDelete} disabled={deleting || deleteConfirmation !== 'EXCLUIR MINHA CONTA'}>
                 {deleting ? 'Excluindo...' : 'Confirmar exclusão'}
-              </button>
+              </DeleteConfirm>
             </DeleteActions>
           </DeleteBox>
         </DeleteModal>

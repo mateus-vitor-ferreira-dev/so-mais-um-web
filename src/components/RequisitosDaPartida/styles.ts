@@ -40,6 +40,8 @@ export const Item = styled.li<{ $estado: 'ok' | 'falta' | 'neutro' }>`
 export const Marca = styled.span`
   flex-shrink: 0;
   line-height: 1.4;
+
+  svg { width: 16px; height: 16px; }
 `
 
 export const Texto = styled.span`

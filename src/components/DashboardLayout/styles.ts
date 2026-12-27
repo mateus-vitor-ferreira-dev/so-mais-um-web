@@ -34,7 +34,8 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
     left: 0;
     transform: translateX(${({ $open }) => $open ? '0' : '-100%'});
     transition: transform 0.2s ease;
-    box-shadow: ${({ theme }) => theme.shadows.lg};
+    /* fechado, a sombra vazaria na borda esquerda da tela */
+    box-shadow: ${({ $open, theme }) => $open ? theme.shadows.lg : 'none'};
     padding-top: calc(24px + env(safe-area-inset-top));
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
@@ -388,8 +389,13 @@ export const TopbarActions = styled.div`
       justify-content: center;
     }
 
+    /* o rótulo some, mas o vão entre ele e o ícone empurrava o ícone para o lado */
+    .acoes-da-pagina > button:has(svg) > span { gap: 0; }
+
     .acoes-da-pagina > button:has(svg) svg {
       margin: 0 !important;
+      width: 18px;
+      height: 18px;
     }
   }
 
