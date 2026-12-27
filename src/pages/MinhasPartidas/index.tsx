@@ -55,6 +55,20 @@ const VAZIO_POR_ABA = {
 
 type AbaDePartidas = keyof typeof VAZIO_POR_ABA
 
+const partidaDe = (item: Partida | Participation) =>
+  ('match' in item && item.match ? item.match : item) as Partida
+
+// A partida que ninguém finalizou também já passou: sem olhar a hora, ela ficaria no topo para sempre.
+const encerrada = (partida: Partida) =>
+  partida.status === 'FINISHED' || partida.status === 'CANCELLED' || new Date(partida.endsAt).getTime() < Date.now()
+
+/** O próximo jogo primeiro; as que já passaram vão para o fim, da mais recente para a mais antiga. */
+function emOrdemDeJogo(a: Partida, b: Partida) {
+  if (encerrada(a) !== encerrada(b)) return encerrada(a) ? 1 : -1
+  const diferenca = new Date(a.date).getTime() - new Date(b.date).getTime()
+  return encerrada(a) ? -diferenca : diferenca
+}
+
 export default function MinhasPartidas() {
   usePageHeader('Minhas Partidas', 'Onde você joga e o que criou.')
   const navigate = useNavigate()
@@ -199,10 +213,7 @@ export default function MinhasPartidas() {
           </EmptyState>
         ) : (
           <Grid>
-            {events.map((event) => {
-              const ev = ('match' in event && event.match ? event.match : event) as Partida
-              if (!ev || !ev.id) return null
-
+            {events.map(partidaDe).filter((ev) => ev?.id).sort(emOrdemDeJogo).map((ev) => {
               const status = rotuloDoStatus(ev.status)
 
               return (

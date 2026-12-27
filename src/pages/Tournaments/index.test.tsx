@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders, screen } from '../../test/render'
 import Tournaments from './index'
+import { listTournaments } from '../../services/tournaments'
+import type { Tournament } from '../../types/api'
 
 vi.mock('../../components/PartidasParaApitar', () => ({ default: () => null }))
 vi.mock('../../services/tournaments', () => ({
@@ -22,8 +24,47 @@ vi.mock('../../hooks/useSports', () => ({
 }))
 vi.mock('../../contexts/AuthContext', async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  useAuth: () => ({ user: { id: 'owner-1', role: 'OWNER' } }),
+  useAuth: () => ({ user: usuario }),
 }))
+
+const usuario = vi.hoisted(() => ({ id: 'owner-1', role: 'OWNER' }))
+
+const torneio = (id: string, status: Tournament['status']) =>
+  ({ id, name: id, status, format: 'KNOCKOUT', sportType: 'FUTSAL', startDate: null, endDate: null }) as Tournament
+
+describe('Torneios — a lista', () => {
+  const lista = [torneio('Rascunho da casa', 'DRAFT'), torneio('Copa passada', 'FINISHED'), torneio('Copa aberta', 'OPEN')]
+
+  it('mostra primeiro o que está aberto, e esconde rascunho de quem não organiza', async () => {
+    usuario.role = 'PLAYER'
+    vi.mocked(listTournaments).mockResolvedValueOnce({ data: lista } as never)
+    renderWithProviders(<Tournaments />)
+
+    const aberta = await screen.findByText('Copa aberta')
+    const passada = screen.getByText('Copa passada')
+    expect(aberta.compareDocumentPosition(passada) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText('Rascunho da casa')).not.toBeInTheDocument()
+    usuario.role = 'OWNER'
+  })
+
+  it('no mesmo status, a data mais próxima vem antes e a sem data por último', async () => {
+    vi.mocked(listTournaments).mockResolvedValueOnce({ data: [
+      torneio('Copa sem data', 'OPEN'),
+      { ...torneio('Copa de outubro', 'OPEN'), startDate: '2026-10-05T12:00:00.000Z' },
+      { ...torneio('Copa de setembro', 'OPEN'), startDate: '2026-09-30T12:00:00.000Z' },
+    ] } as never)
+    renderWithProviders(<Tournaments />)
+
+    const nomes = (await screen.findAllByText(/^Copa /)).map((n) => n.textContent)
+    expect(nomes).toEqual(['Copa de setembro', 'Copa de outubro', 'Copa sem data'])
+  })
+
+  it('o dono vê o rascunho', async () => {
+    vi.mocked(listTournaments).mockResolvedValueOnce({ data: lista } as never)
+    renderWithProviders(<Tournaments />)
+    expect(await screen.findByText('Rascunho da casa')).toBeInTheDocument()
+  })
+})
 
 describe('Torneios — campos obrigatórios', () => {
   beforeEach(() => vi.clearAllMocks())

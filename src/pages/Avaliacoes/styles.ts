@@ -16,9 +16,12 @@ export const StatsCard = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing[8]};
   box-shadow: ${({ theme }) => theme.shadows.md};
 
-  ${ate.celular} { padding: ${({ theme }) => theme.spacing[4]}; flex-direction: column; gap: ${({ theme }) => theme.spacing[4]}; }
+  /* Os três lado a lado também no celular: em coluna, eles ocupavam um terço da tela. */
+  ${ate.celular} { padding: ${({ theme }) => theme.spacing[4]} ${({ theme }) => theme.spacing[2]}; gap: ${({ theme }) => theme.spacing[2]}; }
 
   .stat-item {
+    flex: 1;
+    min-width: 0;
     text-align: center;
     h2 {
       font-size: ${({ theme }) => theme.fontSizes['3xl']};

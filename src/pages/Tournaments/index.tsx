@@ -43,6 +43,20 @@ const STATUS_FILTERS = [
   { label: 'Encerrados',      value: 'FINISHED' },
 ]
 
+/** Na lista, primeiro o que dá para jogar; depois o que já passou. */
+const ORDEM_DO_STATUS: TournamentStatus[] = [
+  'OPEN', 'IN_PROGRESS', 'REGISTRATION_CLOSED', 'DRAFT', 'FINISHED', 'CANCELLED',
+]
+
+function emOrdemDeInteresse(a: Tournament, b: Tournament) {
+  const porStatus = ORDEM_DO_STATUS.indexOf(a.status) - ORDEM_DO_STATUS.indexOf(b.status)
+  if (porStatus !== 0) return porStatus
+  // Sem data vai para o fim do grupo.
+  if (!a.startDate || !b.startDate) return Number(!a.startDate) - Number(!b.startDate)
+  const porData = new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+  return a.status === 'FINISHED' || a.status === 'CANCELLED' ? -porData : porData
+}
+
 const STATUS_LABELS: Record<string, string> = {
   DRAFT:               'Rascunho',
   OPEN:                'Inscrições abertas',
@@ -301,9 +315,15 @@ export default function Tournaments() {
   const [tournaments, setTournaments]   = useState<Tournament[]>([])
   const [loading, setLoading]           = useState(true)
 
+  // Rascunho ainda não foi publicado: só interessa a quem organiza.
+  const visiveis = useMemo(() => tournaments
+    .filter((t) => t.status !== 'DRAFT' || canCreate || t.organizerUserId === user?.id)
+    .sort(emOrdemDeInteresse),
+  [tournaments, canCreate, user?.id])
+
   usePageHeader(
     'Torneios',
-    loading ? undefined : contagem(tournaments.length, 'torneio encontrado', 'torneios encontrados'),
+    loading ? undefined : contagem(visiveis.length, 'torneio encontrado', 'torneios encontrados'),
   )
   const [statusFilter, setStatusFilter] = useState('')
   const [selected, setSelected]         = useState<Tournament | null>(null)
@@ -451,11 +471,11 @@ export default function Tournaments() {
         {/* ── Lista de torneios ── */}
         {loading ? (
           <Grid aria-busy="true" aria-label="Carregando torneios"><SkeletonCard count={6} /></Grid>
-        ) : tournaments.length === 0 ? (
+        ) : visiveis.length === 0 ? (
           <EmptyState icone={<Trophy size={28} />}>Nenhum torneio encontrado.</EmptyState>
         ) : (
           <Grid>
-            {tournaments.map((t) => {
+            {visiveis.map((t) => {
               // `rotulo` lê de TODOS os formatos, não só dos disponíveis:
               // campeonato gravado como LEAGUE antes da api#263 continua na
               // lista e precisa aparecer com o nome certo.
@@ -489,7 +509,9 @@ export default function Tournaments() {
                     )}
                     <MetaRow>
                       <Calendar />
-                      {formatDate(t.startDate)} → {formatDate(t.endDate)}
+                      {t.startDate || t.endDate
+                        ? `${formatDate(t.startDate)} → ${formatDate(t.endDate)}`
+                        : 'Data a definir'}
                     </MetaRow>
                     {t.place?.name && (
                       <MetaRow><MapPin />{t.place.name}</MetaRow>
