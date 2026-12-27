@@ -1,0 +1,9 @@
+/* Inter variável, recorte latino do Google Fonts (licença OFL 1.1), servida pelo próprio app.
+   Sem este arquivo só via Inter quem já a tinha instalada no aparelho. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fontes/inter-latin.woff2') format('woff2');
+}
