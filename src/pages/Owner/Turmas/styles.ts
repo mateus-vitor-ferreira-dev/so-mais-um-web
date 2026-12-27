@@ -266,6 +266,22 @@ export const Acoes = styled.div`
   }
 `
 
+export const AcoesSecundarias = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+
+  ${ate.tablet} { justify-content: flex-start; }
+
+  ${ate.celular} {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    & > :only-child { grid-column: 1 / -1; }
+  }
+`
+
 /**
  * A ocupação: `17 / 20`.
  *

@@ -166,9 +166,14 @@ describe('OwnerTurmas', () => {
 
     it('nunca oferece excluir — a api não tem DELETE de turma', async () => {
       servico.listar.mockResolvedValue([turma()])
-      monta()
+      const { user } = monta()
 
-      expect(await screen.findByRole('button', { name: 'Desativar' })).toBeInTheDocument()
+      const maisAcoes = await screen.findByRole('button', { name: 'Mais ações' })
+      expect(maisAcoes).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('button', { name: 'Desativar' })).not.toBeInTheDocument()
+      await user.click(maisAcoes)
+      expect(screen.getByRole('button', { name: 'Desativar' })).toBeInTheDocument()
+      expect(maisAcoes).toHaveAttribute('aria-expanded', 'true')
       expect(screen.queryByRole('button', { name: /excluir|apagar|remover turma/i })).not.toBeInTheDocument()
     })
 
@@ -178,6 +183,7 @@ describe('OwnerTurmas', () => {
       servico.listar.mockResolvedValue([turma()])
       const { user } = monta()
 
+      await user.click(await screen.findByRole('button', { name: 'Mais ações' }))
       await user.click(await screen.findByRole('button', { name: 'Desativar' }))
 
       await waitFor(() => expect(servico.atualizar).toHaveBeenCalledWith('ltc', 't1', { ativa: false }))
@@ -223,6 +229,7 @@ describe('OwnerTurmas', () => {
       ])
       const { user } = monta()
 
+      await user.click(await screen.findByRole('button', { name: /mais ações/i }))
       await user.click(await screen.findByRole('button', { name: /tirar professor/i }))
 
       await waitFor(() => expect(servico.atualizar).toHaveBeenCalledWith('ltc', 't1', { professorId: null }))
@@ -285,10 +292,12 @@ describe('OwnerTurmas', () => {
 
     it('turma que já tem professor não mostra o seletor — mostra o de tirar', async () => {
       servico.listar.mockResolvedValue([turma(COM_PROFESSOR)])
-      monta()
+      const { user } = monta()
 
       expect(await screen.findByText('Prof. Rita Souza')).toBeInTheDocument()
       expect(screen.queryByLabelText(/escolher o professor/i)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /tirar professor/i })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /mais ações/i }))
       expect(screen.getByRole('button', { name: /tirar professor/i })).toBeInTheDocument()
     })
 
@@ -310,6 +319,7 @@ describe('OwnerTurmas', () => {
         .mockResolvedValue([turma({ professor: null })])
       const { user } = monta()
 
+      await user.click(await screen.findByRole('button', { name: /mais ações/i }))
       await user.click(await screen.findByRole('button', { name: /tirar professor/i }))
       await waitFor(() =>
         expect(servico.atualizar).toHaveBeenCalledWith('ltc', 't1', { professorId: null }),
