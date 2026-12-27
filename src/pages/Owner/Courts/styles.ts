@@ -92,10 +92,11 @@ export const StatusBadge = styled.span<{ $aberta: boolean }>`
 `
 
 export const CourtActions = styled.div`
+  /* No fim do cartão: um nome em duas linhas não desalinha os botões da fileira. */
+  margin-top: auto;
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-top: 2px;
 
   > button,
   > [data-segurar-para-confirmar] { flex: 1; }
