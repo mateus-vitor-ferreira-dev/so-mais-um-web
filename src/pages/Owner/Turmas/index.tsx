@@ -113,7 +113,7 @@ export default function OwnerTurmas() {
   const [maisAcoesAbertas, setMaisAcoesAbertas] = useState<Set<string>>(() => new Set())
   const { sports } = useSports()
 
-  usePageHeader('Turmas', 'O que o seu espaço vende: quadra, dia, horário e mensalidade')
+  usePageHeader('Turmas', 'Horários, vagas e mensalidades.')
 
   /* O espaço vem do seletor, e não da rota — menu não carrega parâmetro. O
      `?placeId=` mantém funcionando quem chega por atalho já no espaço certo. */

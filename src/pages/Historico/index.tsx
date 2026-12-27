@@ -95,7 +95,7 @@ export default function Historico() {
       setEvaluations(initialEvals)
     } catch (error) {
       console.error(error)
-      toast.error('Erro ao carregar participantes')
+      toast.error('Não foi possível carregar os participantes.')
     }
   }
 
@@ -118,11 +118,11 @@ export default function Historico() {
           comment: review!.comment || null,
         })
       }
-      toast.success('Avaliações enviadas com sucesso!')
+      toast.success('Avaliações salvas.')
       setEvalEvent(null)
     } catch (error) {
       console.error(error)
-      toast.error(mensagemDeErro(error, 'Erro ao enviar avaliações'))
+      toast.error(mensagemDeErro(error, 'Não foi possível salvar as avaliações.'))
     } finally {
       setSubmitting(false)
     }

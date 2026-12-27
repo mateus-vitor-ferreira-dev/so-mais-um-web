@@ -232,7 +232,7 @@ describe('Login — credenciais', () => {
     await user.type(senha, 'segredo123')
     await user.click(entrar)
 
-    expect(await screen.findByText(/algo deu errado/i)).toBeInTheDocument()
+    expect(await screen.findByText(/não foi possível continuar/i)).toBeInTheDocument()
   })
 })
 
@@ -367,7 +367,7 @@ describe('Login — com o Google', () => {
   it('a tela abre sem pedir o script do Google', () => {
     renderWithProviders(<Register initialMode="login" />, { route: '/login' })
 
-    expect(screen.getByRole('button', { name: /Fazer Login com o Google/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Entrar com o Google/ })).toBeInTheDocument()
     expect(scriptDoGis()).toBeNull()
   })
 
@@ -377,11 +377,11 @@ describe('Login — com o Google', () => {
 
     renderWithProviders(<Register initialMode="login" />, { route: '/login' })
 
-    fireEvent.pointerEnter(screen.getByRole('button', { name: /Fazer Login com o Google/ }))
+    fireEvent.pointerEnter(screen.getByRole('button', { name: /Entrar com o Google/ }))
     await waitFor(() => expect(scriptDoGis()).not.toBeNull())
     scriptChega()
 
-    fireEvent.click(await screen.findByRole('button', { name: /Fazer Login com o Google/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Entrar com o Google/ }))
 
     await waitFor(() => expect(googleAuth).toHaveBeenCalledWith('token-do-google'))
     await waitFor(() => expect(navega).toHaveBeenCalledWith('/owner'))
@@ -392,12 +392,12 @@ describe('Login — com o Google', () => {
 
     renderWithProviders(<Register initialMode="register" />, { route: '/register' })
 
-    const botao = screen.getByRole('button', { name: /Cadastrar com o Google/ })
+    const botao = screen.getByRole('button', { name: /Criar conta com o Google/ })
     fireEvent.pointerEnter(botao)
     await waitFor(() => expect(scriptDoGis()).not.toBeNull())
     scriptChega('token-do-cadastro')
 
-    fireEvent.click(await screen.findByRole('button', { name: /Cadastrar com o Google/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Criar conta com o Google/ }))
 
     await waitFor(() => expect(googleAuth).toHaveBeenCalledWith('token-do-cadastro'))
   })
@@ -407,13 +407,13 @@ describe('Login — com o Google', () => {
 
     renderWithProviders(<Register initialMode="login" />, { route: '/login' })
 
-    fireEvent.pointerEnter(screen.getByRole('button', { name: /Fazer Login com o Google/ }))
+    fireEvent.pointerEnter(screen.getByRole('button', { name: /Entrar com o Google/ }))
     await waitFor(() => expect(scriptDoGis()).not.toBeNull())
     scriptChega()
 
-    fireEvent.click(await screen.findByRole('button', { name: /Fazer Login com o Google/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Entrar com o Google/ }))
 
-    expect(await screen.findByText('Erro ao entrar com Google.')).toBeInTheDocument()
+    expect(await screen.findByText('Não foi possível entrar com o Google. Tente de novo.')).toBeInTheDocument()
   })
 
   /**
@@ -427,7 +427,7 @@ describe('Login — com o Google', () => {
 
     const { user } = renderWithProviders(<Register initialMode="login" />, { route: '/login' })
 
-    fireEvent.pointerEnter(screen.getByRole('button', { name: /Fazer Login com o Google/ }))
+    fireEvent.pointerEnter(screen.getByRole('button', { name: /Entrar com o Google/ }))
     await waitFor(() => expect(scriptDoGis()).not.toBeNull())
     fireEvent.error(scriptDoGis() as Element)
 

@@ -20,7 +20,7 @@ import { Pagina, Horario } from './styles'
  * a tela de onde ele veio, e a equipe como "Equipe Só+1".
  */
 export default function OwnerSuporte() {
-  usePageHeader('Suporte', 'Fale com a equipe do Só+1')
+  usePageHeader('Suporte', 'Fale com a equipe do Só+1.')
 
   const location = useLocation()
 

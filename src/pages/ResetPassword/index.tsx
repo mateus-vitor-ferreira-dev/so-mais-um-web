@@ -46,7 +46,7 @@ export default function ResetPassword() {
     return (
       <AuthLayout>
         <FormTitle>Link inválido</FormTitle>
-        <FormSubtitle>Este link de redefinição é inválido ou já expirou.</FormSubtitle>
+        <FormSubtitle>Este link é inválido ou expirou.</FormSubtitle>
         <SwitchText>
           <button onClick={() => navigate('/esqueci-senha')}>Solicitar novo link</button>
         </SwitchText>
@@ -57,8 +57,8 @@ export default function ResetPassword() {
   if (isSubmitSuccessful) {
     return (
       <AuthLayout>
-        <FormTitle>Senha redefinida!</FormTitle>
-        <FormSubtitle>Sua senha foi atualizada com sucesso. Agora você pode entrar.</FormSubtitle>
+        <FormTitle>Senha redefinida</FormTitle>
+        <FormSubtitle>Sua nova senha está pronta. Agora você pode entrar.</FormSubtitle>
         <SubmitButton type="button" onClick={() => navigate('/login')}>
           Ir para o login
         </SubmitButton>

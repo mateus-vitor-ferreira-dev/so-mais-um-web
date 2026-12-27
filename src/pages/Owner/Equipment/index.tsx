@@ -204,7 +204,7 @@ export default function OwnerEquipment() {
 
   const selectedPlace = places.find((place) => place.id === placeId)
 
-  usePageHeader("Equipamentos", "Controle o que saiu, voltou, quebrou ou foi perdido")
+  usePageHeader("Equipamentos", "O que saiu, voltou ou deu baixa.")
 
   return (
     <>

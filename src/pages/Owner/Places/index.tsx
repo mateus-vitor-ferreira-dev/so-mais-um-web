@@ -129,7 +129,7 @@ export default function OwnerPlaces() {
     ? formatarNota(places.reduce((acc, p) => acc + ((p as { averageRating?: number }).averageRating ?? 0), 0) / places.length)
     : '—'
 
-  usePageHeader("Meus Estabelecimentos", "Gerencie seus locais, quadras e status de cada estabelecimento")
+  usePageHeader("Meus Estabelecimentos", "Seus espaços e quadras.")
 
   return (
     <>

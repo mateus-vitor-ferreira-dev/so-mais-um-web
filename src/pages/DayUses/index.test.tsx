@@ -254,7 +254,7 @@ describe('DayUses', () => {
     it('sem filtro, o vazio é sobre o produto, e não sobre a busca', () => {
       renderWithProviders(<DayUses />)
 
-      expect(screen.getByTestId('vazio')).toHaveTextContent(/Nenhum day use acontecendo agora/)
+      expect(screen.getByTestId('vazio')).toHaveTextContent(/Nenhum day use aberto agora/)
     })
   })
 })

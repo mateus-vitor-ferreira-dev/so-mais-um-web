@@ -83,11 +83,11 @@ const schema = yup.object({
 
 type FormValues = yup.InferType<typeof schema>
 
-const STEPS = ['Escolher Quadra', 'Detalhes da Partida', 'Confirmação']
+const STEPS = ['Escolher quadra', 'Detalhes da partida', 'Confirmação']
 const MIN_DATE = new Date(Date.now() + 60000).toISOString().slice(0, 16)
 
 export default function CriarPartida() {
-  usePageHeader('Criar Partida', 'Abra vagas e chame a galera para jogar.')
+  usePageHeader('Criar Partida', 'Abra vagas e complete o jogo.')
   const navigate   = useNavigate()
   const { sports } = useSports()
 
@@ -227,7 +227,7 @@ export default function CriarPartida() {
      */
     if (conflitoDeHorario) {
       setError(
-        `A quadra já está ocupada nesse horário — ${conflitoDeHorario.descricao}, ${faixaDeHorario(conflitoDeHorario)}. Escolha outro horário.`,
+        `A quadra já está ocupada nesse horário: ${conflitoDeHorario.descricao}, ${faixaDeHorario(conflitoDeHorario)}. Escolha outro horário.`,
       )
       return
     }
@@ -281,7 +281,7 @@ export default function CriarPartida() {
 
       setStep(2)
     } catch (err) {
-      setError(mensagemDeErro(err, 'Erro ao criar partida. Tente novamente.'))
+      setError(mensagemDeErro(err, 'Não foi possível criar a partida. Tente de novo.'))
     } finally {
       setSubmitting(false)
     }
@@ -362,7 +362,7 @@ export default function CriarPartida() {
   // Título e breadcrumb do step 0
   const step0Title =
     !filterSport ? 'Qual modalidade você quer jogar?' :
-    !filterPlace ? 'Escolha o estabelecimento' :
+    !filterPlace ? 'Escolha o espaço' :
     'Escolha a quadra'
 
   return (
@@ -413,7 +413,7 @@ export default function CriarPartida() {
                 {/* Sub-etapa A: Escolher Modalidade */}
                 {!filterSport && (
                   initialSportOptions.length === 0 ? (
-                    <EmptyState icone={<LandPlot size={28} />}>Nenhuma quadra disponível no momento.</EmptyState>
+                    <EmptyState icone={<LandPlot size={28} />}>Nenhuma quadra disponível agora. Volte mais tarde.</EmptyState>
                   ) : (
                     <>
                     <SportChipsGrid>
@@ -449,7 +449,7 @@ export default function CriarPartida() {
                 {/* Sub-etapa B: Escolher Estabelecimento */}
                 {filterSport && !filterPlace && (
                   availablePlaces.length === 0 ? (
-                    <EmptyState icone={<LandPlot size={28} />}>Nenhum estabelecimento disponível para essa modalidade.</EmptyState>
+                    <EmptyState icone={<LandPlot size={28} />}>Nenhum espaço tem essa modalidade. Escolha outra.</EmptyState>
                   ) : (
                     <PlacesGrid>
                       {availablePlaces.map((place: Place) => {
@@ -617,7 +617,7 @@ export default function CriarPartida() {
                 {errors.pixKey && <ErrorMsg>{errors.pixKey.message}</ErrorMsg>}
                 {/* Os formatos aceitos ficam no texto de apoio, e não no exemplo do campo:
                     a 360px o exemplo saía cortado em "…ou chave" (#511). */}
-                <HintMsg>CPF, e-mail, telefone ou chave aleatória. Os jogadores usarão essa chave para pagar a partida.</HintMsg>
+                <HintMsg>CPF, e-mail, telefone ou chave aleatória. Os jogadores pagarão por essa chave.</HintMsg>
               </Field>
 
               {/* Quem vê e quem entra (#228). O mesmo componente edita a partida
@@ -650,7 +650,7 @@ export default function CriarPartida() {
                     agenda já diz o motivo e o que fazer, e o botão morto sem
                     explicação é que seria o problema. */}
                 <NextButton type="submit" disabled={submitting || conflitoDeHorario != null}>
-                  {submitting ? 'Criando...' : <><span>Criar Partida</span><Check size={16} aria-hidden="true" /></>}
+                  {submitting ? 'Criando...' : <><span>Criar partida</span><Check size={16} aria-hidden="true" /></>}
                 </NextButton>
               </Actions>
             </Form>
@@ -662,10 +662,10 @@ export default function CriarPartida() {
           <Card>
             <SuccessBox>
               <PartyPopper size={48} aria-hidden="true" />
-              <h3>Partida criada com sucesso!</h3>
+              <h3>Partida criada!</h3>
               <p>
                 Sua partida foi aberta em <strong>{selectedCourt?.name}</strong>.
-                Compartilhe com seus amigos para completar as vagas!
+                Compartilhe com seus amigos para completar as vagas.
               </p>
 
               {/*
@@ -685,10 +685,10 @@ export default function CriarPartida() {
 
               <SuccessActions>
                 <SecondaryBtn onClick={() => navigate('/minhas-partidas')}>
-                  Ver Minhas Partidas
+                  Ver minhas partidas
                 </SecondaryBtn>
                 <PrimaryBtn onClick={() => navigate('/quero-jogar')}>
-                  Ver Todas as Partidas
+                  Ver todas as partidas
                 </PrimaryBtn>
               </SuccessActions>
             </SuccessBox>

@@ -96,7 +96,7 @@ export default function OwnerDashboard() {
   const nomePlano = sub?.plan?.nome ?? 'Nenhum plano ativo'
 
   // "Minha Assinatura" era o título de quando a página só tinha o plano (web#491).
-  usePageHeader("Visão geral", "Seus números, a agenda do dia e a sua assinatura.")
+  usePageHeader("Visão geral", "Números, agenda do dia e plano.")
 
   return (
     <>

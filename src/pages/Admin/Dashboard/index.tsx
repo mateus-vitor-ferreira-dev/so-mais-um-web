@@ -73,7 +73,7 @@ export default function AdminDashboard() {
     fetchData()
   }, [])
 
-  usePageHeader("Visão Geral (Assinaturas)", "Acompanhe contratos, pagamentos e a saúde financeira da plataforma")
+  usePageHeader("Visão Geral (Assinaturas)", "Contratos, pagamentos e receita.")
 
   return (
     <>

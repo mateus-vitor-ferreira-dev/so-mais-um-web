@@ -38,7 +38,7 @@ import { dataCurta } from '../../../utils/datas'
  * mesma pergunta.
  */
 export default function AdminSuporte() {
-  usePageHeader('Suporte', 'As conversas dos donos com a equipe')
+  usePageHeader('Suporte', 'Conversas com os donos.')
 
   const { conversaId } = useParams<{ conversaId?: string }>()
   const queryClient = useQueryClient()

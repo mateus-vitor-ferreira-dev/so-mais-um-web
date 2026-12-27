@@ -267,7 +267,7 @@ export default function OwnerInventory() {
     }
   }
 
-  usePageHeader("Estoque", "Mercadorias vendidas no balcão, separadas por estabelecimento.")
+  usePageHeader("Estoque", "Produtos, vendas e estoque.")
 
   return (
     <>

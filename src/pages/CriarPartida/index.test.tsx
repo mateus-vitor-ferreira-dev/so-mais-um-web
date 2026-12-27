@@ -153,7 +153,7 @@ describe('CriarPartida — chegar ao formulário', () => {
     buscaQuadras.mockResolvedValue(envelope([]))
     renderWithProviders(<CriarPartida />)
 
-    expect(await screen.findByText('Nenhuma quadra disponível no momento.')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma quadra disponível agora. Volte mais tarde.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /ver todas as modalidades/i })).not.toBeInTheDocument()
   })
 
@@ -235,7 +235,7 @@ describe('CriarPartida — validação do formulário', () => {
 
     expect(await screen.findByText('A data deve ser no futuro')).toBeInTheDocument()
     expect(criaEvento).not.toHaveBeenCalled()
-    expect(screen.queryByText('Partida criada com sucesso!')).not.toBeInTheDocument()
+    expect(screen.queryByText('Partida criada!')).not.toBeInTheDocument()
   })
 
   it('barra menos de 2 vagas — partida de um jogador só não existe', async () => {
@@ -315,7 +315,7 @@ describe('CriarPartida — envio', () => {
     })
     expect(payload.date).toBe(new Date('2027-06-10T19:00').toISOString())
 
-    expect(await screen.findByText('Partida criada com sucesso!')).toBeInTheDocument()
+    expect(await screen.findByText('Partida criada!')).toBeInTheDocument()
   })
 
   it('renderiza na tela a mensagem de erro que a API devolveu', async () => {
@@ -333,7 +333,7 @@ describe('CriarPartida — envio', () => {
       await screen.findByText(/já existe uma partida agendada para esta quadra neste horário/i),
     ).toBeInTheDocument()
     // Continua no formulário: o usuário precisa poder corrigir e reenviar.
-    expect(screen.queryByText('Partida criada com sucesso!')).not.toBeInTheDocument()
+    expect(screen.queryByText('Partida criada!')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /criar partida/i })).toBeEnabled()
   })
 
@@ -348,7 +348,7 @@ describe('CriarPartida — envio', () => {
     await user.type(campos.pix, 'pix@exemplo.com')
     await user.click(campos.enviar)
 
-    expect(await screen.findByText(/erro ao criar partida/i)).toBeInTheDocument()
+    expect(await screen.findByText(/não foi possível criar a partida/i)).toBeInTheDocument()
   })
 })
 

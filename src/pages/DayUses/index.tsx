@@ -57,7 +57,7 @@ const RAIOS = [10, 25, 50, 100]
  * vez de recomeçar.
  */
 export default function DayUses() {
-  usePageHeader('Day uses', 'Encontre um espaço, chegue e pague no local. A vaga é de quem chega.')
+  usePageHeader('Day uses', 'Escolha, chegue e pague no local.')
   const { user } = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -122,7 +122,7 @@ export default function DayUses() {
           salvo, nem permissão já concedida. Ele mesmo se cala depois de
           dispensado, e nunca dispara o prompt sozinho. */}
       <ConviteDeLocalizacao
-        contexto="Para ver os day uses mais perto de você, e a distância até cada um"
+        contexto="Para ver os day uses mais perto de você e a distância até cada espaço"
         localizacao={localizacao}
       />
 
@@ -219,16 +219,15 @@ export default function DayUses() {
                 <strong>Nenhum day use com esses filtros.</strong>
                 <span>
                   Tente {porRaio ? 'aumentar o raio' : 'outra cidade'}, outra modalidade ou um preço
-                  maior — ou <button type="button" onClick={limpar}>limpe os filtros</button> para
+                  maior. Você também pode <button type="button" onClick={limpar}>limpar os filtros</button> para
                   ver todos.
                 </span>
               </>
             ) : (
               <>
-                <strong>Nenhum day use acontecendo agora.</strong>
+                <strong>Nenhum day use aberto agora.</strong>
                 <span>
-                  Os espaços abrem day use com pouca antecedência. Vale voltar mais perto do dia em
-                  que você quer jogar.
+                  Os espaços costumam abrir day use perto da data. Confira novamente no dia em que quiser jogar.
                 </span>
               </>
             )}

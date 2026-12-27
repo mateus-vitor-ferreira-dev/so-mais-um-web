@@ -136,7 +136,7 @@ export default function AdminSubscriptions() {
   const [planoId, setPlanoId] = useState('')
   const [validoAte, setValidoAte] = useState(() => daquiADias(VALIDADE_PADRAO_DIAS))
 
-  usePageHeader('Assinaturas', 'Quem assina o Só+1 — e o registro do Pix que chegou por fora')
+  usePageHeader('Assinaturas', 'Contratos e Pix recebidos.')
 
   const assinaturas = useQuery({
     queryKey: chaves.assinaturasDoAdmin(),
