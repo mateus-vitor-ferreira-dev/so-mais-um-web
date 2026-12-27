@@ -17,7 +17,7 @@ import { toastErroDeApi } from '../../../utils/toastErro'
 import { Skeleton } from '../../../components/Skeleton'
 import type { Court, CourtType, Place, Turma } from '../../../types/api'
 import {
-  Acoes, AcoesDoForm, Aviso, Botao, BotaoLeve, Caixa, Campo, Cartao, Dados, Detalhe, Erro,
+  Acoes, AcoesDoForm, AcoesSecundarias, Aviso, Botao, BotaoLeve, Caixa, Campo, Cartao, Dados, Detalhe, Erro,
   ErroDoCampo, EscolherProfessor, Explicacao, Form, GrupoDoDia, Horario, Input, Lado, Lista,
   Ocupacao, Rotulo, Select, SelectDoCartao, Selo, SemProfessor, SeletorDeEspaco, TituloDaCaixa,
   TituloDoDia, Topo, Valor, Vazio,
@@ -110,6 +110,7 @@ export default function OwnerTurmas() {
      cara de quem tem espaço, o outro carrega para sempre. */
   const [carregandoEspacos, setCarregandoEspacos] = useState(true)
   const [abrindo, setAbrindo] = useState(false)
+  const [maisAcoesAbertas, setMaisAcoesAbertas] = useState<Set<string>>(() => new Set())
   const { sports } = useSports()
 
   usePageHeader('Turmas', 'O que o seu espaço vende: quadra, dia, horário e mensalidade')
@@ -232,6 +233,15 @@ export default function OwnerTurmas() {
 
   const rotuloDaModalidade = (tipo: CourtType) =>
     sports.find((s) => s.id === tipo)?.label ?? tipo
+
+  const alternarMaisAcoes = (turmaId: string) => {
+    setMaisAcoesAbertas((anteriores) => {
+      const proximas = new Set(anteriores)
+      if (proximas.has(turmaId)) proximas.delete(turmaId)
+      else proximas.add(turmaId)
+      return proximas
+    })
+  }
 
   /* A api já entrega ordenada por dia e horário; agrupar só quebra a lista onde
      o dia vira, sem reordenar nada. */
@@ -471,39 +481,70 @@ export default function OwnerTurmas() {
                                   lista de alunos toda semana, e no cadastro da
                                   turma quase nunca. */}
                               <BotaoLeve
+                                tipo="principal"
                                 type="button"
                                 onClick={() => navigate(`/owner/turmas/${turma.id}/alunos?placeId=${placeId}`)}
                               >
                                 Alunos
                               </BotaoLeve>
                               <BotaoLeve
+                                tipo="secundario"
                                 type="button"
                                 onClick={() => navigate(`/owner/turmas/${turma.id}/chamada?placeId=${placeId}`)}
                               >
                                 Chamada
                               </BotaoLeve>
                               <BotaoLeve
+                                tipo="secundario"
                                 type="button"
                                 onClick={() => navigate(`/owner/turmas/${turma.id}/mensalidades?placeId=${placeId}`)}
                               >
                                 Mensalidades
                               </BotaoLeve>
-                              {turma.professor && (
+                              {(turma.ativa || turma.professor) && (
                                 <BotaoLeve
+                                  tipo="discreto"
                                   type="button"
-                                  onClick={() => tirarProfessor.mutate(turma)}
-                                  disabled={tirarProfessor.isPending}
+                                  aria-expanded={maisAcoesAbertas.has(turma.id)}
+                                  onClick={() => alternarMaisAcoes(turma.id)}
                                 >
-                                  Tirar professor
+                                  Mais ações
                                 </BotaoLeve>
                               )}
-                              <BotaoLeve
-                                type="button"
-                                onClick={() => alternarAtiva.mutate({ turma })}
-                                disabled={alternarAtiva.isPending}
-                              >
-                                {turma.ativa ? 'Desativar' : 'Reativar'}
-                              </BotaoLeve>
+                              {!turma.ativa && (
+                                <BotaoLeve
+                                  tipo="discreto"
+                                  type="button"
+                                  onClick={() => alternarAtiva.mutate({ turma })}
+                                  disabled={alternarAtiva.isPending}
+                                >
+                                  Reativar
+                                </BotaoLeve>
+                              )}
+                              {maisAcoesAbertas.has(turma.id) && (
+                                <AcoesSecundarias>
+                                  {turma.professor && (
+                                    <BotaoLeve
+                                      tipo="discreto"
+                                      type="button"
+                                      onClick={() => tirarProfessor.mutate(turma)}
+                                      disabled={tirarProfessor.isPending}
+                                    >
+                                      Tirar professor
+                                    </BotaoLeve>
+                                  )}
+                                  {turma.ativa && (
+                                    <BotaoLeve
+                                      tipo="discreto"
+                                      type="button"
+                                      onClick={() => alternarAtiva.mutate({ turma })}
+                                      disabled={alternarAtiva.isPending}
+                                    >
+                                      Desativar
+                                    </BotaoLeve>
+                                  )}
+                                </AcoesSecundarias>
+                              )}
                             </Acoes>
                           </Lado>
                         </Cartao>

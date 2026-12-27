@@ -253,6 +253,10 @@ export const PrimaryBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
 export const SecondaryBtn = styled(Botao)``
 
+export const ExpandirModalidades = styled(Botao).attrs({ tipo: 'discreto' })`
+  margin-top: -8px;
+`
+
 export const SportChipsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -290,11 +294,28 @@ export const SportChip = styled.button`
     line-height: 1;
   }
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
-    background: ${({ theme }) => theme.colors.primarySubtle};
-    color: ${({ theme }) => theme.colors.primary};
+  /* só com mouse: no toque o hover gruda, e a modalidade parecia escolhida */
+  @media (hover: hover) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+      background: ${({ theme }) => theme.colors.primarySubtle};
+      color: ${({ theme }) => theme.colors.primary};
+    }
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-color: ${({ theme }) => theme.colors.border};
+    background: ${({ theme }) => theme.colors.bgCard};
+    color: ${({ theme }) => theme.colors.textMuted};
+  }
+`
+
+export const RotuloSemQuadra = styled.small`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  color: currentColor;
 `
 
 export const PlacesGrid = styled.div`
