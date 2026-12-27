@@ -433,8 +433,8 @@ export default function AdminSubscriptions() {
           <div role="tabpanel">
             {filtro === 'atencao' && visiveis.length > 0 && (
               <NotaDoFiltro $tom="alerta" role="status">
-                Nem a manual nem a cortesia se renovam sozinhas: vencida, o dono perde o acesso sem
-                ninguém ser avisado, e no fim de uma cortesia é a conversa de venda que passa junto.
+                Assinatura manual e cortesia não se renovam sozinhas. Quando vencem, o dono perde o
+                acesso sem aviso: fale com ele antes do fim.
               </NotaDoFiltro>
             )}
             {temStripe && (
@@ -810,7 +810,7 @@ function LinhaDaAssinatura({ assinatura, aoRenovar, aoEncerrar }: PropsDaLinha) 
         {(manual || (cortesia && assinatura.status !== 'canceled')) && (
           <Acoes>
             {manual && (
-              <Botao type="button" onClick={() => aoRenovar(assinatura)}>
+              <Botao type="button" $principal={!assinatura.emDia} onClick={() => aoRenovar(assinatura)}>
                 Renovar
               </Botao>
             )}
