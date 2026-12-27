@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getSportMeta } from '../../hooks/useSports'
 import { sportTextLabel } from '../../utils/sportText'
@@ -6,19 +6,18 @@ import { useForm } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { SkeletonCard } from '../../components/Skeleton'
-import { Copy, Plus, Shuffle, Flag, XCircle, CheckSquare, ShieldCheck } from 'lucide-react'
+import { Copy, Plus, Shuffle, Flag, CheckSquare, ShieldCheck } from 'lucide-react'
 import CartaoDePartida from '../../components/CartaoDePartida'
 import { playerService } from '../../services/playerService'
 import { chaves } from '../../lib/queryClient'
 import { Grid } from '../QueroJogar/styles'
-import { AcaoDoOrganizador, AcoesDoStatus, SeloDeStatus } from './styles'
+import { AcoesDoStatus, SeloDeStatus } from './styles'
 import { mensagemDeErro } from '../../utils/apiError'
 import type {
   Court,
   Participation,
   Partida,
   PartidaRequirement,
-  PartidaStatus,
   PartidaVisibility,
 } from '../../types/api'
 import { SorteioDeTimes } from '../../components/SorteioDeTimes'
@@ -35,6 +34,8 @@ import {
 import EmptyState from '../../components/EmptyState'
 import { rotuloDoStatus } from '../../constants/statusDaPartida'
 import { PageActions, usePageHeader } from '../../components/DashboardLayout/pageHeader'
+import Botao from '../../components/Botao'
+import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
 
 /**
  * O que cada aba diz quando não há nada, e para onde ela manda (#379).
@@ -80,6 +81,7 @@ export default function MinhasPartidas() {
   // Tipada pelas chaves do `VAZIO_POR_ABA`: as duas abas e o texto de vazio de
   // cada uma passam a ser a mesma lista, e uma aba nova sem vazio não compila.
   const [activeTab, setActiveTab] = useState<AbaDePartidas>('participating')
+  const abaCriadas = useRef<HTMLButtonElement>(null)
   // Modal criar partida — inicializa a partir da URL para evitar flash
   const [isModalOpen, setIsModalOpen] = useState(() => searchParams.get('action') === 'criar')
 
@@ -218,16 +220,29 @@ export default function MinhasPartidas() {
   }
 
 
-  const handleUpdateStatus = async (ev: Partida, status: PartidaStatus) => {
-    const label = status === 'FINISHED' ? 'finalizar' : 'cancelar'
-    if (!window.confirm(`Tem certeza que deseja ${label} esta partida?`)) return
+  const finalizarPartida = async (ev: Partida) => {
+    if (!window.confirm('Tem certeza que deseja finalizar esta partida?')) return
     try {
-      await playerService.updateEventStatus(ev.courtId, ev.id, status)
-      toast.success(`Partida ${status === 'FINISHED' ? 'finalizada' : 'cancelada'}.`)
+      await playerService.updateEventStatus(ev.courtId, ev.id, 'FINISHED')
+      toast.success('Partida finalizada.')
       invalidarPartidas()
     } catch (error) {
       toast.error(mensagemDeErro(error, 'Erro ao atualizar status.'))
     }
+  }
+
+  const cancelarPartida = async (ev: Partida) => {
+    try {
+      await playerService.updateEventStatus(ev.courtId, ev.id, 'CANCELLED')
+    } catch (error) {
+      toast.error(mensagemDeErro(error, 'Erro ao cancelar partida.'))
+      throw error
+    }
+  }
+
+  const concluirCancelamento = () => {
+    invalidarPartidas()
+    requestAnimationFrame(() => abaCriadas.current?.focus())
   }
 
   const vazioDaAba = VAZIO_POR_ABA[activeTab]
@@ -251,7 +266,7 @@ export default function MinhasPartidas() {
           <Tab $active={activeTab === 'participating'} onClick={() => setActiveTab('participating')}>
             Participando
           </Tab>
-          <Tab $active={activeTab === 'created'} onClick={() => setActiveTab('created')}>
+          <Tab ref={abaCriadas} $active={activeTab === 'created'} onClick={() => setActiveTab('created')}>
             Criados por mim
           </Tab>
         </Tabs>
@@ -334,19 +349,22 @@ export default function MinhasPartidas() {
                             <Shuffle size={14} /> Sortear Times
                           </SortearBtn>
                           <AcoesDoStatus>
-                            <AcaoDoOrganizador $tom="finalizar" onClick={(e) => { e.stopPropagation(); handleUpdateStatus(ev, 'FINISHED') }}>
-                              <Flag size={13} /> Finalizar
-                            </AcaoDoOrganizador>
-                            <AcaoDoOrganizador $tom="cancelar" onClick={(e) => { e.stopPropagation(); handleUpdateStatus(ev, 'CANCELLED') }}>
-                              <XCircle size={13} /> Cancelar
-                            </AcaoDoOrganizador>
+                            <Botao tamanho="pequeno" icone={<Flag />} onClick={(e) => { e.stopPropagation(); void finalizarPartida(ev) }}>
+                              Finalizar
+                            </Botao>
+                            <SegurarParaConfirmar
+                              rotulo="Cancelar"
+                              nomeDoQueAfeta={`partida em ${ev.court?.name ?? 'quadra'}`}
+                              onConfirm={() => cancelarPartida(ev)}
+                              aoConcluir={concluirCancelamento}
+                            />
                           </AcoesDoStatus>
                         </>
                       )}
                       {ev.status === 'FINISHED' && (
-                        <AcaoDoOrganizador $tom="presencas" onClick={(e) => { e.stopPropagation(); setAttendanceEvent(ev) }}>
+                        <Botao tamanho="pequeno" onClick={(e) => { e.stopPropagation(); setAttendanceEvent(ev) }}>
                           <CheckSquare size={13} /> Confirmar Presenças
-                        </AcaoDoOrganizador>
+                        </Botao>
                       )}
                     </>
                   )}

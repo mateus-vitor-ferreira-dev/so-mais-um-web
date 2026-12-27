@@ -1,4 +1,4 @@
-import { LandPlot, PartyPopper, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Check, LandPlot, PartyPopper, TriangleAlert, X } from 'lucide-react'
 import { AlvoDoCartao } from '../../styles/cartaoClicavel'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -8,12 +8,13 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { useSports } from '../../hooks/useSports'
 import SportIcon from '../../components/SportIcon'
+import * as usersService from '../../services/users'
 import { searchCourts } from '../../services/courts'
 import { createEvent } from '../../services/events'
 import { playerService } from '../../services/playerService'
 import { teamsService } from '../../services/teams'
 import { chaves } from '../../lib/queryClient'
-import type { Court, PartidaRequirement, PartidaVisibility, Place } from '../../types/api'
+import type { Court, PartidaRequirement, PartidaVisibility, Place, SportProfile } from '../../types/api'
 import { mensagemDeErro } from '../../utils/apiError'
 import { ConfiguracaoDeAcesso } from '../../components/ConfiguracaoDeAcesso'
 import { AgendaDaQuadra } from '../../components/AgendaDaQuadra'
@@ -24,6 +25,7 @@ import { detalhamentoPorExtenso, reaisCurtos, seloDePrecoDaQuadra } from '../../
 import {
   Container, StepIndicator, Step, StepDot, StepLine, Card, SectionTitle, CourtsGrid, CourtCard, CourtName, CourtInfo, SportBadge, Form, Row, Field, Label, Input, ErrorMsg, HintMsg, Actions, BackButton, NextButton, LoadingState, SuccessBox, SuccessActions, PrimaryBtn, SecondaryBtn, SportChipsGrid, SportChip, PlacesGrid, PlaceCard, PlaceName, PlaceAddress, PlaceCourtCount, BreadcrumbBar, BreadcrumbTag, BreadcrumbSep, CotacaoBox,
   FaixaDeErro,
+  ExpandirModalidades, RotuloSemQuadra,
 } from './styles'
 import { valorPorPessoa } from '../../utils/formatCurrency'
 import EmptyState from '../../components/EmptyState'
@@ -92,6 +94,8 @@ export default function CriarPartida() {
   const [step, setStep]                 = useState(0)
   const [courts, setCourts]             = useState<Court[]>([])
   const [loadingCourts, setLoadingCourts] = useState(true)
+  const [courtsComplete, setCourtsComplete] = useState(false)
+  const [showAllSports, setShowAllSports] = useState(false)
   const [selectedCourt, setSelectedCourt] = useState<Court | null>(null)
   const [submitting, setSubmitting]     = useState(false)
   const [error, setError]               = useState<string | null>(null)
@@ -106,6 +110,11 @@ export default function CriarPartida() {
   const { data: meusTimes = [] } = useQuery({
     queryKey: chaves.times.meus(),
     queryFn: () => teamsService.meusTimes(),
+  })
+
+  const { data: perfisEsportivos = [] } = useQuery<SportProfile[]>({
+    queryKey: chaves.perfisEsportivos(),
+    queryFn: async () => (await usersService.getSportProfiles()).data.data ?? [],
   })
 
   // Sub-etapas do step 0
@@ -123,12 +132,47 @@ export default function CriarPartida() {
 
   useEffect(() => {
     searchCourts()
-      .then((res) => setCourts(res.data || []))
-      .catch(() => setCourts([]))
+      .then((res) => {
+        setCourts(res.data || [])
+        /* `/courts` é uma lista completa no contrato atual. Se a API passar a
+           responder como lista paginada, só consideramos completa na última
+           página — nunca marcamos modalidade como indisponível a partir de um
+           recorte parcial. */
+        const pagina = (res as typeof res & { pagina?: { proximo: string | null } }).pagina
+        setCourtsComplete(!pagina || pagina.proximo === null)
+      })
+      .catch(() => {
+        setCourts([])
+        setCourtsComplete(false)
+      })
       .finally(() => setLoadingCourts(false))
   }, [])
 
   const sportOptions = sports
+
+  const courtSports = useMemo(() => new Set(courts.map((court) => court.type)), [courts])
+
+  const { initialSportOptions, remainingSportOptions } = useMemo(() => {
+    const byId = new Map(sportOptions.map((sport) => [sport.id, sport]))
+    const profileFirst = perfisEsportivos
+      .map((perfil) => byId.get(perfil.sport))
+      .filter((sport): sport is NonNullable<typeof sport> => Boolean(sport))
+    const profileIds = new Set(profileFirst.map((sport) => sport.id))
+    const currentOrder = sportOptions.filter((sport) => !profileIds.has(sport.id))
+    const hasCourt = (sport: (typeof sportOptions)[number]) =>
+      !courtsComplete || courtSports.has(sport.id)
+    const initial = [...profileFirst, ...currentOrder].filter(hasCourt).slice(0, 6)
+    const initialIds = new Set(initial.map((sport) => sport.id))
+
+    return {
+      initialSportOptions: initial,
+      remainingSportOptions: sportOptions.filter((sport) => !initialIds.has(sport.id)),
+    }
+  }, [courtSports, courtsComplete, perfisEsportivos, sportOptions])
+
+  const displayedSportOptions = showAllSports
+    ? [...initialSportOptions, ...remainingSportOptions]
+    : initialSportOptions
 
   // Places únicas para o esporte selecionado
   const sportCourts = useMemo(
@@ -329,7 +373,7 @@ export default function CriarPartida() {
             <div key={label} style={{ display: 'contents' }}>
               <Step $active={step === i} $done={step > i}>
                 <StepDot $active={step === i} $done={step > i}>
-                  {step > i ? '✓' : i + 1}
+                  {step > i ? <Check size={15} aria-hidden="true" /> : i + 1}
                 </StepDot>
                 {label}
               </Step>
@@ -347,13 +391,15 @@ export default function CriarPartida() {
             {filterSport && (
               <BreadcrumbBar>
                 <BreadcrumbTag onClick={() => { setFilterSport(''); setFilterPlace(null); setSelectedCourt(null) }}>
-                  {selectedSport && <SportIcon icon={selectedSport.icon} fallback={selectedSport.iconFallback} />} {selectedSport?.label}  ×
+                  {selectedSport && <SportIcon icon={selectedSport.icon} fallback={selectedSport.iconFallback} />} {selectedSport?.label}
+                  <X size={14} aria-hidden="true" />
                 </BreadcrumbTag>
                 {filterPlace && (
                   <>
                     <BreadcrumbSep>›</BreadcrumbSep>
                     <BreadcrumbTag onClick={() => { setFilterPlace(null); setSelectedCourt(null) }}>
-                      {filterPlace.name}  ×
+                      {filterPlace.name}
+                      <X size={14} aria-hidden="true" />
                     </BreadcrumbTag>
                   </>
                 )}
@@ -366,17 +412,37 @@ export default function CriarPartida() {
               <>
                 {/* Sub-etapa A: Escolher Modalidade */}
                 {!filterSport && (
-                  sportOptions.length === 0 ? (
+                  initialSportOptions.length === 0 ? (
                     <EmptyState icone={<LandPlot size={28} />}>Nenhuma quadra disponível no momento.</EmptyState>
                   ) : (
+                    <>
                     <SportChipsGrid>
-                      {sportOptions.map(s => (
-                        <SportChip key={s.id} onClick={() => setFilterSport(s.id)}>
+                      {displayedSportOptions.map(s => {
+                        const semQuadra = courtsComplete && !courtSports.has(s.id)
+                        return (
+                        <SportChip
+                          key={s.id}
+                          type="button"
+                          disabled={semQuadra}
+                          onClick={() => setFilterSport(s.id)}
+                        >
                           <span><SportIcon icon={s.icon} fallback={s.iconFallback} /></span>
                           {s.label}
+                          {semQuadra && <RotuloSemQuadra>Sem quadra ainda</RotuloSemQuadra>}
                         </SportChip>
-                      ))}
+                        )
+                      })}
                     </SportChipsGrid>
+                    {remainingSportOptions.length > 0 && (
+                      <ExpandirModalidades
+                        type="button"
+                        aria-expanded={showAllSports}
+                        onClick={() => setShowAllSports((aberto) => !aberto)}
+                      >
+                        {showAllSports ? 'Mostrar menos' : 'Ver todas as modalidades'}
+                      </ExpandirModalidades>
+                    )}
+                    </>
                   )
                 )}
 
@@ -578,13 +644,13 @@ export default function CriarPartida() {
 
               <Actions>
                 <BackButton type="button" onClick={() => setStep(0)}>
-                  ← Voltar
+                  <ArrowLeft size={16} aria-hidden="true" /> Voltar
                 </BackButton>
                 {/* Desabilitado com o conflito à vista logo acima: o aviso da
                     agenda já diz o motivo e o que fazer, e o botão morto sem
                     explicação é que seria o problema. */}
                 <NextButton type="submit" disabled={submitting || conflitoDeHorario != null}>
-                  {submitting ? 'Criando...' : 'Criar Partida ✓'}
+                  {submitting ? 'Criando...' : <><span>Criar Partida</span><Check size={16} aria-hidden="true" /></>}
                 </NextButton>
               </Actions>
             </Form>

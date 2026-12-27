@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
 export const PageWrapper = styled.div`
@@ -78,6 +79,7 @@ export const TabsRow = styled.div`
   overflow-x: auto;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  scroll-padding-inline: calc(${ALVO_DE_TOQUE} + 8px);
   &::-webkit-scrollbar { display: none; }
 `
 
@@ -145,6 +147,9 @@ export const Tab = styled.button<{ $active?: boolean; }>`
   white-space: nowrap;
   font-family: ${({ theme }) => theme.fonts.sans};
   flex-shrink: 0;
+  scroll-margin-inline: calc(${ALVO_DE_TOQUE} + 8px);
+
+  > span { display: inline-flex; font-size: 18px; }
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.primary};
@@ -186,7 +191,7 @@ export const SectionSubtitle = styled.p`
   margin: 4px 0 0;
 `
 
-export const SeeAllBtn = styled.button`
+export const SeeAllBtn = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   display: flex;
   align-items: center;
   gap: 2px;
@@ -364,7 +369,7 @@ export const CTARow = styled.div`
   }
 `
 
-export const CTAPrimary = styled.button`
+export const CTAPrimary = styled(Botao).attrs({ tipo: 'principal' })`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -387,7 +392,7 @@ export const CTAPrimary = styled.button`
   ${alvoDeToque}
 `
 
-export const CTASecondary = styled.button`
+export const CTASecondary = styled(Botao)`
   display: flex;
   align-items: center;
   justify-content: center;

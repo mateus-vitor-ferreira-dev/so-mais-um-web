@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Lock, Loader2 } from 'lucide-react'
+import { AlertTriangle, Lock, Loader2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useSubscription } from '../../hooks/useSubscription'
 import { ROTULOS_DE_FUNCIONALIDADE } from '../../constants/planFeatures'
@@ -31,7 +31,7 @@ export interface PlanGateProps {
  */
 export default function PlanGate({ funcionalidade, children }: PlanGateProps) {
   const navigate = useNavigate()
-  const { temFuncionalidade, loading } = useSubscription()
+  const { temFuncionalidade, loading, erro, tentarNovamente } = useSubscription()
 
   if (loading) {
     return (
@@ -40,6 +40,19 @@ export default function PlanGate({ funcionalidade, children }: PlanGateProps) {
           <Loader2 size={16} />
           Verificando seu plano…
         </Carregando>
+      </Tela>
+    )
+  }
+
+  if (erro && !temFuncionalidade(funcionalidade)) {
+    return (
+      <Tela>
+        <Box>
+          <Icon><AlertTriangle size={30} /></Icon>
+          <Title>Não foi possível verificar seu plano agora</Title>
+          <Desc>Tente novamente para confirmar o acesso a esta parte do painel.</Desc>
+          <Btn type="button" onClick={tentarNovamente}>Tentar de novo</Btn>
+        </Box>
       </Tela>
     )
   }

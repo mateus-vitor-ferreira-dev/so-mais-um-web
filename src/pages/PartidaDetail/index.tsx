@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, Copy, CheckCircle, Crown, Flag, XCircle, ExternalLink, LogOut, Shuffle, Share2, CheckSquare, Link2 } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, Copy, CheckCircle, Crown, Flag, ExternalLink, LogOut, Shuffle, Share2, CheckSquare, Link2 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { playerService, MAX_MOTIVO_SAIDA } from '../../services/playerService'
 import { getSportMeta } from '../../hooks/useSports'
 import SportGlyph from '../../components/SportIcon'
-import type { CourtType, EntryVerdict, Partida, PartidaStatus } from '../../types/api'
+import type { CourtType, EntryVerdict, Partida } from '../../types/api'
 import { mensagemDeErro, codigoDeErro } from '../../utils/apiError'
 import RequisitosDaPartida from '../../components/RequisitosDaPartida'
 import { SorteioDeTimes } from '../../components/SorteioDeTimes'
@@ -23,7 +23,7 @@ import {
   Divider, MotivoDoPortao, ProgressSection, ProgressLabel, ProgressText, VagasText,
   ProgressBar, ProgressFill,
   PixBox, PixLabel, PixKey, CopyBtn,
-  JoinBtn, OrganizerActions, ActionBtn, OrganizerTag,
+  JoinBtn, OrganizerActions, OrganizerTag,
   ParticipantsSection, SectionTitle,
   ParticipantList, ParticipantItem, Avatar, ParticipantLink, ParticipantName, ParticipantNickname,
   ParticipantsCount,
@@ -37,6 +37,8 @@ import { rotuloDoStatus } from '../../constants/statusDaPartida'
 import { dataCompletaPorExtenso, hora } from '../../utils/datas'
 import { Skeleton } from '../../components/Skeleton'
 import { usePageHeader } from '../../components/DashboardLayout/pageHeader'
+import Botao from '../../components/Botao'
+import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
 
 /**
  * Os três jeitos de um link de convite parar de valer (#229).
@@ -96,6 +98,7 @@ export default function PartidaDetail() {
   const [loading, setLoading]           = useState(true)
   const [joining, setJoining]           = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const botaoVoltar = useRef<HTMLButtonElement>(null)
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
   const [motivoSaida, setMotivoSaida]   = useState('')
   const [saindo, setSaindo]             = useState(false)
@@ -329,19 +332,31 @@ export default function PartidaDetail() {
     }
   }
 
-  async function handleStatus(status: PartidaStatus) {
-    const label = status === 'FINISHED' ? 'finalizar' : 'cancelar'
-    if (!window.confirm(`Tem certeza que deseja ${label} esta partida?`)) return
+  async function finalizarPartida() {
+    if (!window.confirm('Tem certeza que deseja finalizar esta partida?')) return
     setUpdatingStatus(true)
     try {
-      await playerService.updateEventStatus(event!.courtId, event!.id, status)
-      toast.success(`Partida ${status === 'FINISHED' ? 'finalizada' : 'cancelada'} com sucesso.`)
+      await playerService.updateEventStatus(event!.courtId, event!.id, 'FINISHED')
+      toast.success('Partida finalizada com sucesso.')
       load()
     } catch (err) {
       toast.error(mensagemDeErro(err, 'Erro ao atualizar status.'))
     } finally {
       setUpdatingStatus(false)
     }
+  }
+
+  async function cancelarPartida() {
+    try {
+      await playerService.updateEventStatus(event!.courtId, event!.id, 'CANCELLED')
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Erro ao cancelar partida.'))
+      throw err
+    }
+  }
+
+  function concluirCancelamento() {
+    void load().finally(() => requestAnimationFrame(() => botaoVoltar.current?.focus()))
   }
 
   function copyPix() {
@@ -352,7 +367,7 @@ export default function PartidaDetail() {
   return (
     <>
       <Container>
-        <BackBtn onClick={() => navigate(-1)}>
+        <BackBtn ref={botaoVoltar} onClick={() => navigate(-1)}>
           <ArrowLeft size={16} /> Voltar
         </BackBtn>
 
@@ -480,7 +495,7 @@ export default function PartidaDetail() {
                  verdade ganha o menu do botão direito, o abrir em nova aba e o
                  papel certo no leitor de tela — de graça. */
               <JoinBtn
-                as={Link}
+                forwardedAs={Link}
                 to={`/login?next=${encodeURIComponent(voltarPraCa)}`}
                 $joined={false}
                 $full={isFull}
@@ -562,19 +577,22 @@ export default function PartidaDetail() {
                   <Shuffle size={14} /> Sortear Times
                 </SortearBtn>
                 <OrganizerActions>
-                  <ActionBtn
+                  <Botao
+                    tamanho="pequeno"
+                    icone={<Flag />}
                     disabled={updatingStatus}
-                    onClick={() => handleStatus('FINISHED')}
+                    carregando={updatingStatus}
+                    onClick={() => { void finalizarPartida() }}
                   >
-                    <Flag size={14} /> Finalizar partida
-                  </ActionBtn>
-                  <ActionBtn
-                    $variant="danger"
+                    Finalizar partida
+                  </Botao>
+                  <SegurarParaConfirmar
+                    rotulo="Cancelar"
+                    nomeDoQueAfeta={`partida em ${event.court?.name ?? 'quadra'}`}
+                    onConfirm={cancelarPartida}
+                    aoConcluir={concluirCancelamento}
                     disabled={updatingStatus}
-                    onClick={() => handleStatus('CANCELLED')}
-                  >
-                    <XCircle size={14} /> Cancelar
-                  </ActionBtn>
+                  />
                 </OrganizerActions>
               </>
             )}

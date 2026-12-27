@@ -19,6 +19,7 @@ import CarregarMais from '../../../components/CarregarMais'
 import { useListaPaginada } from '../../../hooks/useListaPaginada'
 import { chaves } from '../../../lib/queryClient'
 import { dataCurta } from '../../../utils/datas'
+import { Check, X } from 'lucide-react'
 
 const STATUS_TABS: Array<{ key: PlaceRequestStatus | undefined; label: string }> = [
   { key: undefined,    label: 'Todas'      },
@@ -99,7 +100,7 @@ export default function AdminRequests() {
 
   const counts = contagem.data ?? { total: 0, pending: 0, approved: 0, rejected: 0 }
 
-  usePageHeader("Solicitações de Estabelecimento", "Aprove ou rejeite solicitações de Owners para cadastro de novos estabelecimentos")
+  usePageHeader("Solicitações de Estabelecimento", "Aprove ou rejeite solicitações de proprietários para cadastro de novos estabelecimentos")
 
   return (
     <>
@@ -138,7 +139,7 @@ export default function AdminRequests() {
                   */}
                 <RequestTitle>{req.name ?? 'Estabelecimento'}</RequestTitle>
                 <RequestMeta>
-                  Owner: <strong>{req.owner?.name ?? '—'}</strong>
+                  Proprietário: <strong>{req.owner?.name ?? '—'}</strong>
                   {' · '}
                   {req.owner?.email ?? '—'}
                 </RequestMeta>
@@ -159,13 +160,13 @@ export default function AdminRequests() {
                     onClick={() => handleApprove(req.id)}
                     disabled={actionId === req.id}
                   >
-                    ✓ Aprovar
+                    <Check size={15} aria-hidden="true" /> Aprovar
                   </ApproveBtn>
                   <RejectBtn
                     onClick={() => setRejectTarget(req)}
                     disabled={actionId === req.id}
                   >
-                    ✕ Rejeitar
+                    <X size={15} aria-hidden="true" /> Rejeitar
                   </RejectBtn>
                 </ActionGroup>
               )}

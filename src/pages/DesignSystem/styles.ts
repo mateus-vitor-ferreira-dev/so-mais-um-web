@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 
 /**
  * O catálogo tem um problema que nenhuma outra tela tem: ele mostra os dois
@@ -147,7 +148,7 @@ export const Fileira = styled.div`
  * inventar um agora — dentro do catálogo, sem tela que o peça — seria promover
  * peça sem uso, que é o oposto do que a #315 fez.
  */
-export const BotaoDeExemplo = styled.button`
+export const BotaoDeExemplo = styled(Botao)`
   background: ${({ theme }) => theme.colors.primary};
   color: ${({ theme }) => theme.colors.textOnPrimary};
   border: none;

@@ -8,7 +8,7 @@
  * falhar com 402 — o dono preenche o formulário para levar um não no fim.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook, waitFor } from '../test/render'
+import { act, renderHook, waitFor } from '../test/render'
 import { useSubscription } from './useSubscription'
 
 vi.mock('../services/subscriptionService')
@@ -147,6 +147,22 @@ describe('useSubscription — status que bloqueiam', () => {
     // Falhar aberto entregaria o produto a quem não paga sempre que a API
     // oscilasse. O lado seguro é bloquear.
     expect(result.current.isActive).toBe(false)
+    expect(result.current.podeAlterar).toBe(false)
+    expect(result.current.erro).toBe(true)
+    expect(result.current.sub).toBeNull()
+  })
+
+  it('tenta novamente e limpa o erro quando a API volta', async () => {
+    buscaStatus.mockRejectedValueOnce(new Error('fora do ar'))
+    const result = await montaHook()
+
+    buscaStatus.mockResolvedValue({ status: 'active', currentPeriodEnd: emDias(20) })
+    act(() => result.current.tentarNovamente())
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(buscaStatus).toHaveBeenCalledTimes(2)
+    expect(result.current.erro).toBe(false)
+    expect(result.current.isActive).toBe(true)
   })
 })
 
@@ -271,5 +287,16 @@ describe('useSubscription — ADMIN (#265)', () => {
     const result = await montaHook()
 
     expect(result.current.temFuncionalidade('EQUIPAMENTOS')).toBe(true)
+  })
+
+  it('continua liberado quando a consulta falha', async () => {
+    buscaStatus.mockRejectedValue(new Error('fora do ar'))
+
+    const result = await montaHook()
+
+    expect(result.current.erro).toBe(true)
+    expect(result.current.isActive).toBe(true)
+    expect(result.current.podeAlterar).toBe(true)
+    expect(result.current.temFuncionalidade('ESTATISTICAS')).toBe(true)
   })
 })

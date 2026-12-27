@@ -12,23 +12,23 @@ import RoleBadge from './index'
 import { lightTheme } from '../../styles/theme'
 
 describe('<RoleBadge />', () => {
-  it('mostra "Admin" para o papel ADMIN', () => {
+  it('mostra "Administrador" para o papel ADMIN', () => {
     renderWithProviders(<RoleBadge role="ADMIN" />)
-    expect(screen.getByText('Admin')).toBeInTheDocument()
+    expect(screen.getByText('Administrador')).toBeInTheDocument()
   })
 
-  it('mostra "Owner" para o papel OWNER', () => {
+  it('mostra "Proprietário" para o papel OWNER', () => {
     renderWithProviders(<RoleBadge role="OWNER" />)
-    expect(screen.getByText('Owner')).toBeInTheDocument()
+    expect(screen.getByText('Proprietário')).toBeInTheDocument()
   })
 
-  it('cai no rótulo genérico "Usuário" para PLAYER, que não tem entrada própria', () => {
+  it('mostra "Jogador" para o papel PLAYER', () => {
     renderWithProviders(<RoleBadge role="PLAYER" />)
-    expect(screen.getByText('Usuário')).toBeInTheDocument()
+    expect(screen.getByText('Jogador')).toBeInTheDocument()
   })
 
   it('aplica a cor do papel no texto, pelo token do tema', () => {
     renderWithProviders(<RoleBadge role="ADMIN" />)
-    expect(screen.getByText('Admin')).toHaveStyle({ color: lightTheme.colors.warningText })
+    expect(screen.getByText('Administrador')).toHaveStyle({ color: lightTheme.colors.warningText })
   })
 })

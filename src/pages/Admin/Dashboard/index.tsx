@@ -7,6 +7,7 @@ import {
   DetailRow, DetailLabel, DetailValue, SeloDeStatus,
 } from './styles'
 import { dataCurta } from '../../../utils/datas'
+import { X } from 'lucide-react'
 
 const STATUS_LABEL: Record<string, string> = { active: 'Ativo', trialing: 'Trial', past_due: 'Vencida', canceled: 'Cancelada', inactive: 'Inativo' }
 
@@ -147,7 +148,7 @@ export default function AdminDashboard() {
           <DetailBox>
             <DetailHeader>
               <DetailTitle>Detalhes do Contrato</DetailTitle>
-              <CloseBtn onClick={() => setDetailContract(null)} aria-label="Fechar">✕</CloseBtn>
+              <CloseBtn onClick={() => setDetailContract(null)} aria-label="Fechar"><X size={18} aria-hidden="true" /></CloseBtn>
             </DetailHeader>
 
             <DetailRow>

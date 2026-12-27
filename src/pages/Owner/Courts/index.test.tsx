@@ -11,8 +11,9 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
-import { renderWithProviders, screen, within } from '../../../test/render'
+import { act, fireEvent, renderWithProviders, screen, within } from '../../../test/render'
 import { erroDaApi } from '../../../test/factories'
+import { lightTheme } from '../../../styles/theme'
 import OwnerCourts from './index'
 
 const assinatura = vi.hoisted(() => ({ isActive: true, loading: false }))
@@ -75,7 +76,7 @@ describe('OwnerCourts — assinatura inativa', () => {
 
     expect(screen.getByRole('button', { name: 'Editar' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Fechar' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Excluir' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Excluir quadra/ })).toBeDisabled()
   })
 
   it('desabilita o "Nova Quadra", que fica fora do portão', async () => {
@@ -93,7 +94,31 @@ describe('OwnerCourts — assinatura inativa', () => {
     expect(await screen.findByText('Quadra Coberta')).toBeInTheDocument()
     expect(screen.queryByText(/pode consultar, mas precisa/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nova Quadra' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Excluir quadra/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveStyle({
+      color: lightTheme.colors.textSecondary,
+    })
+    expect(screen.getByRole('button', { name: /Excluir quadra/ })).toHaveStyle({
+      color: lightTheme.colors.error,
+    })
+  })
+
+  it('só remove a quadra depois de manter o sucesso visível', async () => {
+    vi.mocked(courtsService.deleteCourt).mockResolvedValue({ success: true } as never)
+    renderiza()
+    const excluir = await screen.findByRole('button', { name: /Excluir quadra Quadra Coberta/ })
+
+    vi.useFakeTimers()
+    fireEvent.pointerDown(excluir, { button: 0 })
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+
+    expect(courtsService.deleteCourt).toHaveBeenCalledWith('place-1', 'court-1')
+    expect(excluir).toHaveAttribute('data-estado', 'feito')
+    expect(screen.getByText('Quadra Coberta')).toBeInTheDocument()
+    await act(async () => vi.advanceTimersByTimeAsync(916))
+    expect(screen.queryByText('Quadra Coberta')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nova Quadra' })).toHaveFocus()
+    vi.useRealTimers()
   })
 
   it('enquanto o status não chegou, ninguém grava', async () => {

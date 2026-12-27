@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate, LARGURA_DE_LEITURA } from '../../styles/telas'
 
 /* Largura, respiro e alinhamento são do layout (web#493): a página não
@@ -56,7 +57,7 @@ export const Aba = styled.button<{ $ativa: boolean }>`
   ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; }
 `
 
-export const Limpar = styled.button`
+export const Limpar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   justify-self: start; align-self: center; padding: 0; border: 0; background: transparent;
   color: ${({ theme }) => theme.colors.primary}; cursor: pointer;
   font-size: ${({ theme }) => theme.fontSizes.sm}; text-decoration: underline;

@@ -66,6 +66,19 @@ const GlobalStyles = createGlobalStyle`
     -webkit-text-fill-color: ${({ theme }) => theme.colors.textPrimary} !important;
     transition: background-color 5000s ease-in-out 0s;
   }
+
+  /* Mantém os eventos de fim: duração quase zero, em vez de remover a
+     transição/animação que algum fluxo possa usar como sinal de conclusão. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
 `
 
 export default GlobalStyles

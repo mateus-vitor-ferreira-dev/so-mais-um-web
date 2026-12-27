@@ -5,274 +5,299 @@ export const Wrapper = styled.div`
   display: flex;
   min-height: 100vh;
   font-family: ${({ theme }) => theme.fonts.sans};
+
+  @media (max-width: 859px) {
+    flex-direction: column;
+  }
 `
 
-/* ── Left panel ──────────────────────────────────────────────────────────── */
+/* ── Painel da foto ────────────────────────────────────────────────────── */
 
-export const LeftPanel = styled.div`
-  display: none;
+export const LeftPanel = styled.section`
+  display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   width: 58%;
   min-height: 100vh;
-  padding: 36px 44px 32px;
+  padding: 48px;
   position: relative;
   overflow: hidden;
-  background: #0a0a0a;   /* fallback enquanto imagem carrega */
+  background: #0a0a0a;
 
-  @media (min-width: 860px) { display: flex; }
+  @media (max-width: 859px) {
+    width: 100%;
+    min-height: 150px;
+    height: 150px;
+    padding: 20px;
+  }
+
+  @media (max-width: 859px) and (max-height: 739px) {
+    display: none;
+  }
 `
 
-/* Camada de imagem — duas divs absolutas fazem o crossfade */
+/* Duas camadas absolutas preservam o crossfade sem esconder a foto sob um véu. */
 export const BgImage = styled.div<{ $url?: string | null; $visible?: boolean }>`
   position: absolute;
   inset: 0;
   background: ${({ $url }) =>
     $url ? `url("${$url}") center/cover no-repeat` : '#0a1628'};
-  transition: opacity 0.9s ease;
+  transition: opacity 0.9s cubic-bezier(.22, 1, .36, 1);
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   z-index: 0;
+
+  /* A faixa do celular é baixa: ancorar um pouco acima do meio mantém os rostos no quadro. */
+  @media (max-width: 859px) {
+    background-position: center 40%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `
 
-/* Overlay escuro para legibilidade do texto sobre qualquer imagem */
+/* Paradas em px porque a altura do texto é fixa: em % o contraste cairia em janela baixa. */
 export const BgOverlay = styled.div`
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    135deg,
-    rgba(0,0,0,0.72) 0%,
-    rgba(0,0,0,0.50) 50%,
-    rgba(0,0,0,0.65) 100%
+    to top,
+    rgba(0, 0, 0, 0.9) 0,
+    rgba(0, 0, 0, 0.8) 220px,
+    rgba(0, 0, 0, 0.62) 380px,
+    rgba(0, 0, 0, 0.3) 520px,
+    rgba(0, 0, 0, 0.1) 640px,
+    rgba(0, 0, 0, 0) 760px
   );
   z-index: 1;
+
+  @media (max-width: 859px) {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.82) 0%,
+      rgba(0, 0, 0, 0.58) 55%,
+      rgba(0, 0, 0, 0.12) 85%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
 `
 
-/* ── Logo ────────────────────────────────────────────────────────────────── */
-
-export const Logo = styled.div`
-  display: flex; align-items: center; gap: 10px; z-index: 1;
-`
-export const LogoIcon    = styled.span`
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; flex-shrink: 0;
-  background: #3BAA34; border-radius: 9px;
-  img { display: block; }
-`
-export const LogoText    = styled.div`display: flex; flex-direction: column;`
-export const LogoName    = styled.span`
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  color: #fff; line-height: 1.1;
-`
-export const LogoTagline = styled.span`font-size: ${({ theme }) => theme.fontSizes.xs}; color: rgba(255,255,255,0.7);`
-
-/* ── Center content ──────────────────────────────────────────────────────── */
-
-export const LeftCenter = styled.div`
-  z-index: 1; flex: 1;
-  display: flex; flex-direction: column;
-  justify-content: center; gap: 16px;
-  padding-bottom: 80px;
-`
-
-export const Headline = styled.h1`
-  font-size: 2.6rem;
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  color: #fff; margin: 0; line-height: 1.15;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.55);
-`
-
-export const HeadlineDesc = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: rgba(255,255,255,0.92);
-  margin: 0; max-width: 340px; line-height: 1.6;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
-`
-
-/* ── Ferris Wheel ────────────────────────────────────────────────────────── */
-
-export const WheelTrack = styled.div`
+export const PanelContent = styled.div`
   position: relative;
-  height: 260px;           /* mostra janela de 5 itens */
-  overflow: hidden;
-  /* fade-out suave no topo e no rodapé */
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0,0,0,0.6) 18%,
-    black 35%,
-    black 65%,
-    rgba(0,0,0,0.6) 82%,
-    transparent 100%
-  );
-`
-
-/**
- * Altura de cada cartão da roda, em px — a mesma para o item em foco e para
- * os demais.
- *
- * É exportada porque o `index.tsx` usa este mesmo número como distância entre
- * os centros de dois itens vizinhos. Enquanto os dois forem o mesmo número,
- * cartão nenhum alcança o vizinho; foi separá-los que produziu a #243, em que
- * o item ativo media ~67 px dentro de um slot de 56 px e derramava o excedente
- * por cima do rótulo de baixo.
- *
- * O que sustenta a igualdade de altura, e precisa continuar valendo:
- *
- *  - `height` fixo aqui, e não altura derivada do conteúdo;
- *  - `WheelIcon` numa caixa de tamanho fixo, com só a fonte crescendo dentro;
- *  - `WheelSub` renderizado sempre, escondido por `visibility` fora do foco;
- *  - nome e descrição em uma linha só, com reticências no que não couber.
- */
-export const WHEEL_ITEM_HEIGHT = 56
-
-export const WheelItem = styled.div<{ $active?: boolean; }>`
-  position: absolute;
-  left: 0; right: 0;
-  /* topo calculado via style inline; o translateY(-50%) de lá ancora o cartão
-     pelo centro, para que a folga sobre e falte igual para cima e para baixo */
-  height: ${WHEEL_ITEM_HEIGHT}px;
-  /* garantia final: o que não couber é cortado aqui, e não invade o vizinho */
-  overflow: hidden;
-  transition: transform 0.55s cubic-bezier(.4,0,.2,1),
-              opacity   0.55s cubic-bezier(.4,0,.2,1);
-  transform-origin: center center;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  /* só padding horizontal: com altura fixa, o vertical mudaria o recorte do
-     conteúdo sem mudar a altura, e é o que fazia o item ativo crescer */
-  padding: ${({ $active }) => $active ? '0 18px' : '0 16px'};
-  background: ${({ $active }) =>
-    $active ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)'};
-  border: ${({ $active }) =>
-    $active ? '1.5px solid rgba(255,255,255,0.35)' : '1.5px solid transparent'};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  backdrop-filter: ${({ $active }) => $active ? 'blur(4px)' : 'none'};
-  cursor: ${({ $active }) => $active ? 'default' : 'pointer'};
-`
-
-export const WheelIcon = styled.span<{ $active?: boolean; }>`
-  /* caixa do tamanho do ícone em foco: a fonte cresce dentro dela, e a linha
-     do cartão não muda de altura por causa disso */
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: ${({ $active }) => $active ? '28px' : '20px'};
-  line-height: 1;
-  transition: font-size 0.4s ease;
-  flex-shrink: 0;
-`
-
-/* `min-width: 0` para que as reticências de baixo funcionem dentro do flex */
-export const WheelText = styled.div`
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: flex-start;
+  gap: 18px;
+  width: min(100%, 680px);
+
+  @media (max-width: 859px) {
+    gap: 0;
+  }
 `
 
-export const WheelName = styled.span<{ $active?: boolean; }>`
-  font-size: ${({ $active, theme }) =>
-    $active ? theme.fontSizes.md : theme.fontSizes.sm};
-  font-weight: ${({ $active, theme }) =>
-    $active ? theme.fontWeights.bold : theme.fontWeights.medium};
+export const Headline = styled.h2`
+  max-width: 620px;
+  margin: 0;
   color: #fff;
-  transition: font-size 0.4s ease;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  font-weight: ${({ theme }) => theme.fontWeights.bold};
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+
+  @media (max-width: 859px) {
+    max-width: 360px;
+    font-size: 1.6rem;
+    line-height: 1.08;
+  }
 `
 
-export const WheelSub = styled.span<{ $active?: boolean; }>`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: rgba(255,255,255,0.88);
-  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
-  /* Renderizada em todos os itens, para que todos ocupem a mesma altura.
-     visibility, e não display nem condicional no JSX, porque ela reserva o
-     espaço e ainda assim tira o texto da leitura e da árvore de acessibilidade
-     de quem não está em foco. */
-  visibility: ${({ $active }) => $active ? 'visible' : 'hidden'};
-  opacity: ${({ $active }) => $active ? 1 : 0};
-  transition: opacity 0.4s ease, visibility 0.4s ease;
-  /* a descrição vem da API: uma linha longa quebraria em duas e reintroduziria
-     exatamente a diferença de altura que esta issue fechou */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`
+/* ── Fatos em texto simples ────────────────────────────────────────────── */
 
-/* ── Stats cards ─────────────────────────────────────────────────────────── */
-
-export const StatsRow = styled.div`
+export const StatsLine = styled.div`
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: #fff;
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  line-height: 1.5;
+
+  @media (max-width: 859px) {
+    display: none;
+  }
 `
 
-export const StatCard = styled.div`
-  flex: 1;
-  background: rgba(255,255,255,0.10);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: ${({ theme }) => theme.radii.lg};
-  backdrop-filter: blur(6px);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+export const StatFact = styled.span`
+  display: inline-block;
+
+  & + &::before {
+    content: '·';
+    margin: 0 10px;
+    color: rgba(255, 255, 255, 0.78);
+  }
 `
 
 export const StatValue = styled.span`
-  font-size: 1.5rem;
   font-weight: ${({ theme }) => theme.fontWeights.bold};
-  color: #fff;
-  line-height: 1;
 `
 
 export const StatLabel = styled.span`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: rgba(255,255,255,0.65);
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
 `
 
-/* ── Quote ───────────────────────────────────────────────────────────────── */
+/* ── Controles da vitrine ──────────────────────────────────────────────── */
 
-export const LeftQuote = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: rgba(255,255,255,0.5);
-  font-style: italic;
-  margin: 0; z-index: 1;
+export const ActiveSportRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  @media (max-width: 859px) {
+    display: none;
+  }
 `
 
-/* ── Right panel ─────────────────────────────────────────────────────────── */
+export const ActiveSportName = styled.span`
+  color: #fff;
+  font-size: ${({ theme }) => theme.fontSizes.md};
+  font-weight: ${({ theme }) => theme.fontWeights.bold};
+`
 
-export const RightPanel = styled.div`
+export const RotationButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  cursor: pointer;
+  position: relative;
+
+  /* alvo de 44 px sem aumentar o desenho */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.72);
+    border-color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+`
+
+export const SportButtons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 638px;
+
+  @media (max-width: 859px) {
+    display: none;
+  }
+`
+
+export const SportButton = styled.button<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1px solid ${({ $active }) => $active ? '#fff' : 'rgba(255, 255, 255, 0.38)'};
+  border-radius: 50%;
+  background: ${({ $active }) => $active ? '#fff' : 'rgba(0, 0, 0, 0.58)'};
+  /* cor fixa: o botão ativo é branco nos dois temas, e o verde do escuro some nele */
+  color: ${({ $active }) => $active ? '#166534' : '#fff'};
+  font-size: 24px;
+  cursor: pointer;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
+
+  &:hover {
+    border-color: #fff;
+    background: ${({ $active }) => $active ? '#fff' : 'rgba(0, 0, 0, 0.78)'};
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`
+
+/* ── Painel do formulário ──────────────────────────────────────────────── */
+
+export const RightPanel = styled.main`
   flex: 1;
-  /* Sem isto, o item flex não encolhe abaixo da largura mínima do conteúdo, e
-     a 360px o cartão passava 20px da borda (#511). */
   min-width: 0;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 32px 20px;
   background: ${({ theme }) => theme.colors.bgPage};
-  min-height: 100vh;
   position: sticky;
   top: 0;
   align-self: flex-start;
 
-  ${ate.celular} { padding: ${({ theme }) => theme.spacing[4]}; }
+  @media (max-width: 859px) {
+    width: 100%;
+    min-height: calc(100vh - 150px);
+    position: static;
+    padding: 16px 20px;
+  }
+
+  @media (max-width: 859px) and (max-height: 739px) {
+    min-height: 100vh;
+  }
+
+  ${ate.celular} {
+    padding-inline: ${({ theme }) => theme.spacing[4]};
+  }
+`
+
+export const FormColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+`
+
+export const BrandLogo = styled.img`
+  display: block;
+  width: auto;
+  height: 40px;
 `
 
 export const Card = styled.div`
-  background: ${({ theme }) => theme.colors.bgCard};
+  width: 100%;
+  min-width: 0;
+  padding: 32px 28px 24px;
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radii.xl};
+  background: ${({ theme }) => theme.colors.bgCard};
   box-shadow: ${({ theme }) => theme.shadows.lg};
-  padding: 32px 28px 24px;
-  width: 100%;
-  max-width: 400px;
-  min-width: 0;
 
   ${ate.celular} {
     padding: ${({ theme }) => theme.spacing[5]} ${({ theme }) => theme.spacing[4]};

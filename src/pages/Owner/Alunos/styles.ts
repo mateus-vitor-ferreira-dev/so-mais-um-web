@@ -1,28 +1,10 @@
 import styled from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, ALVO_DE_PONTEIRO, LARGURA_DE_LEITURA } from '../../../styles/telas'
+import BotaoBase from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate, LARGURA_DE_LEITURA } from '../../../styles/telas'
 
-export const Voltar = styled.button`
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
+export const Voltar = styled(BotaoBase).attrs({ tipo: 'discreto' })`
   margin-bottom: 16px;
-  min-height: ${ALVO_DE_PONTEIRO};
-  padding: 0;
-  border: none;
-  background: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-
-  &:hover { color: ${({ theme }) => theme.colors.textPrimary}; }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 2px;
-  }
-
-  /* Um link de texto com 16px de altura: em tela de toque, a linha inteira vira alvo. */
   ${ate.tablet} {
-    min-height: ${ALVO_DE_TOQUE};
     margin-bottom: 8px;
   }
 `
@@ -126,55 +108,11 @@ export const ErroDoCampo = styled.p`
   color: ${({ theme }) => theme.colors.error};
 `
 
-export const Botao = styled.button`
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal' })`
   align-self: end;
-  min-height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryHover}; }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 2px;
-  }
 `
 
-export const BotaoLeve = styled.button`
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textPrimary};
-  }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 2px;
-  }
-
-  ${alvoDeToque}
-`
+export const BotaoLeve = styled(BotaoBase).attrs({ tamanho: 'pequeno' })``
 
 export const Lotada = styled.p`
   margin: 0;

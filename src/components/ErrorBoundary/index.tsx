@@ -1,6 +1,6 @@
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
-import logoSoMaisUm from '../../assets/logo-so-mais-um.svg'
+import logoSoMaisUm from '../../assets/logo-so-mais-um-fundo-claro.svg'
 import { lightTheme } from '../../styles/theme'
 
 interface ErrorBoundaryProps {

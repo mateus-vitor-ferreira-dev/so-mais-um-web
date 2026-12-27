@@ -27,7 +27,12 @@ import { chaves } from '../../../lib/queryClient'
 import type { PaginaDeUsuarios } from '../../../services/admin'
 import { dataCurta } from '../../../utils/datas'
 
-const ROLES = ['Todos', 'PLAYER', 'OWNER', 'ADMIN']
+const PAPEIS_DO_FILTRO: Array<{ valor: UserRole | 'Todos'; rotulo: string }> = [
+  { valor: 'Todos', rotulo: 'Todos' },
+  { valor: 'PLAYER', rotulo: 'Jogadores' },
+  { valor: 'OWNER', rotulo: 'Proprietários' },
+  { valor: 'ADMIN', rotulo: 'Administradores' },
+]
 
 function getInitials(name = '') {
   return name.split(' ').slice(0, 2).map((n) => n[0]?.toUpperCase()).join('')
@@ -36,7 +41,7 @@ function getInitials(name = '') {
 export default function AdminUsers() {
   const queryClient = useQueryClient()
   const [search, setSearch]       = useState('')
-  const [roleFilter, setRoleFilter] = useState('Todos')
+  const [roleFilter, setRoleFilter] = useState<UserRole | 'Todos'>('Todos')
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [confirmTarget, setConfirmTarget] = useState<AdminUser | null>(null)
   const [showInvite, setShowInvite]       = useState(false)
@@ -88,7 +93,7 @@ export default function AdminUsers() {
       await adminService.updateUserRole(confirmTarget.id, next)
       await fetchUsers()
     } catch {
-      toast.error('Erro ao alterar role.')
+      toast.error('Erro ao alterar papel.')
     } finally {
       setUpdatingId(null)
     }
@@ -103,14 +108,14 @@ export default function AdminUsers() {
     regular: porPapel?.PLAYER ?? 0,
   }
 
-  usePageHeader("Gestão de Usuários", "Gerencie roles, filtre e monitore todos os usuários da plataforma")
+  usePageHeader("Gestão de Usuários", "Gerencie papéis, filtre e monitore todos os usuários da plataforma")
 
   return (
     <>
       <GradeDeNumeros>
         <StatCard label="Total de Usuários" value={counts.total}   accent="#3b82f6" />
-        <StatCard label="Owners"            value={counts.owners}  accent="#22c55e" />
-        <StatCard label="Admins"            value={counts.admins}  accent="#f59e0b" />
+        <StatCard label="Proprietários"     value={counts.owners}  accent="#22c55e" />
+        <StatCard label="Administradores"   value={counts.admins}  accent="#f59e0b" />
         <StatCard label="Usuários Comuns"   value={counts.regular} accent="#6b7280" />
       </GradeDeNumeros>
 
@@ -121,15 +126,15 @@ export default function AdminUsers() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <RoleFilters>
-          {ROLES.map((r) => (
-            <RoleBtn key={r} active={roleFilter === r} onClick={() => setRoleFilter(r)}>
-              {r}
+          {PAPEIS_DO_FILTRO.map(({ valor, rotulo }) => (
+            <RoleBtn key={valor} active={roleFilter === valor} onClick={() => setRoleFilter(valor)}>
+              {rotulo}
             </RoleBtn>
           ))}
         </RoleFilters>
         <BotaoConvidar onClick={() => setShowInvite(true)}>
           <Mail size={14} />
-          Convidar Owner
+          Convidar proprietário
         </BotaoConvidar>
       </FilterBar>
 
@@ -149,7 +154,7 @@ export default function AdminUsers() {
           <thead>
             <tr>
               <th>Usuário</th>
-              <th>Role</th>
+              <th>Papel</th>
               <th className="centro">Partidas</th>
               <th className="centro">Locais</th>
               <th>Cadastro</th>
@@ -170,7 +175,7 @@ export default function AdminUsers() {
                     </UserMeta>
                   </Usuario>
                 </td>
-                <td data-rotulo="Role"><RoleBadge role={u.role} /></td>
+                <td data-rotulo="Papel"><RoleBadge role={u.role} /></td>
                 <td data-rotulo="Partidas" className="centro">{u._count?.matchesCreated ?? 0}</td>
                 <td data-rotulo="Locais" className="centro">{u._count?.placesOwned ?? 0}</td>
                 <td data-rotulo="Cadastro">{dataCurta(u.createdAt)}</td>
@@ -181,7 +186,7 @@ export default function AdminUsers() {
                   >
                     {updatingId === u.id
                       ? 'Salvando...'
-                      : u.role === 'OWNER' ? 'Rebaixar → Jogador' : 'Promover → OWNER'}
+                      : u.role === 'OWNER' ? 'Rebaixar → Jogador' : 'Promover → Proprietário'}
                   </ActionBtn>
                 )}</td>
               </tr>
@@ -231,7 +236,7 @@ export default function AdminUsers() {
               </>
             ) : (
               <>
-                <ModalTitle>Convidar novo Owner</ModalTitle>
+                <ModalTitle>Convidar novo proprietário</ModalTitle>
                 <ModalText>
                   Informe o e-mail do proprietário do estabelecimento. Um link de convite único e válido por 7 dias será enviado automaticamente.
                 </ModalText>
@@ -266,9 +271,9 @@ export default function AdminUsers() {
           <ModalWrap>
             <ModalOverlay onClick={() => setConfirmTarget(null)} />
             <ModalBox>
-              <ModalTitle>{isPromo ? 'Promover para Owner' : 'Rebaixar para Usuário'}</ModalTitle>
+              <ModalTitle>{isPromo ? 'Promover para proprietário' : 'Rebaixar para jogador'}</ModalTitle>
               <ModalText>
-                Você está prestes a {isPromo ? 'promover' : 'rebaixar'} <strong>{confirmTarget.name}</strong> ({confirmTarget.email}) de <strong>{confirmTarget.role}</strong> para <strong>{next}</strong>. Deseja continuar?
+                Você está prestes a {isPromo ? 'promover' : 'rebaixar'} <strong>{confirmTarget.name}</strong> ({confirmTarget.email}) de <strong>{papel(confirmTarget.role).label}</strong> para <strong>{papel(next).label}</strong>. Deseja continuar?
               </ModalText>
               <ModalActions>
                 <ModalCancelBtn onClick={() => setConfirmTarget(null)}>Cancelar</ModalCancelBtn>

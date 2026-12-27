@@ -1,19 +1,21 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { Pause, Play } from 'lucide-react'
 import type { CourtType } from '../../types/api'
 import { useSports } from '../../hooks/useSports'
 import SportIcon from '../SportIcon'
-import iconUrl from '../../assets/icon-so-mais-um.svg'
+import logoFundoEscuro from '../../assets/logo-so-mais-um.svg'
+import logoFundoClaro from '../../assets/logo-so-mais-um-fundo-claro.svg'
+import { useThemeMode } from '../../contexts/ThemeContext'
 import { useEstatisticas } from '../../hooks/useEstatisticas'
 import type { NumerosPublicos } from '../../services/stats'
 import {
   Wrapper, LeftPanel, BgImage, BgOverlay,
-  Logo, LogoIcon, LogoText, LogoName, LogoTagline,
-  LeftCenter, Headline, HeadlineDesc,
-  WheelTrack, WheelItem, WheelIcon, WheelText, WheelName, WheelSub,
-  WHEEL_ITEM_HEIGHT,
-  StatsRow, StatCard, StatValue, StatLabel,
-  LeftQuote, RightPanel, Card,
+  PanelContent, Headline,
+  StatsLine, StatFact, StatValue, StatLabel,
+  ActiveSportRow, ActiveSportName, RotationButton,
+  SportButtons, SportButton,
+  RightPanel, FormColumn, BrandLogo, Card,
 } from './styles'
 
 // Imagens de fundo por modalidade — adicione os arquivos em src/assets/sports/
@@ -55,9 +57,9 @@ const SPORT_IMAGES: Partial<Record<CourtType, string>> = {
  * A ordem da vitrine: as modalidades alternadas, e nunca abrindo no futebol
  * (web#493).
  *
- * A roda seguia a ordem do `GET /sports`, que agrupa por família e começa em
- * Society. Então quem chegava para logar via, primeiro, uma foto de futebol e
- * três modalidades de futebol seguidas na roda: a tela contava o Só+1 como
+ * A vitrine seguia a ordem do `GET /sports`, que agrupa por família e começa
+ * em Society. Então quem chegava para logar via, primeiro, uma foto de futebol
+ * e três modalidades de futebol seguidas: a tela contava o Só+1 como
  * app de futebol, o mesmo defeito que a landing#100 tirou da landing.
  *
  * Aqui o futebol entra a cada quatro, entre famílias diferentes. A lista só
@@ -80,18 +82,10 @@ export function ordenarVitrine<T extends { id: string }>(modalidades: T[]): T[] 
   return [...modalidades].sort((a, b) => posicao(a.id) - posicao(b.id))
 }
 
-/**
- * Distância entre os centros de dois itens vizinhos da roda (px).
- *
- * É a própria altura do cartão, importada de `styles.ts` em vez de repetida
- * aqui: são dois números que precisam ser o mesmo, e mantê-los separados foi
- * o que deixou o item em foco maior que o espaço reservado para ele (#243).
- */
-const ITEM_HEIGHT = WHEEL_ITEM_HEIGHT
-/** Intervalo de rotação automática da roda (ms) */
-const INTERVAL    = 3000
+/** Intervalo de troca automática da foto e da modalidade (ms). */
+const INTERVAL = 5000
 
-/** Cartão de estatística do painel esquerdo */
+/** Fato de produto exibido no painel da foto. */
 interface Cartao {
   value: string
   label: string
@@ -110,7 +104,7 @@ const FIXOS: Cartao[] = [
   { value: '100%', label: 'gratuito para jogadores' },
 ]
 
-/** Cabem três cartões na linha; o resto sobra para fora do layout. */
+/** Cabem três fatos na linha; o resto sobra para fora do layout. */
 const MAX_CARTOES = 3
 
 /**
@@ -138,7 +132,7 @@ const LIMIARES = {
 }
 
 /**
- * Monta os cartões do painel esquerdo a partir do que a API devolveu.
+ * Monta os fatos do painel da foto a partir do que a API devolveu.
  *
  * Isto existe porque até 11/08/2026 os três números eram constantes escritas
  * no código — `847 jogadores online`, `32 jogos hoje`, `12 cidades` — contra
@@ -150,7 +144,7 @@ const LIMIARES = {
  * 1. **Rótulo diz o que o dado é.** A rota conta jogadores *cadastrados* e
  *    partidas *abertas*; não existe presença nem recorte de "hoje". Trocar só o
  *    número e manter "online"/"hoje" trocaria uma mentira por outra.
- * 2. **Cartão que não sustenta a afirmação some.** Abaixo do `LIMIARES` ou com
+ * 2. **Fato que não sustenta a afirmação some.** Abaixo do `LIMIARES` ou com
  *    a API fora do ar, ele não aparece — nunca um `0`, nunca um número que
  *    prova o contrário, nunca um valor inventado.
  */
@@ -169,47 +163,34 @@ function montarCartoes(numeros: NumerosPublicos | null): Cartao[] {
   return [...doDado, ...FIXOS].slice(0, MAX_CARTOES)
 }
 
-/**
- * Configuração visual dos 5 slots visíveis da roda de modalidades.
- * offset 0 = item ativo (centro), ±1 e ±2 ficam menores e mais transparentes.
- */
-interface Slot {
-  scale: number
-  opacity: number
+function prefereMovimentoReduzido(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
-
-/** Indexado pelo offset (-2..2) — a busca linear anterior podia não achar nada. */
-const SLOTS: Record<number, Slot> = {
-  [-2]: { scale: 0.72, opacity: 0.30 },
-  [-1]: { scale: 0.86, opacity: 0.60 },
-  [0]:  { scale: 1.00, opacity: 1.00 },
-  [1]:  { scale: 0.86, opacity: 0.60 },
-  [2]:  { scale: 0.72, opacity: 0.30 },
-}
-
-const SLOT_PADRAO: Slot = { scale: 0.72, opacity: 0.30 }
 
 /**
  * Layout split-screen para as telas de autenticação.
  *
- * Painel esquerdo:
+ * Painel da foto:
  *  - Carrossel de imagens de fundo com crossfade suave (2 camadas alternadas).
- *  - "Ferris wheel" de modalidades esportivas com rotação automática a cada 3s.
- *  - Estatísticas da plataforma e frase de impacto.
+ *  - Modalidades em botões circulares e troca automática controlável.
+ *  - Fatos da plataforma em uma linha simples.
  *
- * Painel direito:
- *  - Card branco com o conteúdo passado via `children` (formulário de login/registro).
+ * Painel do formulário:
+ *  - Marca e card com o conteúdo passado via `children`.
  *
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const { sports: catalogo } = useSports()
   const sports = useMemo(() => ordenarVitrine(catalogo), [catalogo])
   const { numeros } = useEstatisticas()
+  const { isDark } = useThemeMode()
 
   const stats = useMemo(() => montarCartoes(numeros), [numeros])
 
-  /** Índice do esporte ativo na roda */
+  /** Índice da modalidade que define a foto e o estado dos botões. */
   const [activeIdx, setActiveIdx] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(prefereMovimentoReduzido)
 
   /**
    * Duas camadas de imagem de fundo (A e B) que se alternam para criar
@@ -226,12 +207,19 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   /** Controla se o crossfade já foi aplicado para o índice atual */
   const prevIdxRef = useRef(-1)
 
-  // Avança automaticamente para o próximo esporte a cada INTERVAL ms
   useEffect(() => {
-    if (!sports.length) return
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  // Avança automaticamente, exceto quando a pessoa pausa ou reduz movimento.
+  useEffect(() => {
+    if (!sports.length || isPaused || reducedMotion) return
     const t = setInterval(() => setActiveIdx((i) => (i + 1) % sports.length), INTERVAL)
     return () => clearInterval(t)
-  }, [sports.length])
+  }, [isPaused, reducedMotion, sports.length])
 
   // Atualiza as camadas de crossfade quando o esporte ativo muda
   useEffect(() => {
@@ -257,18 +245,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sports.length])
 
-  /**
-   * Calcula a distância cíclica entre o item i e o item ativo,
-   * garantindo que a distância máxima seja sempre ≤ n/2 (caminho mais curto na roda).
-   */
-  function cyclicDist(i: number): number {
-    const n = sports.length
-    if (!n) return 0
-    const d = ((i - activeIdx) % n + n) % n
-    return d > n / 2 ? d - n : d
-  }
+  const activeSport = sports[activeIdx]
 
-  const trackCenter = 260 / 2
+  function selectSport(index: number) {
+    setActiveIdx(index)
+    setIsPaused(true)
+  }
 
   return (
     <Wrapper>
@@ -280,79 +262,59 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         {/* Overlay escuro para garantir legibilidade do texto */}
         <BgOverlay />
 
-        <Logo style={{ zIndex: 2 }}>
-          <LogoIcon><img src={iconUrl} alt="" height={22} /></LogoIcon>
-          <LogoText>
-            <LogoName>Só+1</LogoName>
-            <LogoTagline>Jogue hoje, sem combinar.</LogoTagline>
-          </LogoText>
-        </Logo>
+        <PanelContent>
+          <Headline>Encontre sua partida.<br />Agora mesmo.</Headline>
 
-        <LeftCenter style={{ zIndex: 2 }}>
-          <div>
-            <Headline>Encontre sua partida.<br />Agora mesmo.</Headline>
-            <HeadlineDesc style={{ marginTop: 10 }}>
-              Beach tennis, vôlei, basquete, futevôlei, futebol e muito
-              mais — tudo em um lugar só.
-            </HeadlineDesc>
-          </div>
-
-          {/* Roda de modalidades — exibe 5 itens (offset -2 a +2) */}
-          <WheelTrack>
-            {sports.map((sport, i) => {
-              const d = cyclicDist(i)
-              if (Math.abs(d) > 2) return null // fora da janela visível
-              const slot     = SLOTS[d] ?? SLOT_PADRAO
-              const isActive = d === 0
-              /**
-               * `top` marca o centro do slot, e o `translateY(-50%)` abaixo
-               * puxa o cartão meia altura para cima — a âncora é o centro, não
-               * o topo. Com a âncora no topo, qualquer sobra de altura caía
-               * inteira para baixo, em cima do vizinho.
-               */
-              const top      = trackCenter + d * ITEM_HEIGHT
-
-              return (
-                <WheelItem
-                  key={sport.id}
-                  $active={isActive}
-                  style={{
-                    top,
-                    transform: `translateY(-50%) scale(${slot.scale})`,
-                    opacity: slot.opacity,
-                    zIndex: isActive ? 5 : 4 - Math.abs(d),
-                  }}
-                  onClick={() => !isActive && setActiveIdx(i)}
-                >
-                  <WheelIcon $active={isActive}><SportIcon icon={sport.icon} fallback={sport.iconFallback} /></WheelIcon>
-                  <WheelText>
-                    <WheelName $active={isActive}>{sport.label}</WheelName>
-                    {/* renderizada sempre — é ela que iguala a altura dos
-                        cartões; fora do foco fica invisível, sem sair do fluxo */}
-                    <WheelSub $active={isActive}>{sport.description}</WheelSub>
-                  </WheelText>
-                </WheelItem>
-              )
-            })}
-          </WheelTrack>
-
-          <StatsRow>
+          <StatsLine aria-label="Fatos sobre o Só+1">
             {stats.map((s) => (
-              <StatCard key={s.label}>
+              <StatFact key={s.label}>
                 <StatValue>{s.value}</StatValue>
+                {' '}
                 <StatLabel>{s.label}</StatLabel>
-              </StatCard>
+              </StatFact>
             ))}
-          </StatsRow>
-        </LeftCenter>
+          </StatsLine>
 
-        <LeftQuote style={{ zIndex: 2 }}>
-          "Chega de esperar o grupo decidir. Entre, encontre uma partida e vá jogar."
-        </LeftQuote>
+          {activeSport && (
+            <>
+              <ActiveSportRow>
+                <ActiveSportName>{activeSport.label}</ActiveSportName>
+                <RotationButton
+                  type="button"
+                  onClick={() => setIsPaused((paused) => !paused)}
+                  aria-label={isPaused ? 'Retomar troca automática' : 'Pausar troca automática'}
+                >
+                  {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                </RotationButton>
+              </ActiveSportRow>
+
+              <SportButtons aria-label="Escolha uma modalidade">
+                {sports.map((sport, index) => {
+                  const isActive = index === activeIdx
+                  return (
+                    <SportButton
+                      key={sport.id}
+                      type="button"
+                      $active={isActive}
+                      aria-label={sport.label}
+                      aria-pressed={isActive}
+                      onClick={() => selectSport(index)}
+                    >
+                      <SportIcon icon={sport.icon} fallback={sport.iconFallback} />
+                    </SportButton>
+                  )
+                })}
+              </SportButtons>
+            </>
+          )}
+        </PanelContent>
       </LeftPanel>
 
       <RightPanel>
-        <Card>{children}</Card>
+        <FormColumn>
+          <BrandLogo src={isDark ? logoFundoEscuro : logoFundoClaro} alt="Só+1" />
+          <Card>{children}</Card>
+        </FormColumn>
       </RightPanel>
     </Wrapper>
   )

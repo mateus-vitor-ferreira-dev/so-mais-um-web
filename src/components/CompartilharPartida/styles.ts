@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 /**
  * O modal de compartilhar o link da partida (#229).
@@ -73,7 +74,7 @@ export const Acoes = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing[5]};
 `
 
-export const BotaoPrincipal = styled.button`
+export const BotaoPrincipal = styled(Botao).attrs({ tipo: 'principal' })`
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -94,7 +95,8 @@ export const BotaoPrincipal = styled.button`
   }
 `
 
-export const BotaoSecundario = styled(BotaoPrincipal)`
+export const BotaoSecundario = styled(Botao).attrs({ tipo: 'secundario' })`
+  flex: 1;
   background: transparent;
   color: ${({ theme }) => theme.colors.primary};
   border: 1px solid ${({ theme }) => theme.colors.primary};
@@ -135,7 +137,7 @@ export const DadosDoLink = styled.div`
   min-width: 0;
 `
 
-export const BotaoDeRevogar = styled.button`
+export const BotaoDeRevogar = styled(Botao).attrs({ tipo: 'perigo', tamanho: 'pequeno' })`
   border: 1px solid ${({ theme }) => theme.colors.error};
   background: transparent;
   color: ${({ theme }) => theme.colors.error};
@@ -172,7 +174,7 @@ export const Vazio = styled.p`
   margin: 0;
 `
 
-export const Fechar = styled.button`
+export const Fechar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   width: 100%;
   margin-top: ${({ theme }) => theme.spacing[5]};
   padding: ${({ theme }) => theme.spacing[3]};

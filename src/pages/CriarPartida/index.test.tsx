@@ -25,6 +25,7 @@ vi.mock('../../services/sports')
 vi.mock('../../services/notificationService')
 vi.mock('../../services/playerService')
 vi.mock('../../services/teams')
+vi.mock('../../services/users')
 
 import { searchCourts, getAgendaDaQuadra, cotarHorario } from '../../services/courts'
 import { createEvent } from '../../services/events'
@@ -33,6 +34,7 @@ import { teamsService } from '../../services/teams'
 import * as authService from '../../services/auth'
 import { getSports } from '../../services/sports'
 import { notificationService } from '../../services/notificationService'
+import { getSportProfiles } from '../../services/users'
 
 const buscaQuadras = vi.mocked(searchCourts)
 const buscaAgenda = vi.mocked(getAgendaDaQuadra)
@@ -59,6 +61,7 @@ beforeEach(() => {
   vi.mocked(notificationService.list).mockResolvedValue([])
   buscaQuadras.mockResolvedValue(envelope([QUADRA]))
   vi.mocked(teamsService.meusTimes).mockResolvedValue([])
+  vi.mocked(getSportProfiles).mockResolvedValue({ data: envelope([]) } as never)
   anexaRequisito.mockResolvedValue(envelope({ type: 'MIN_MATCHES_PLAYED', params: { min: 5 } }))
   // A estimativa de alcance (#388) roda com atraso enquanto a tela está aberta.
   // Sem esta resposta o mock devolve `undefined`, e o pedido estoura FORA do
@@ -137,15 +140,51 @@ describe('CriarPartida — chegar ao formulário', () => {
     expect(await screen.findByText(/qual modalidade você quer jogar/i)).toBeInTheDocument()
   })
 
-  it('avisa quando não há quadra nenhuma cadastrada', async () => {
-    buscaQuadras.mockResolvedValue(envelope([]))
+  it('mostra as modalidades sem quadra desabilitadas ao expandir', async () => {
+    buscaQuadras.mockResolvedValue(envelope([{ ...QUADRA, type: 'VOLEI' }]))
     const { user } = renderWithProviders(<CriarPartida />)
 
-    await user.click(await screen.findByRole('button', { name: /Society/ }))
+    await user.click(await screen.findByRole('button', { name: /ver todas as modalidades/i }))
 
-    expect(
-      await screen.findByText(/nenhum estabelecimento disponível para essa modalidade/i),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Society.*Sem quadra ainda/ })).toBeDisabled()
+  })
+
+  it('sem quadra nenhuma, avisa em vez de oferecer modalidades', async () => {
+    buscaQuadras.mockResolvedValue(envelope([]))
+    renderWithProviders(<CriarPartida />)
+
+    expect(await screen.findByText('Nenhuma quadra disponível no momento.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /ver todas as modalidades/i })).not.toBeInTheDocument()
+  })
+
+  it('prioriza modalidades do perfil com quadra e deixa o restante atrás de “Ver todas”', async () => {
+    buscaQuadras.mockResolvedValue(envelope([
+      QUADRA,
+      { ...QUADRA, id: 'quadra-volei', name: 'Vôlei', type: 'VOLEI' },
+    ]))
+    vi.mocked(getSportProfiles).mockResolvedValue({
+      data: envelope([{ sport: 'VOLEI', level: 'INTERMEDIATE', position: null }]),
+    } as never)
+    renderWithProviders(<CriarPartida />)
+
+    const volei = await screen.findByRole('button', { name: 'Vôlei' })
+    const society = screen.getByRole('button', { name: 'Society' })
+    expect(volei.compareDocumentPosition(society) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Futsal/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /ver todas as modalidades/i })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('erro no perfil não trava a etapa e mantém a ordem atual', async () => {
+    buscaQuadras.mockResolvedValue(envelope([
+      QUADRA,
+      { ...QUADRA, id: 'quadra-futsal', name: 'Futsal', type: 'FUTSAL' },
+    ]))
+    vi.mocked(getSportProfiles).mockRejectedValue(new Error('perfil indisponível'))
+    renderWithProviders(<CriarPartida />)
+
+    const society = await screen.findByRole('button', { name: 'Society' })
+    const futsal = screen.getByRole('button', { name: 'Futsal' })
+    expect(society.compareDocumentPosition(futsal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
   it('o teclado chega no estabelecimento: Tab até o nome e Enter escolhe (#511)', async () => {
     const { user } = renderWithProviders(<CriarPartida />)

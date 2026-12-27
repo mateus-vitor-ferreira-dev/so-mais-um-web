@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 /**
  * Ocupa o lugar da página, e não a cobre.
@@ -86,7 +87,7 @@ export const Carregando = styled.div`
   }
 `
 
-export const Btn = styled.button`
+export const Btn = styled(Botao).attrs({ tipo: 'principal' })`
   display: flex;
   align-items: center;
   gap: 8px;

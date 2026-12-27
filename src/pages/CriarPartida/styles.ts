@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { cartaoClicavel } from '../../styles/cartaoClicavel'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
@@ -205,47 +206,9 @@ export const Actions = styled.div`
   padding-top: 4px;
 `
 
-export const BackButton = styled.button`
-  padding: 10px 20px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  transition: all 0.15s;
+export const BackButton = styled(Botao)``
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.textSecondary};
-  }
-
-  ${alvoDeToque}
-`
-
-export const NextButton = styled.button`
-  padding: 10px 28px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  /* O par do tema: no escuro o primary é verde-claro, e branco nele não se lê. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  transition: background 0.15s;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primaryHover};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  ${alvoDeToque}
-`
+export const NextButton = styled(Botao).attrs({ tipo: 'principal' })``
 
 
 export const LoadingState = styled.div`
@@ -286,39 +249,12 @@ export const SuccessActions = styled.div`
   gap: 12px;
 `
 
-export const PrimaryBtn = styled.button`
-  padding: 10px 24px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
+export const PrimaryBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
-  &:hover {
-    background: ${({ theme }) => theme.colors.primaryHover};
-  }
+export const SecondaryBtn = styled(Botao)``
 
-  ${alvoDeToque}
-`
-
-export const SecondaryBtn = styled.button`
-  padding: 10px 24px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.primary};
-  }
-
-  ${alvoDeToque}
+export const ExpandirModalidades = styled(Botao).attrs({ tipo: 'discreto' })`
+  margin-top: -8px;
 `
 
 export const SportChipsGrid = styled.div`
@@ -358,11 +294,28 @@ export const SportChip = styled.button`
     line-height: 1;
   }
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
-    background: ${({ theme }) => theme.colors.primarySubtle};
-    color: ${({ theme }) => theme.colors.primary};
+  /* só com mouse: no toque o hover gruda, e a modalidade parecia escolhida */
+  @media (hover: hover) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+      background: ${({ theme }) => theme.colors.primarySubtle};
+      color: ${({ theme }) => theme.colors.primary};
+    }
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-color: ${({ theme }) => theme.colors.border};
+    background: ${({ theme }) => theme.colors.bgCard};
+    color: ${({ theme }) => theme.colors.textMuted};
+  }
+`
+
+export const RotuloSemQuadra = styled.small`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  color: currentColor;
 `
 
 export const PlacesGrid = styled.div`

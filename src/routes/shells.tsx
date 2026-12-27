@@ -10,6 +10,7 @@ import { useSubscription } from '../hooks/useSubscription'
 import { useSolicitacoesPendentes } from '../hooks/useSolicitacoesPendentes'
 import { useConversasDeSuporteNaoLidas } from '../hooks/useConversasDeSuporteNaoLidas'
 import FalhaAoVerificarSessao from '../components/FalhaAoVerificarSessao'
+import ContentLoader from '../components/ContentLoader'
 
 
 /**
@@ -21,17 +22,12 @@ import FalhaAoVerificarSessao from '../components/FalhaAoVerificarSessao'
  * navegação.
  */
 export function FullPageLoader() {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#f9fafb' }}>
-      <div style={{ width: 36, height: 36, border: '3px solid #e5e7eb', borderTopColor: '#22c55e', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-    </div>
-  )
+  return <ContentLoader telaInteira />
 }
 
 export function PublicRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading) return null
+  if (loading) return <FullPageLoader />
   if (!user) return <>{children}</>
   if (user.role === 'ADMIN') return <Navigate to="/admin" replace />
   if (user.role === 'OWNER') return <Navigate to="/owner" replace />
@@ -48,7 +44,7 @@ export function PublicRoute({ children }: { children: ReactNode }) {
  */
 export function PrivateRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, loading, verificacaoFalhou } = useAuth()
-  if (loading) return null
+  if (loading) return <FullPageLoader />
   /* Ter marca de sessão e não conseguir verificar não é o mesmo que não estar
      autenticado. Mandar ao login aqui é o defeito da #346: o cookie continua
      válido, e a pessoa conclui que a sessão expirou. */
@@ -69,7 +65,7 @@ export function PrivateRoute({ children }: { children: ReactNode }) {
  */
 export function PartidaShell() {
   const { isAuthenticated, loading } = useAuth()
-  if (loading) return null
+  if (loading) return <FullPageLoader />
   if (isAuthenticated) return <MainLayout />
 
   return (
@@ -81,7 +77,7 @@ export function PartidaShell() {
 
 export function AdminRoute({ children }: { children: ReactNode }) {
   const { user, loading, verificacaoFalhou } = useAuth()
-  if (loading) return null
+  if (loading) return <FullPageLoader />
   if (verificacaoFalhou) return <FalhaAoVerificarSessao />
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== 'ADMIN') return <Navigate to="/home" replace />
@@ -90,7 +86,7 @@ export function AdminRoute({ children }: { children: ReactNode }) {
 
 export function OwnerRoute({ children }: { children: ReactNode }) {
   const { user, loading, verificacaoFalhou } = useAuth()
-  if (loading) return null
+  if (loading) return <FullPageLoader />
   if (verificacaoFalhou) return <FalhaAoVerificarSessao />
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== 'OWNER' && user.role !== 'ADMIN') return <Navigate to="/home" replace />
@@ -133,13 +129,13 @@ export function AdminPanelLayout() {
     ),
     [pendentes, suporteNaoLido],
   )
-  return <DashboardLayout navItems={navItems} tagline="Painel Admin" accent="primary" />
+  return <DashboardLayout navItems={navItems} tagline="Painel administrativo" accent="primary" />
 }
 
 /** Layout do painel do owner, com o menu que depende do papel e do plano. */
 export function OwnerPanelLayout() {
   const { user } = useAuth()
-  const { temFuncionalidade, loading } = useSubscription()
+  const { temFuncionalidade, loading, erro } = useSubscription()
   const pendentes = useSolicitacoesPendentes('minhas')
 
   // `ownerNavItems` monta um array novo a cada chamada; sem o memo, o layout
@@ -150,12 +146,11 @@ export function OwnerPanelLayout() {
   // instante, e quem clicar antes da hora encontra o portão da própria página.
   const navItems = useMemo(
     () => comContador(
-      ownerNavItems(user?.role, loading ? undefined : temFuncionalidade),
+      ownerNavItems(user?.role, loading || erro ? undefined : temFuncionalidade),
       '/owner/requests',
       pendentes,
     ),
-    [user?.role, loading, temFuncionalidade, pendentes],
+    [user?.role, loading, erro, temFuncionalidade, pendentes],
   )
   return <DashboardLayout navItems={navItems} tagline="Painel do Dono" accent="warning" />
 }
-

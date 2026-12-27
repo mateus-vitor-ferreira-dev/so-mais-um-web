@@ -1,5 +1,6 @@
 import styled, { css } from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
+import Botao from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate } from '../../../styles/telas'
 
 /** 16px no celular: abaixo disso o Safari do iPhone dá zoom ao focar o campo. */
 const campoNoCelular = css`
@@ -40,28 +41,9 @@ export const ToolbarActions = styled.div`
   ${ate.celular} { & > button { flex: 1 1 auto; white-space: nowrap; padding-inline: 12px; } }
 `
 
-export const PrimaryButton = styled.button`
-  min-height: 42px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  padding: 9px 16px;
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  &:disabled { opacity: .5; cursor: not-allowed; }
-  ${alvoDeToque}
-`
+export const PrimaryButton = styled(Botao).attrs({ tipo: 'principal' })``
 
-export const SecondaryButton = styled(PrimaryButton)`
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textPrimary};
-`
+export const SecondaryButton = styled(Botao)``
 
 export const SummaryGrid = styled.div`
   display: grid;

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { alvoDeToque } from '../../styles/telas'
 
 /**
@@ -41,7 +42,7 @@ export const EscolhidoTexto = styled.div`
   min-width: 0; font-size: ${({ theme }) => theme.fontSizes.sm}; color: ${({ theme }) => theme.colors.textPrimary};
   span { display: block; font-size: ${({ theme }) => theme.fontSizes.xs}; color: ${({ theme }) => theme.colors.textMuted}; overflow-wrap: anywhere; }
 `
-export const Trocar = styled.button`
+export const Trocar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   flex-shrink: 0; border: 0; background: transparent; cursor: pointer; padding: 4px 6px;
   color: ${({ theme }) => theme.colors.primary}; font-weight: ${({ theme }) => theme.fontWeights.bold};
   font-size: ${({ theme }) => theme.fontSizes.sm};

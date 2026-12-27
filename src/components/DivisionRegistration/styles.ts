@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 import { alvoDeToque } from '../../styles/telas'
 
 export type EstadoTom = 'neutro' | 'ok' | 'espera' | 'recusa'
@@ -47,7 +48,7 @@ export const Acao = styled.div`
   gap: 8px;
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal' })`
   padding: 7px 14px;
   border: none;
   border-radius: ${({ theme }) => theme.radii.md};
@@ -68,7 +69,8 @@ export const Botao = styled.button`
   ${alvoDeToque}
 `
 
-export const BotaoSecundario = styled(Botao)`
+export const BotaoSecundario = styled(BotaoBase).attrs({ tipo: 'secundario' })`
+  padding: 7px 14px;
   background: transparent;
   color: ${({ theme }) => theme.colors.textSecondary};
   border: 1px solid ${({ theme }) => theme.colors.border};
@@ -111,7 +113,7 @@ export const Aviso = styled.p`
 `
 
 /** Um link com cara de link, dentro de um parágrafo — sem virar `<a href="#">`. */
-export const LinkBotao = styled.button`
+export const LinkBotao = styled(BotaoBase).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   background: none;
   border: none;
   padding: 0;

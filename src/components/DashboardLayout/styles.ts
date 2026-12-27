@@ -8,6 +8,7 @@ const LARGURA_DO_CONTEUDO = '1440px'
 export const Shell = styled.div`
   display: flex;
   height: 100vh;
+  height: 100dvh;
   background: ${({ theme }) => theme.colors.bgApp};
   font-family: ${({ theme }) => theme.fonts.sans};
 `
@@ -18,6 +19,7 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
   width: 240px;
   min-width: 240px;
   height: 100vh;
+  height: 100dvh;
   background: ${({ theme }) => theme.colors.bgSidebar};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
   display: flex;
@@ -32,7 +34,10 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
     left: 0;
     transform: translateX(${({ $open }) => $open ? '0' : '-100%'});
     transition: transform 0.2s ease;
-    box-shadow: ${({ theme }) => theme.shadows.lg};
+    /* fechado, a sombra vazaria na borda esquerda da tela */
+    box-shadow: ${({ $open, theme }) => $open ? theme.shadows.lg : 'none'};
+    padding-top: calc(24px + env(safe-area-inset-top));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 `
 
@@ -304,7 +309,10 @@ export const Topbar = styled.header`
   padding: 16px 32px;
 
   ${ate.tablet} {
-    padding: 12px 16px;
+    padding: calc(12px + env(safe-area-inset-top))
+      calc(16px + env(safe-area-inset-right))
+      12px
+      calc(16px + env(safe-area-inset-left));
   }
 `
 
@@ -327,19 +335,101 @@ export const MobileMenuBtn = styled.button`
   }
 `
 
+const ALTURA_DA_BARRA_INFERIOR = '64px'
+
+const itemDaBarraInferior = `
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+`
+
+export const MobileQuickNav = styled.nav`
+  display: none;
+
+  ${ate.tablet} {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    min-height: calc(${ALTURA_DA_BARRA_INFERIOR} + env(safe-area-inset-bottom));
+    padding: 4px max(4px, env(safe-area-inset-right))
+      calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    border-top: 1px solid ${({ theme }) => theme.colors.border};
+    background: ${({ theme }) => theme.colors.bgSidebar};
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+  }
+`
+
+export const MobileQuickNavLink = styled(NavLink)`
+  ${itemDaBarraInferior}
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+
+  &.active {
+    color: ${({ theme }) => theme.colors.primary};
+    font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: -2px;
+  }
+
+  svg { width: 20px; height: 20px; }
+`
+
+export const MobileQuickNavMenu = styled.button`
+  ${itemDaBarraInferior}
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+
+  &[aria-expanded='true'] { color: ${({ theme }) => theme.colors.primary}; }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: -2px;
+  }
+
+  svg { width: 20px; height: 20px; }
+`
+
 export const TopbarTitle = styled.h1`
   font-size: ${({ theme }) => theme.fontSizes.xl};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
   color: ${({ theme }) => theme.colors.textPrimary};
   margin: 0 0 2px;
 
-  /* No celular o título divide a linha com o menu, o sino e a ação da página:
-     uma linha só, cortada, em vez de empurrar a barra para duas (web#493). */
+  /* No tablet o título ainda divide uma linha com os controles. No celular,
+     pode quebrar para não virar "Minh..." quando a página também tem ação. */
   ${ate.tablet} {
     font-size: ${({ theme }) => theme.fontSizes.lg};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  ${ate.celular} {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.15;
   }
 `
 
@@ -374,9 +464,18 @@ export const TopbarActions = styled.div`
       justify-content: center;
     }
 
+    /* o rótulo some, mas o vão entre ele e o ícone empurrava o ícone para o lado */
+    .acoes-da-pagina > button:has(svg) > span { gap: 0; }
+
     .acoes-da-pagina > button:has(svg) svg {
       margin: 0 !important;
+      width: 18px;
+      height: 18px;
     }
+  }
+
+  ${ate.celular} {
+    gap: 8px;
   }
 `
 
@@ -398,15 +497,22 @@ export const TopbarRow = styled.div`
       flex: 1;
     }
   }
+
+  ${ate.celular} {
+    gap: 8px;
+  }
 `
 
-export const Content = styled.main`
+export const Content = styled.main<{ $comBarraInferior?: boolean }>`
   flex: 1;
   overflow-y: auto;
   padding: 28px 32px;
 
   ${ate.tablet} {
-    padding: 20px 16px;
+    padding: 20px
+      calc(16px + env(safe-area-inset-right))
+      calc(20px + ${({ $comBarraInferior }) => $comBarraInferior ? ALTURA_DA_BARRA_INFERIOR : '0px'} + env(safe-area-inset-bottom))
+      calc(16px + env(safe-area-inset-left));
   }
 `
 

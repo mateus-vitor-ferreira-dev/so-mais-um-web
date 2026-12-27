@@ -27,6 +27,13 @@ const NAV_ITEMS: NavItemDef[] = [
   { to: '/perfil',         label: 'Perfil',          icon: User          },
 ]
 
+const MOBILE_NAV_ITEMS: NavItemDef[] = [
+  { to: '/home', label: 'Início', icon: Home },
+  { to: '/quero-jogar', label: 'Buscar', icon: Search },
+  { to: '/criar-partida', label: 'Criar', icon: Plus },
+  { to: '/minhas-partidas', label: 'Partidas', icon: ClipboardList },
+]
+
 interface PanelLink {
   to: string
   label: string
@@ -96,6 +103,7 @@ export default function MainLayout() {
   return (
     <DashboardLayout
       navItems={navItems}
+      mobileNavItems={MOBILE_NAV_ITEMS}
       tagline="Área do Jogador"
       accent="primary"
       sobreOUsuario={user ? (

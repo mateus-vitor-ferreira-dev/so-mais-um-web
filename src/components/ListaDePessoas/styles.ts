@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { Link } from 'react-router-dom'
 import { alvoDeToque } from '../../styles/telas'
 
@@ -72,7 +73,7 @@ export const NomeDaPessoa = styled(Link)`
  * dois gritassem igual, a linha teria dois assuntos com o mesmo peso e nenhum
  * leria como principal.
  */
-export const BotaoChamar = styled.button`
+export const BotaoChamar = styled(Botao).attrs({ tipo: 'principal', tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   gap: 6px;

@@ -1,12 +1,10 @@
 import styled from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, ALVO_DE_PONTEIRO } from '../../../styles/telas'
+import BotaoBase from '../../../components/Botao'
+import { ALVO_DE_TOQUE, ate } from '../../../styles/telas'
 
-export const Voltar = styled.button`
-  border: 0; background: none; color: ${({ theme }) => theme.colors.textSecondary}; cursor: pointer;
-  display: inline-flex; gap: 8px; align-items: center; margin-bottom: 16px;
-  min-height: ${ALVO_DE_PONTEIRO};
-  /* Um texto de 16px de altura: em tela de toque, a linha inteira vira alvo. */
-  ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; margin-bottom: 8px; }
+export const Voltar = styled(BotaoBase).attrs({ tipo: 'discreto' })`
+  margin-bottom: 16px;
+  ${ate.tablet} { margin-bottom: 8px; }
 `
 export const Caixa = styled.section`
   background: ${({ theme }) => theme.colors.bgCard}; border: 1px solid ${({ theme }) => theme.colors.border};
@@ -44,11 +42,7 @@ export const Selo = styled.span`font-size: .75rem; color: ${({ theme }) => theme
  * "Marcar como paga" é a ação do dia a dia e leva o verde; "Desmarcar" desfaz
  * um registro de dinheiro e fica neutro. Com o mesmo peso, a exceção parecia rotina.
  */
-export const Botao = styled.button<{ $desfazer?: boolean }>`
-  border: 1px solid ${({ theme, $desfazer }) => ($desfazer ? theme.colors.border : theme.colors.primary)}; border-radius: 8px; padding: 8px 12px;
-  color: ${({ theme, $desfazer }) => ($desfazer ? theme.colors.textSecondary : theme.colors.primary)}; background: transparent; cursor: pointer; font-weight: 700;
-  white-space: nowrap;
-  &:disabled { opacity: .55; cursor: wait; }
-  ${alvoDeToque}
-`
+export const Botao = styled(BotaoBase).attrs<{ $desfazer?: boolean }>(({ $desfazer }) => ({
+  tipo: $desfazer ? 'discreto' : 'principal',
+}))<{ $desfazer?: boolean }>``
 export const Estado = styled.p`color: ${({ theme }) => theme.colors.textSecondary}; margin: 12px 0 0;`

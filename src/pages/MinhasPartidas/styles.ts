@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import type { TomDoStatus } from '../../constants/statusDaPartida'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
@@ -6,21 +7,7 @@ import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
    repete o padding do conteúdo nem se centraliza por conta própria. */
 export const Container = styled.div``
 
-export const CreateButton = styled.button`
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  padding: ${({ theme }) => theme.spacing[3]} ${({ theme }) => theme.spacing[6]};
-  border-radius: ${({ theme }) => theme.radii.full};
-  font-weight: bold;
-  border: none;
-  cursor: pointer;
-  box-shadow: ${({ theme }) => theme.shadows.md};
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primaryHover};
-  }
-
-  ${alvoDeToque}
+export const CreateButton = styled(Botao).attrs({ tipo: 'principal' })`
   ${ate.celular} { width: 100%; }
 `
 
@@ -207,32 +194,15 @@ export const SeloDeStatus = styled.span<{ $tom: TomDoStatus }>`
 
 export const AcoesDoStatus = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: 8px;
 
-  ${ate.celular} { flex-direction: column; }
-`
+  > button,
+  > [data-segurar-para-confirmar] { flex: 1; }
+  > button { min-height: ${ALVO_DE_TOQUE}; }
 
-/**
- * Os botões de quem organiza, pelas cores do tema (web#492). Eram estilo em
- * linha com `#f0fdf4`, `#fee2e2` e `#eff6ff` fixos, e no tema escuro saíam
- * como três placas claras no meio do cartão escuro.
- */
-export const AcaoDoOrganizador = styled.button<{ $tom: 'finalizar' | 'cancelar' | 'presencas' }>`
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid
-    ${({ theme, $tom }) => ({ finalizar: theme.colors.border, cancelar: theme.colors.errorLight, presencas: theme.colors.info })[$tom]};
-  background: ${({ theme, $tom }) => ({ finalizar: theme.colors.primarySubtle, cancelar: theme.colors.errorLight, presencas: theme.colors.infoLight })[$tom]};
-  color: ${({ theme, $tom }) => ({ finalizar: theme.colors.primaryDark, cancelar: theme.colors.error, presencas: theme.colors.infoText })[$tom]};
+  > [data-segurar-para-confirmar] > span:first-child,
+  > [data-segurar-para-confirmar] button { width: 100%; }
 
-  ${alvoDeToque}
+  ${ate.celular} { flex-direction: column; align-items: stretch; }
 `

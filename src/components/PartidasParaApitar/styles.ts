@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 
 export const Bloco = styled.section`
   display: flex;
@@ -58,7 +59,7 @@ export const Contexto = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal', tamanho: 'pequeno' })`
   border: none;
   border-radius: ${({ theme }) => theme.radii.sm};
   padding: 7px 14px;

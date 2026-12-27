@@ -1,5 +1,5 @@
 import styled, { type DefaultTheme } from 'styled-components'
-import { alvoDeToque } from '../../../styles/telas'
+import Botao from '../../../components/Botao'
 
 export type TomDaSolicitacao = 'espera' | 'ok' | 'erro'
 
@@ -101,25 +101,7 @@ export const ErrorMsg = styled.p`
   margin-bottom: 16px;
 `
 
-export const NewBtn = styled.button`
-  padding: 9px 20px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: background 0.15s;
-
-  &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryHover}; }
-
-  /* Sem assinatura em dia o botão precisa parecer desabilitado, não só deixar
-     de responder. */
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
-`
+export const NewBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
 
@@ -239,31 +221,6 @@ export const ModalActions = styled.div`
   margin-top: 4px;
 `
 
-export const CancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  transition: background 0.15s;
+export const CancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.borderLight}; }
-`
-
-export const SubmitBtn = styled.button`
-  padding: 9px 20px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: background 0.15s;
-
-  &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryHover}; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-`
+export const SubmitBtn = styled(Botao).attrs({ tipo: 'principal' })``

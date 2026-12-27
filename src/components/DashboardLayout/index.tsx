@@ -1,14 +1,16 @@
 import { Sun, Moon, LogOut, Menu, X, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Suspense, useCallback, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useThemeMode } from '../../contexts/ThemeContext'
+import { LARGURAS } from '../../styles/telas'
 import { useAuth } from '../../contexts/AuthContext'
 import LogoSvg from '../LogoSvg'
 import NotificationBell from '../NotificationBell'
 import ContentLoader from '../ContentLoader'
 import { prefetchRota } from '../../routes/paginas'
+import { papel } from '../../constants/papeis'
 import { PageHeaderProvider } from './pageHeader'
 import {
   Shell, Sidebar, Logo, LogoIcon, LogoText, LogoName, LogoTagline,
@@ -17,6 +19,7 @@ import {
   ThemeToggleBtn, LogoutBtn,
   Main, Topbar, TopbarRow, TopbarTitle, TopbarSub, TopbarActions, Content, LarguraDoConteudo,
   MobileMenuBtn, MobileOverlay,
+  MobileQuickNav, MobileQuickNavLink, MobileQuickNavMenu,
 } from './styles'
 
 function getInitials(name = ''): string {
@@ -63,6 +66,8 @@ export interface NavItemDef {
 
 export interface DashboardLayoutProps {
   navItems: NavItemDef[]
+  /** Atalhos persistentes no celular. Ausente nos painéis de admin, dono e professor. */
+  mobileNavItems?: NavItemDef[]
   tagline: string
   /** A cor da tagline e do papel: um token do tema, para o escuro trocar junto. */
   accent: 'primary' | 'warning'
@@ -98,6 +103,7 @@ export function tituloPadrao(navItems: NavItemDef[], pathname: string): string {
  */
 export default function DashboardLayout({
   navItems,
+  mobileNavItems,
   tagline,
   accent,
   sobreOUsuario,
@@ -107,6 +113,12 @@ export default function DashboardLayout({
   const location = useLocation()
   const { logout, user } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null)
+  const mobileQuickNavRef = useRef<HTMLElement>(null)
+  const mobileQuickMenuBtnRef = useRef<HTMLButtonElement>(null)
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [header, setHeaderState] = useState<{ title: string; sub?: string }>({ title: '' })
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
 
@@ -125,6 +137,69 @@ export default function DashboardLayout({
     [setHeader, actionsSlot],
   )
 
+  const fecharMenuMobile = useCallback((devolverFoco = false) => {
+    setMobileMenuOpen(false)
+    if (devolverFoco) {
+      requestAnimationFrame(() => menuTriggerRef.current?.focus())
+    }
+  }, [])
+
+  const abrirMenuMobile = useCallback((gatilho: HTMLButtonElement) => {
+    menuTriggerRef.current = gatilho
+    setMobileMenuOpen(true)
+  }, [])
+
+  useEffect(() => {
+    mainRef.current?.toggleAttribute('inert', mobileMenuOpen)
+    mobileQuickNavRef.current?.toggleAttribute('inert', mobileMenuOpen)
+    if (!mobileMenuOpen) return
+
+    const sidebar = sidebarRef.current
+    const focaveis = () => [...(sidebar?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    ) ?? [])]
+
+    focaveis()[0]?.focus()
+
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented) return
+      const alvo = event.target instanceof Element ? event.target : null
+      if (alvo?.closest('[role="dialog"], [aria-modal="true"]')) return
+
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        fecharMenuMobile(true)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+      const itens = focaveis()
+      if (itens.length === 0) return
+      const primeiro = itens[0]!
+      const ultimo = itens[itens.length - 1]!
+
+      if (event.shiftKey && document.activeElement === primeiro) {
+        event.preventDefault()
+        ultimo.focus()
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault()
+        primeiro.focus()
+      }
+    }
+
+    // Virou desktop com a gaveta aberta (tablet girado): sem fechar, o conteúdo
+    // seguiria `inert` e já não haveria overlay nem botão para sair.
+    const desktop = window.matchMedia(`(min-width: ${LARGURAS.tablet + 1}px)`)
+    const aoVirarDesktop = () => { if (desktop.matches) fecharMenuMobile() }
+
+    document.addEventListener('keydown', onKeyDown)
+    desktop.addEventListener('change', aoVirarDesktop)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      desktop.removeEventListener('change', aoVirarDesktop)
+    }
+  }, [fecharMenuMobile, mobileMenuOpen])
+
   function handleLogout() {
     logout()
     navigate('/login')
@@ -132,8 +207,14 @@ export default function DashboardLayout({
 
   return (
     <Shell>
-      {mobileMenuOpen && <MobileOverlay onClick={() => setMobileMenuOpen(false)} />}
-      <Sidebar $open={mobileMenuOpen}>
+      {mobileMenuOpen && (
+        <MobileOverlay
+          type="button"
+          aria-label="Fechar menu"
+          onClick={() => fecharMenuMobile(true)}
+        />
+      )}
+      <Sidebar ref={sidebarRef} $open={mobileMenuOpen}>
         <Logo>
           <LogoIcon>
             <LogoSvg height={30} />
@@ -155,7 +236,7 @@ export default function DashboardLayout({
                   type="button"
                   title={`${label} faz parte de outro plano`}
                   onClick={() => {
-                    setMobileMenuOpen(false)
+                    fecharMenuMobile(true)
                     navigate(ROTA_PLANOS)
                   }}
                 >
@@ -170,7 +251,7 @@ export default function DashboardLayout({
                   to={to}
                   end={!!end}
                   state={levaOrigem ? { de: location.pathname } : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => fecharMenuMobile(true)}
                   onMouseEnter={() => prefetchRota(to)}
                   onFocus={() => prefetchRota(to)}
                 >
@@ -199,23 +280,29 @@ export default function DashboardLayout({
             <Avatar>{getInitials(user.name)}</Avatar>
             <UserInfo>
               <UserName>{user.name}</UserName>
-              <UserRole accent={sobreOUsuario ? undefined : accent}>{sobreOUsuario ?? user.role}</UserRole>
+              <UserRole accent={sobreOUsuario ? undefined : accent}>{sobreOUsuario ?? papel(user.role).label}</UserRole>
             </UserInfo>
           </UserCard>
         )}
       </Sidebar>
 
-      <Main>
+      <Main ref={mainRef}>
         <Topbar>
           <TopbarRow>
-            <MobileMenuBtn
-              type="button"
-              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((aberto) => !aberto)}
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </MobileMenuBtn>
+            {!mobileNavItems && (
+              <MobileMenuBtn
+                ref={mobileMenuBtnRef}
+                type="button"
+                aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                aria-expanded={mobileMenuOpen}
+                onClick={(evento) => {
+                  if (mobileMenuOpen) fecharMenuMobile(true)
+                  else abrirMenuMobile(evento.currentTarget)
+                }}
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </MobileMenuBtn>
+            )}
             <div className="page-heading">
               <TopbarTitle>{titulo}</TopbarTitle>
               {header.title && header.sub && <TopbarSub>{header.sub}</TopbarSub>}
@@ -230,7 +317,7 @@ export default function DashboardLayout({
           </TopbarRow>
         </Topbar>
 
-        <Content>
+        <Content $comBarraInferior={Boolean(mobileNavItems)}>
           <PageHeaderProvider value={headerContext}>
             <LarguraDoConteudo>
               <Suspense fallback={<ContentLoader />}>
@@ -240,6 +327,30 @@ export default function DashboardLayout({
           </PageHeaderProvider>
         </Content>
       </Main>
+
+      {mobileNavItems && (
+        <MobileQuickNav ref={mobileQuickNavRef} aria-label="Navegação rápida">
+          {mobileNavItems.map(({ to, label, icon: Icon, end }) => (
+            <MobileQuickNavLink key={to} to={to} end={Boolean(end)}>
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </MobileQuickNavLink>
+          ))}
+          <MobileQuickNavMenu
+            ref={mobileQuickMenuBtnRef}
+            type="button"
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={(evento) => {
+              if (mobileMenuOpen) fecharMenuMobile(true)
+              else abrirMenuMobile(evento.currentTarget)
+            }}
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            <span>Menu</span>
+          </MobileQuickNavMenu>
+        </MobileQuickNav>
+      )}
     </Shell>
   )
 }

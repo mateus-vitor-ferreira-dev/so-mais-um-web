@@ -3,7 +3,7 @@ import type { EntryRequirementResult, EntryVerdict, PartidaRequirement } from '.
 import { descreveRequisito } from '../../utils/requisitos'
 import { teamsService } from '../../services/teams'
 import { chaves } from '../../lib/queryClient'
-import { Lock } from 'lucide-react'
+import { Check, Circle, Lock, X } from 'lucide-react'
 import { Bloco, Titulo, Lista, Item, Marca, Texto, Falta, Etiqueta, ApenasLeitor } from './styles'
 import { formatarNota } from '../../utils/numeros'
 
@@ -95,13 +95,14 @@ export default function RequisitosDaPartida({ requirements, veredito }: Props) {
 
           return (
             <Item key={requisito.type} $estado={estado}>
-              <Marca aria-hidden>{estado === 'ok' ? '✓' : estado === 'falta' ? '✕' : '•'}</Marca>
+              <Marca aria-hidden>
+                {estado === 'ok' ? <Check /> : estado === 'falta' ? <X /> : <Circle />}
+              </Marca>
               <Texto>
                 <span>
                   {descreveRequisito(requisito.type, requisito.params, time?.name)}
-                  {/* O estado vai no texto também, e não só na cor e no símbolo:
-                      leitor de tela não lê cor, e o ✓ pode virar "marca de
-                      seleção" sem contexto. */}
+                  {/* O estado vai no texto também, e não só na cor e no ícone:
+                      leitor de tela não lê cor nem infere o sentido do desenho. */}
                   {estado === 'ok' && <ApenasLeitor> — você atende</ApenasLeitor>}
                   {estado === 'falta' && <ApenasLeitor> — você não atende</ApenasLeitor>}
                 </span>

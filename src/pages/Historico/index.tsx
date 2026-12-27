@@ -20,6 +20,7 @@ import {
 import { formatarNota } from '../../utils/numeros'
 import { dataCurta, hora } from '../../utils/datas'
 import { usePageHeader } from '../../components/DashboardLayout/pageHeader'
+import { Star } from 'lucide-react'
 
 const TAG_OPTIONS = [
   { label: 'Craque da Partida', value: 'CRAQUE_DA_PARTIDA' },
@@ -140,7 +141,7 @@ export default function Historico() {
       <Container>
         <StatsCard>
           <div className="stat-item">
-            <h2>⭐ {avgStars}</h2>
+            <h2><Star size={24} aria-hidden="true" /> {avgStars}</h2>
             <p>Sua Nota Média</p>
           </div>
           <div className="stat-item">
@@ -230,11 +231,11 @@ export default function Historico() {
                       value={evaluations[p.userId]?.stars}
                       onChange={e => handleReviewChange(p.userId, 'stars', e.target.value)}
                     >
-                      <option value="5">⭐⭐⭐⭐⭐</option>
-                      <option value="4">⭐⭐⭐⭐</option>
-                      <option value="3">⭐⭐⭐</option>
-                      <option value="2">⭐⭐</option>
-                      <option value="1">⭐</option>
+                      <option value="5">5 — Excelente</option>
+                      <option value="4">4 — Muito bom</option>
+                      <option value="3">3 — Bom</option>
+                      <option value="2">2 — Regular</option>
+                      <option value="1">1 — Ruim</option>
                     </select>
                     <select
                       value={evaluations[p.userId]?.tag}

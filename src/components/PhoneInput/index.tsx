@@ -27,6 +27,9 @@ export interface PhoneInputProps {
   error?: boolean
   disabled?: boolean
   name?: string
+  id?: string
+  'aria-describedby'?: string
+  'aria-invalid'?: boolean
 }
 
 export default function PhoneInput({
@@ -35,6 +38,9 @@ export default function PhoneInput({
   error,
   disabled,
   name,
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
 }: PhoneInputProps) {
   const [country, setCountry]         = useState(DEFAULT_COUNTRY)
   const [localNumber, setLocalNumber] = useState('')
@@ -108,8 +114,11 @@ export default function PhoneInput({
         <Divider />
 
         <PhoneNumberInput
+          id={id}
           inputMode="tel"
           name={name}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
           value={localNumber}
           onChange={handleNumberChange}
           placeholder={placeholder}

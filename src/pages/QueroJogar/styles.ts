@@ -1,5 +1,6 @@
 import styled from 'styled-components'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque, ALVO_DE_PONTEIRO } from '../../styles/telas'
+import Botao from '../../components/Botao'
+import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../styles/telas'
 
 /* Largura, respiro e alinhamento são do layout (web#493): a página não
    repete o padding do conteúdo nem se centraliza por conta própria. */
@@ -10,24 +11,9 @@ export const Container = styled.div``
  * com a seta, sem moldura. Copiado de propósito: é o gesto que a pessoa já
  * aprendeu nas outras telas, e um botão diferente aqui pareceria outra coisa.
  */
-export const BackBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing[2]};
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  padding: 0;
-  min-height: ${ALVO_DE_PONTEIRO};
+export const BackBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   margin-bottom: ${({ theme }) => theme.spacing[4]};
-  transition: color 0.15s;
-
-  &:hover { color: ${({ theme }) => theme.colors.textPrimary}; }
-
-  ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; margin-bottom: ${({ theme }) => theme.spacing[2]}; }
+  ${ate.tablet} { margin-bottom: ${({ theme }) => theme.spacing[2]}; }
 `
 
 export const FiltersArea = styled.div`
@@ -461,81 +447,21 @@ export const PriceSliderWrapper = styled.div<{ $pct?: number; }>`
   }
 `
 
-export const ClearBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.error || '#ef4444'};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-family: ${({ theme }) => theme.fonts.sans};
-  cursor: pointer;
-  padding: ${({ theme }) => theme.spacing[2]} 0;
+export const ClearBtn = styled(Botao).attrs({ tipo: 'discreto' })`
   margin-left: auto;
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-
-  &:hover { text-decoration: underline; }
-
-  ${alvoDeToque}
 `
 
-export const ActionButton = styled.button<{ $isJoined?: boolean; }>`
+export const ActionButton = styled(Botao).attrs<{ $isJoined?: boolean }>(({ $isJoined }) => ({
+  tipo: $isJoined ? 'secundario' : 'principal',
+}))<{ $isJoined?: boolean }>`
   width: 100%;
-  padding: ${({ theme }) => theme.spacing[3]};
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-
-  background: ${({ theme, disabled, $isJoined }) =>
-    $isJoined
-      ? theme.colors.primarySubtle
-      : disabled
-        ? theme.colors.borderLight
-        : theme.colors.primary};
-
-  color: ${({ theme, disabled, $isJoined }) =>
-    $isJoined
-      ? theme.colors.primaryDark
-      : disabled
-        ? theme.colors.textMuted
-        : theme.colors.bgCard};
-
-  border: 1px solid
-    ${({ theme, $isJoined }) =>
-      $isJoined ? theme.colors.primary : 'transparent'};
-
-  &:hover:not(:disabled) {
-    background: ${({ theme, $isJoined }) =>
-      $isJoined ? theme.colors.primaryLight : theme.colors.primaryHover};
-  }
-
-  ${alvoDeToque}
 `
 
 /**
  * "Carregar mais partidas". Saiu do estilo inline: era branco sobre #22c55e,
  * que dá 2,3:1, e no escuro não seguia o tema.
  */
-export const CarregarMais = styled.button`
-  padding: 12px 32px;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  border: none;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-
-  &:disabled { cursor: not-allowed; opacity: 0.7; }
-
-  ${alvoDeToque}
+export const CarregarMais = styled(Botao).attrs({ tipo: 'discreto' })`
   ${ate.celular} { width: 100%; }
 `
 

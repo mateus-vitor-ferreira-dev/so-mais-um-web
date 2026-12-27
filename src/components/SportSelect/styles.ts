@@ -42,14 +42,20 @@ export const Tag = styled.span`
   font-size: ${({ theme }) => theme.fontSizes.xs};
   font-weight: ${({ theme }) => theme.fontWeights.medium};
   line-height: 1.6;
+
+  > svg[data-modalidade] { font-size: 18px; }
 `
 
 export const TagRemove = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   line-height: 1;
   font-size: 13px;
   opacity: 0.6;
   &:hover { opacity: 1; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 `
 
 export const ChevronIcon = styled.span<{ $open?: boolean; }>`
@@ -123,4 +129,4 @@ export const Checkbox = styled.span<{ $checked?: boolean; }>`
   transition: all 0.1s;
 `
 
-export const OptionIcon = styled.span`font-size: 16px; line-height: 1;`
+export const OptionIcon = styled.span`font-size: 18px; line-height: 1; color: ${({ theme }) => theme.colors.textSecondary};`

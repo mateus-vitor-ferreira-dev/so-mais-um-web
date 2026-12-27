@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
-import { Check } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import type { CourtType } from '../../types/api'
 import type { SportOption } from '../../hooks/useSports'
 import SportIcon from '../SportIcon'
@@ -14,6 +14,7 @@ export interface SportSelectProps {
   value?: CourtType[]
   onChange: (ids: CourtType[]) => void
   loading?: boolean
+  id?: string
 }
 
 /**
@@ -30,6 +31,7 @@ export default function SportSelect({
   value = [],
   onChange,
   loading,
+  id,
 }: SportSelectProps) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -52,7 +54,7 @@ export default function SportSelect({
   }
 
   /** Remove uma tag sem propagar o clique para o Trigger (que abriria o dropdown) */
-  function remove(e: MouseEvent<HTMLElement>, id: CourtType) {
+  function remove(e: Pick<MouseEvent<HTMLElement>, 'stopPropagation'>, id: CourtType) {
     e.stopPropagation()
     onChange(value.filter((v) => v !== id))
   }
@@ -68,7 +70,15 @@ export default function SportSelect({
 
   return (
     <Wrapper ref={wrapperRef} onKeyDown={onKeyDown}>
-      <Trigger ref={triggerRef} $open={open} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <Trigger
+        ref={triggerRef}
+        id={id}
+        $open={open}
+        aria-expanded={open}
+        // O <label> toma o nome do botão; sem isto, a escolha deixaria de ser lida.
+        aria-describedby={id}
+        onClick={() => setOpen((v) => !v)}
+      >
         {loading ? (
           <Placeholder>Carregando…</Placeholder>
         ) : selectedSports.length === 0 ? (
@@ -77,11 +87,23 @@ export default function SportSelect({
           selectedSports.map((s) => (
             <Tag key={s.id}>
               <SportIcon icon={s.icon} fallback={s.iconFallback} /> {s.label}
-              <TagRemove onClick={(e) => remove(e, s.id)}>×</TagRemove>
+              <TagRemove
+                role="button"
+                tabIndex={0}
+                aria-label={`Remover ${s.label}`}
+                onClick={(e) => remove(e, s.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  e.preventDefault()
+                  remove(e, s.id)
+                }}
+              >
+                <X size={13} aria-hidden="true" />
+              </TagRemove>
             </Tag>
           ))
         )}
-        <ChevronIcon $open={open} aria-hidden="true">▾</ChevronIcon>
+        <ChevronIcon $open={open} aria-hidden="true"><ChevronDown size={14} /></ChevronIcon>
       </Trigger>
 
       {open && (

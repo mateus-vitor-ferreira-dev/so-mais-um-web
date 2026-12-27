@@ -8,9 +8,9 @@ import { Spinner, Wrapper } from './styles'
  * piscava a tela inteira — parte grande da lentidão percebida na #197 era
  * isso, e não tempo de rede.
  */
-export default function ContentLoader() {
+export default function ContentLoader({ telaInteira = false }: { telaInteira?: boolean }) {
   return (
-    <Wrapper role="status" aria-live="polite" aria-label="Carregando página">
+    <Wrapper $telaInteira={telaInteira} role="status" aria-live="polite" aria-label="Carregando página">
       <Spinner />
     </Wrapper>
   )

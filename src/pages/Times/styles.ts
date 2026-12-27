@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { hoverDeCartao } from '../../styles/cartaoClicavel'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
@@ -6,7 +7,7 @@ import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
    repete o padding do conteúdo nem se centraliza por conta própria. */
 export const Container = styled.div``
 
-export const CreateButton = styled.button`
+export const CreateButton = styled(Botao).attrs({ tipo: 'principal' })`
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -90,6 +91,8 @@ export const TeamCard = styled.li`
     font-size: ${({ theme }) => theme.fontSizes.sm};
     color: ${({ theme }) => theme.colors.textSecondary};
     margin-top: ${({ theme }) => theme.spacing[2]};
+
+    svg[data-modalidade] { font-size: 18px; }
   }
 `
 
@@ -258,7 +261,7 @@ export const ButtonGroup = styled.div`
   ${ate.celular} { flex-direction: column-reverse; }
 `
 
-export const SecondaryButton = styled.button`
+export const SecondaryButton = styled(Botao)`
   background: transparent;
   color: ${({ theme }) => theme.colors.textSecondary};
   border: 1px solid ${({ theme }) => theme.colors.border};

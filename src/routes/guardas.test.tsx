@@ -12,7 +12,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from 'styled-components'
 import { lightTheme } from '../styles/theme'
 import { AuthProvider } from '../contexts/AuthContext'
-import { AdminRoute, OwnerRoute, PrivateRoute } from './shells'
+import { AdminRoute, OwnerRoute, PartidaShell, PrivateRoute, PublicRoute } from './shells'
 import { SESSION_HINT_KEY } from '../services/api'
 import * as authService from '../services/auth'
 
@@ -45,6 +45,39 @@ beforeEach(() => {
 })
 
 describe('guardas com a verificação falhando', () => {
+  it.each([
+    ['PublicRoute', PublicRoute],
+    ['PrivateRoute', PrivateRoute],
+    ['AdminRoute', AdminRoute],
+    ['OwnerRoute', OwnerRoute],
+  ])('%s mostra o carregamento sem antecipar o conteúdo', (_nome, Guarda) => {
+    getMe.mockReturnValue(new Promise(() => {}))
+    monta(Guarda as typeof PrivateRoute)
+
+    expect(screen.getByRole('status', { name: 'Carregando página' })).toBeInTheDocument()
+    expect(screen.queryByText('conteúdo privado')).not.toBeInTheDocument()
+  })
+
+  it('PartidaShell também mostra o carregamento antes de decidir o layout', () => {
+    getMe.mockReturnValue(new Promise(() => {}))
+    render(
+      <ThemeProvider theme={lightTheme}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/partida/1']}>
+            <Routes>
+              <Route element={<PartidaShell />}>
+                <Route path="/partida/:id" element={<span>partida</span>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </ThemeProvider>,
+    )
+
+    expect(screen.getByRole('status', { name: 'Carregando página' })).toBeInTheDocument()
+    expect(screen.queryByText('partida')).not.toBeInTheDocument()
+  })
+
   it.each([
     ['PrivateRoute', PrivateRoute],
     ['AdminRoute', AdminRoute],
