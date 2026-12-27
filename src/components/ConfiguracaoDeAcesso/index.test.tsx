@@ -37,7 +37,7 @@ describe('ConfiguracaoDeAcesso — quem vê', () => {
     // "Por link" e "privada" soam iguais para quem nunca leu a documentação, e
     // é a explicação que separa as duas.
     expect(screen.getByText(/pode repassá-lo/)).toBeInTheDocument()
-    expect(screen.getByText(/o endereço sozinho não abre/)).toBeInTheDocument()
+    expect(screen.getByText(/o link sozinho não abre/)).toBeInTheDocument()
   })
 
   it('avisa a mudança de visibilidade', async () => {

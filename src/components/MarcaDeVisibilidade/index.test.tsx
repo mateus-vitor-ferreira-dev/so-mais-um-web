@@ -41,7 +41,7 @@ describe('MarcaDeVisibilidade', () => {
     expect(screen.getByText('Privada')).toBeInTheDocument()
     expect(screen.getByLabelText(/Visibilidade: Privada/)).toHaveAttribute(
       'title',
-      'Fora da busca, e o endereço sozinho não abre.',
+      'Fora da busca, e o link sozinho não abre.',
     )
   })
 })

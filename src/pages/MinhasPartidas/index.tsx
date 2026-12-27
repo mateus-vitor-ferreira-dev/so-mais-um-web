@@ -1,8 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getSportMeta } from '../../hooks/useSports'
-import { sportTextLabel } from '../../utils/sportText'
-import { useForm } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { SkeletonCard } from '../../components/Skeleton'
@@ -14,22 +11,16 @@ import { Grid } from '../QueroJogar/styles'
 import { AcoesDoStatus, SeloDeStatus } from './styles'
 import { mensagemDeErro } from '../../utils/apiError'
 import type {
-  Court,
   Participation,
   Partida,
-  PartidaRequirement,
-  PartidaVisibility,
 } from '../../types/api'
 import { SorteioDeTimes } from '../../components/SorteioDeTimes'
 import { ConfirmacaoDePresencas } from '../../components/ConfirmacaoDePresencas'
-import { ConfiguracaoDeAcesso } from '../../components/ConfiguracaoDeAcesso'
 import { RegrasDaPartida } from '../../components/RegrasDaPartida'
 import { MarcaDeVisibilidade } from '../../components/MarcaDeVisibilidade'
-import { teamsService } from '../../services/teams'
 import { SortearBtn } from '../../components/SorteioDeTimes/styles'
 import {
-  Container, CreateButton, Tabs, Tab, PixBox, ModalOverlay,
-  ModalContent, Form, ButtonGroup,
+  Container, CreateButton, Tabs, Tab, PixBox,
 } from './styles'
 import EmptyState from '../../components/EmptyState'
 import { rotuloDoStatus } from '../../constants/statusDaPartida'
@@ -64,27 +55,15 @@ const VAZIO_POR_ABA = {
 
 type AbaDePartidas = keyof typeof VAZIO_POR_ABA
 
-interface FormularioPartida {
-  date: string
-  time: string
-  maxPlayers: string
-  totalValue: string
-  pixKey: string
-  courtId: string
-}
-
 export default function MinhasPartidas() {
   usePageHeader('Minhas Partidas', 'Onde você joga e o que criou.')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   // Tipada pelas chaves do `VAZIO_POR_ABA`: as duas abas e o texto de vazio de
   // cada uma passam a ser a mesma lista, e uma aba nova sem vazio não compila.
   const [activeTab, setActiveTab] = useState<AbaDePartidas>('participating')
   const abaCriadas = useRef<HTMLButtonElement>(null)
-  // Modal criar partida — inicializa a partir da URL para evitar flash
-  const [isModalOpen, setIsModalOpen] = useState(() => searchParams.get('action') === 'criar')
-
   // Sorteio — a partida aberta no modal. O resto do estado (quantidade,
   // resultado, carregando) vive dentro do SorteioDeTimes.
   const [drawEvent, setDrawEvent] = useState<Partida | null>(null)
@@ -95,24 +74,11 @@ export default function MinhasPartidas() {
   // Regras de acesso da partida já criada (#228)
   const [regrasEvent, setRegrasEvent] = useState<Partida | null>(null)
 
-  /**
-   * Visibilidade e requisitos do formulário de criação.
-   *
-   * Ficam fora do `react-hook-form` porque não são campos: são duas estruturas
-   * que o `ConfiguracaoDeAcesso` edita inteiras, e registrar uma lista de
-   * requisitos no formulário custaria mais do que o `useState` resolve.
-   */
-  const [visibilidade, setVisibilidade] = useState<PartidaVisibility>('PUBLIC')
-  const [requisitos, setRequisitos] = useState<PartidaRequirement[]>([])
-
-  const { register, handleSubmit, reset } = useForm<FormularioPartida>()
-
-  // Limpa o ?action=criar da URL após abrir o modal
+  // A criação mora só em /criar-partida. Este endereço abria um modal que
+  // repetia a tela com regras diferentes; link antigo segue funcionando.
   useEffect(() => {
-    if (searchParams.get('action') === 'criar') {
-      setSearchParams({}, { replace: true })
-    }
-  }, [searchParams, setSearchParams])
+    if (searchParams.get('action') === 'criar') navigate('/criar-partida', { replace: true })
+  }, [searchParams, navigate])
 
   /**
    * A aba "participating" devolve Participation[] (com a partida aninhada) e a
@@ -129,90 +95,10 @@ export default function MinhasPartidas() {
     },
   })
 
-  // Só busca quadras quando o modal abre — o `enabled` substitui o useEffect
-  // condicional, e o resultado fica em cache para a segunda abertura.
-  const { data: courts = [] } = useQuery<Court[]>({
-    queryKey: chaves.quadras(),
-    queryFn: async () => (await playerService.getCourts()).data || [],
-    enabled: isModalOpen,
-  })
-
-  // Os times do organizador, para o requisito "ser do meu time". Só quando o
-  // modal abre, pelo mesmo motivo das quadras.
-  const { data: meusTimes = [] } = useQuery({
-    queryKey: chaves.times.meus(),
-    queryFn: () => teamsService.meusTimes(),
-    enabled: isModalOpen,
-  })
-
   /** Invalida as duas abas: criar ou alterar partida mexe nas duas listas. */
   const invalidarPartidas = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['eventos'] })
   }, [queryClient])
-
-  const fecharCriacao = () => {
-    setIsModalOpen(false)
-    reset()
-    setVisibilidade('PUBLIC')
-    setRequisitos([])
-  }
-
-  const onSubmit = async (data: FormularioPartida) => {
-    // Regra impossível de cumprir é recusada pela API com 422, e ali o erro
-    // chegaria depois de a partida já existir. Barrar antes é o que evita a
-    // partida criada com metade das regras.
-    const seloSemSelo = requisitos.find((r) => r.type === 'BADGE' && (r.params?.badges?.length ?? 0) === 0)
-    if (seloSemSelo) {
-      toast.error('Escolha um selo ou remova essa regra.')
-      return
-    }
-
-    try {
-      const payload = {
-        date: new Date(`${data.date}T${data.time}:00`).toISOString(),
-        maxPlayers: parseInt(data.maxPlayers),
-        totalValue: parseFloat(data.totalValue),
-        pixKey: data.pixKey,
-        visibility: visibilidade,
-      }
-      const criada = await playerService.createEvent(data.courtId, payload)
-
-      /**
-       * Os requisitos vão depois, porque a rota deles é pendurada na partida e
-       * a partida precisa existir para ter id.
-       *
-       * Falhar aqui **não desfaz a criação**: a partida existe, e apagá-la para
-       * "limpar" seria destruir o que deu certo por causa do que não deu. O
-       * aviso diz exatamente isso, e manda o organizador para a edição — que é
-       * onde ele conserta sem recomeçar.
-       */
-      const partida = criada.data
-      if (partida && requisitos.length > 0) {
-        try {
-          for (const requisito of requisitos) {
-            await playerService.upsertRequirement(
-              data.courtId,
-              partida.id,
-              requisito.type,
-              requisito.params ?? {},
-            )
-          }
-        } catch (error) {
-          // Montada, e não delegada ao `mensagemDeErro`: o motivo da API
-          // sozinho parece dizer que a criação falhou, e ela não falhou.
-          toast.error(
-            `A partida foi criada, mas nem todas as regras foram salvas: ${mensagemDeErro(error, 'erro ao salvar a regra')}. Ajuste em "Regras de acesso".`,
-          )
-        }
-      }
-
-      fecharCriacao()
-      setActiveTab('created')
-      invalidarPartidas()
-    } catch (error) {
-      toast.error(mensagemDeErro(error, 'Não foi possível criar a partida.'))
-    }
-  }
 
   const copyPix = (key: string) => {
     navigator.clipboard.writeText(key)
@@ -267,7 +153,7 @@ export default function MinhasPartidas() {
             Participando
           </Tab>
           <Tab ref={abaCriadas} $active={activeTab === 'created'} onClick={() => setActiveTab('created')}>
-            Criados por mim
+            Criadas por mim
           </Tab>
         </Tabs>
 
@@ -336,10 +222,10 @@ export default function MinhasPartidas() {
                   }
                   rodape={activeTab === 'created' && (
                     <>
-                      <PixBox>
-                        <span>PIX: {ev.pixKey}</span>
+                      {ev.pixKey && <PixBox>
+                        <span>Pix: {ev.pixKey}</span>
                         <button onClick={(e) => { e.stopPropagation(); copyPix(ev.pixKey) }}><Copy size={14} /> Copiar</button>
-                      </PixBox>
+                      </PixBox>}
                       {(ev.status === 'WAITING' || ev.status === 'FULL') && (
                         <>
                           <SortearBtn onClick={(e) => { e.stopPropagation(); setRegrasEvent(ev) }}>
@@ -372,68 +258,6 @@ export default function MinhasPartidas() {
               )
             })}
           </Grid>
-        )}
-
-        {/* Modal Criar Partida */}
-        {isModalOpen && (
-          <ModalOverlay>
-            <ModalContent>
-              <h2>Criar partida</h2>
-              <Form onSubmit={handleSubmit(onSubmit)}>
-                <div>
-                  <label>Quadra</label>
-                  <select {...register('courtId', { required: true })}>
-                    <option value="">Selecione a quadra</option>
-                    {courts.map((court: Court) => (
-                      <option key={court.id} value={court.id}>
-                        {court.place?.name} - {court.name} ({sportTextLabel(getSportMeta(court.type))})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div style={{ display: 'flex', gap: 16 }}>
-                  <div style={{ flex: 1 }}>
-                    <label>Data</label>
-                    <input type="date" {...register('date', { required: true })} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <label>Horário</label>
-                    <input type="time" {...register('time', { required: true })} />
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 16 }}>
-                  <div style={{ flex: 1 }}>
-                    <label>Número de vagas</label>
-                    <input type="number" {...register('maxPlayers', { required: true })} min="2" />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <label>Valor Total (R$)</label>
-                    <input type="number" step="0.01" {...register('totalValue', { required: true })} />
-                  </div>
-                </div>
-                <div>
-                  <label>Chave Pix para receber</label>
-                  <input type="text" {...register('pixKey', { required: true })} placeholder="CPF, e-mail ou telefone" />
-                </div>
-
-                {/* Visibilidade e requisitos, na criação (#228). O mesmo
-                    componente edita a partida já criada, para as duas telas não
-                    divergirem sobre o que cada regra significa. */}
-                <ConfiguracaoDeAcesso
-                  visibilidade={visibilidade}
-                  aoMudarVisibilidade={setVisibilidade}
-                  requisitos={requisitos}
-                  aoMudarRequisitos={setRequisitos}
-                  times={meusTimes}
-                />
-
-                <ButtonGroup>
-                  <button type="button" className="cancel" onClick={fecharCriacao}>Cancelar</button>
-                  <button type="submit" className="submit">Criar partida</button>
-                </ButtonGroup>
-              </Form>
-            </ModalContent>
-          </ModalOverlay>
         )}
 
         {/* Modal Sorteio de Times — o mesmo componente que o detalhe da

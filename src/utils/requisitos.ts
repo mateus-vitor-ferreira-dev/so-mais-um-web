@@ -53,7 +53,7 @@ export const VISIBILIDADES: Array<{
     // aprovaria cada pessoa, e descobria o contrário com a partida cheia. A
     // segunda metade da frase aponta para o recurso que de fato resolve essa
     // intenção — os requisitos.
-    descricao: 'Aparece na busca. Qualquer pessoa encontra e entra, se atender aos requisitos.',
+    descricao: 'Aparece na busca. Qualquer pessoa entra, se atender aos requisitos.',
   },
   // As duas de baixo foram conferidas contra a api junto com a #333, e estão
   // certas: `podeVer` deixa `LINK` passar para qualquer um — *"ter o id **é** a
@@ -62,12 +62,12 @@ export const VISIBILIDADES: Array<{
   {
     valor: 'LINK',
     titulo: 'Por link',
-    descricao: 'Fora da busca. Quem recebe o endereço abre e entra — e pode repassá-lo.',
+    descricao: 'Fora da busca. Quem recebe o link abre e entra, e pode repassá-lo.',
   },
   {
     valor: 'PRIVATE',
     titulo: 'Privada',
-    descricao: 'Fora da busca, e o endereço sozinho não abre. Só entra quem você convidar.',
+    descricao: 'Fora da busca, e o link sozinho não abre. Só entra quem você convidar.',
   },
 ]
 

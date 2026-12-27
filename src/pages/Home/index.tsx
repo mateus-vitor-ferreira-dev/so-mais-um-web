@@ -160,7 +160,7 @@ export default function Home() {
             <Search size={18} />
             Encontrar partida
           </CTAPrimary>
-          <CTASecondary onClick={() => navigate('/minhas-partidas?action=criar')}>
+          <CTASecondary onClick={() => navigate('/criar-partida')}>
             <Zap size={18} />
             Criar partida
           </CTASecondary>

@@ -199,13 +199,16 @@ describe('CriarPartida — chegar ao formulário', () => {
 })
 
 describe('CriarPartida — validação do formulário', () => {
-  it('não envia nada com o formulário vazio e cobra os quatro campos', async () => {
+  it('não envia nada com o formulário vazio e cobra só os três obrigatórios', async () => {
     const { user } = await vaiAteOFormulario()
 
     await user.click(screen.getByRole('button', { name: /criar partida/i }))
 
     expect(await screen.findByText('Informe a data e horário')).toBeInTheDocument()
-    expect(screen.getByText('Informe a chave Pix para pagamento')).toBeInTheDocument()
+    // Pix é opcional: há quem acerte em dinheiro ou direto com o espaço.
+    expect(screen.queryByText(/informe a chave pix/i)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Data e horário')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Chave Pix')).not.toHaveAttribute('aria-required')
     // As duas de baixo eram `Informe um número válido` e `Informe um valor
     // válido`: campo numérico vazio virava NaN e o typeError respondia antes do
     // `.required()`. O transform do schema devolve a vez para estas.
@@ -276,7 +279,7 @@ describe('CriarPartida — validação do formulário', () => {
     await user.type(campos.pix, 'pix@exemplo.com')
     await user.click(campos.enviar)
 
-    expect(await screen.findByText('Valor não pode ser negativo')).toBeInTheDocument()
+    expect(await screen.findByText('Informe um valor maior que zero')).toBeInTheDocument()
     expect(criaEvento).not.toHaveBeenCalled()
   })
 
