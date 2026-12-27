@@ -19,6 +19,7 @@ import CarregarMais from '../../../components/CarregarMais'
 import { useListaPaginada } from '../../../hooks/useListaPaginada'
 import { chaves } from '../../../lib/queryClient'
 import { dataCurta } from '../../../utils/datas'
+import { Check, X } from 'lucide-react'
 
 const STATUS_TABS: Array<{ key: PlaceRequestStatus | undefined; label: string }> = [
   { key: undefined,    label: 'Todas'      },
@@ -159,13 +160,13 @@ export default function AdminRequests() {
                     onClick={() => handleApprove(req.id)}
                     disabled={actionId === req.id}
                   >
-                    ✓ Aprovar
+                    <Check size={15} aria-hidden="true" /> Aprovar
                   </ApproveBtn>
                   <RejectBtn
                     onClick={() => setRejectTarget(req)}
                     disabled={actionId === req.id}
                   >
-                    ✕ Rejeitar
+                    <X size={15} aria-hidden="true" /> Rejeitar
                   </RejectBtn>
                 </ActionGroup>
               )}

@@ -48,6 +48,10 @@ describe('Perfil — o que vai no PATCH', () => {
   it('manda só o campo mexido, e deixa o pixKey de fora', async () => {
     const { user } = await abrePerfil()
 
+    // O Botao compartilhado é `type="button"` por padrão; este botão substituiu
+    // um button nativo dentro do form e precisa continuar enviando o formulário.
+    expect(screen.getByRole('button', { name: 'Salvar alterações' })).toHaveAttribute('type', 'submit')
+
     const nome = screen.getByPlaceholderText(CAMPO_NOME)
     await user.clear(nome)
     await user.type(nome, 'Mateus V. Ferreira')

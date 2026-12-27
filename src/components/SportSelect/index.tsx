@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
-import { Check } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import type { CourtType } from '../../types/api'
 import type { SportOption } from '../../hooks/useSports'
 import SportIcon from '../SportIcon'
@@ -54,7 +54,7 @@ export default function SportSelect({
   }
 
   /** Remove uma tag sem propagar o clique para o Trigger (que abriria o dropdown) */
-  function remove(e: MouseEvent<HTMLElement>, id: CourtType) {
+  function remove(e: Pick<MouseEvent<HTMLElement>, 'stopPropagation'>, id: CourtType) {
     e.stopPropagation()
     onChange(value.filter((v) => v !== id))
   }
@@ -87,11 +87,23 @@ export default function SportSelect({
           selectedSports.map((s) => (
             <Tag key={s.id}>
               <SportIcon icon={s.icon} fallback={s.iconFallback} /> {s.label}
-              <TagRemove onClick={(e) => remove(e, s.id)}>×</TagRemove>
+              <TagRemove
+                role="button"
+                tabIndex={0}
+                aria-label={`Remover ${s.label}`}
+                onClick={(e) => remove(e, s.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  e.preventDefault()
+                  remove(e, s.id)
+                }}
+              >
+                <X size={13} aria-hidden="true" />
+              </TagRemove>
             </Tag>
           ))
         )}
-        <ChevronIcon $open={open} aria-hidden="true">▾</ChevronIcon>
+        <ChevronIcon $open={open} aria-hidden="true"><ChevronDown size={14} /></ChevronIcon>
       </Trigger>
 
       {open && (

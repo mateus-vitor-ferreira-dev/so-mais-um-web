@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import Botao from '../Botao'
 import { alvoDeToque, ate } from '../../styles/telas'
 
 export const Conversa = styled.section`
@@ -27,7 +28,7 @@ export const Lista = styled.div`
   overscroll-behavior: contain;
 `
 
-export const Anteriores = styled.button`
+export const Anteriores = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   align-self: center;
   padding: ${({ theme }) => theme.spacing[1]} ${({ theme }) => theme.spacing[3]};
   border: 1px solid ${({ theme }) => theme.colors.border};
@@ -119,7 +120,7 @@ export const Rodape = styled.div`
   }
 `
 
-export const TentarDeNovo = styled.button`
+export const TentarDeNovo = styled(Botao).attrs({ tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -178,7 +179,7 @@ export const Contador = styled.span`
   color: ${({ theme }) => theme.colors.warningText};
 `
 
-export const BotaoEnviar = styled.button`
+export const BotaoEnviar = styled(Botao).attrs({ tipo: 'principal' })`
   display: inline-flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};

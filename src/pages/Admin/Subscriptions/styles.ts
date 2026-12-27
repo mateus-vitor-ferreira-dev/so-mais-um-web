@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import BotaoBase from '../../../components/Botao'
 import { TabelaResponsiva } from '../../../components/TabelaResponsiva'
 export { CaixaDaTabela } from '../../../components/TabelaResponsiva'
 import { GradeDeNumeros } from '../../../components/GradeDeNumeros'
@@ -26,23 +27,8 @@ const TONS = {
  * exceção. Os dois com o mesmo peso fariam a exceção parecer rotina — e a
  * diferença entre eles é o que a Receita Mensal soma.
  */
-export const BotaoConceder = styled.button`
-  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-  border: 1px solid ${({ theme }) => theme.colors.accent};
-  border-radius: ${({ theme }) => theme.radii.md}; padding: 10px 16px; cursor: pointer;
-  background: transparent; color: ${({ theme }) => theme.colors.accent};
-  font-weight: ${({ theme }) => theme.fontWeights.bold}; font-size: ${({ theme }) => theme.fontSizes.sm};
-  &:hover { background: ${({ theme }) => theme.colors.accentLight}; }
-  ${alvoDeToque}
-`
-export const BotaoRegistrar = styled.button`
-  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-  border: 0; border-radius: ${({ theme }) => theme.radii.md}; padding: 10px 16px; cursor: pointer;
-  background: ${({ theme }) => theme.colors.primary}; color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-weight: ${({ theme }) => theme.fontWeights.bold}; font-size: ${({ theme }) => theme.fontSizes.sm};
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-  ${alvoDeToque}
-`
+export const BotaoConceder = styled(BotaoBase)``
+export const BotaoRegistrar = styled(BotaoBase).attrs({ tipo: 'principal' })``
 export const Aviso = styled.p`
   max-width: ${LARGURA_DE_LEITURA};
   margin: 0 0 16px; font-size: ${({ theme }) => theme.fontSizes.sm}; line-height: 1.5;
@@ -126,15 +112,10 @@ export const Acoes = styled.div`
   display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
   ${ate.tablet} { justify-content: flex-start; margin-top: 4px; }
 `
-export const Botao = styled.button<{ $perigo?: boolean }>`
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  border-radius: ${({ theme }) => theme.radii.sm}; padding: 6px 12px; cursor: pointer; background: transparent;
-  font-weight: ${({ theme }) => theme.fontWeights.bold}; font-size: ${({ theme }) => theme.fontSizes.sm};
-  border: 1px solid ${({ $perigo, theme }) => ($perigo ? theme.colors.error : theme.colors.primary)};
-  color: ${({ $perigo, theme }) => ($perigo ? theme.colors.error : theme.colors.primary)};
-  &:disabled { opacity: .55; cursor: wait; }
-  ${alvoDeToque}
-`
+export const Botao = styled(BotaoBase).attrs<{ $perigo?: boolean }>(({ $perigo }) => ({
+  tamanho: 'pequeno',
+  tipo: $perigo ? 'perigo' : 'secundario',
+}))<{ $perigo?: boolean }>``
 export const Estado = styled.p`color: ${({ theme }) => theme.colors.textSecondary}; margin: 20px 0 0;`
 
 export const ModalFundo = styled.div`
@@ -203,11 +184,7 @@ export const Ajuda = styled.p`
   font-size: ${({ theme }) => theme.fontSizes.xs}; color: ${({ theme }) => theme.colors.textMuted};
 `
 export const ModalAcoes = styled.div`display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;`
-export const Cancelar = styled.button`
-  border: 1px solid ${({ theme }) => theme.colors.border}; border-radius: ${({ theme }) => theme.radii.sm};
-  padding: 10px 16px; cursor: pointer; background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary}; font-weight: ${({ theme }) => theme.fontWeights.bold};
-`
+export const Cancelar = styled(BotaoBase)``
 /**
  * O confirmar do modal.
  *
@@ -216,11 +193,6 @@ export const Cancelar = styled.button`
  * escrever branco em cima dele daria o contraste que a #436 acabou de consertar
  * no resto do painel.
  */
-export const Confirmar = styled.button<{ $perigo?: boolean }>`
-  border-radius: ${({ theme }) => theme.radii.sm}; padding: 10px 16px; cursor: pointer;
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  border: 1px solid ${({ $perigo, theme }) => ($perigo ? theme.colors.error : 'transparent')};
-  background: ${({ $perigo, theme }) => ($perigo ? theme.colors.errorLight : theme.colors.primary)};
-  color: ${({ $perigo, theme }) => ($perigo ? theme.colors.error : theme.colors.textOnPrimary)};
-  &:disabled { opacity: .6; cursor: wait; }
-`
+export const Confirmar = styled(BotaoBase).attrs<{ $perigo?: boolean }>(({ $perigo }) => ({
+  tipo: $perigo ? 'perigo' : 'principal',
+}))<{ $perigo?: boolean }>``

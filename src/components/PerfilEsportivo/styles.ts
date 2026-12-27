@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../styles/telas'
 
 export const Bloco = styled.div`
@@ -63,7 +64,7 @@ export const Item = styled.li`
   }
 `
 
-export const BotaoDeItem = styled.button<{ $perigo?: boolean; }>`
+export const BotaoDeItem = styled(Botao).attrs<{ $perigo?: boolean }>(({ $perigo }) => ({ tipo: $perigo ? 'perigo' : 'secundario', tamanho: 'pequeno' }))<{ $perigo?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,7 +94,7 @@ export const BotaoDeItem = styled.button<{ $perigo?: boolean; }>`
 `
 
 /** O atalho da modalidade sem nível — texto, e não ícone, porque diz o que falta. */
-export const InformarNivel = styled.button`
+export const InformarNivel = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   display: inline-block;
   margin-top: ${({ theme }) => theme.spacing[1]};
   padding: 0;
@@ -231,7 +232,7 @@ export const AcoesDoFormulario = styled.div`
   }
 `
 
-export const AdicionarBtn = styled.button`
+export const AdicionarBtn = styled(Botao).attrs({ tipo: 'principal' })`
   display: flex;
   align-items: center;
   justify-content: center;

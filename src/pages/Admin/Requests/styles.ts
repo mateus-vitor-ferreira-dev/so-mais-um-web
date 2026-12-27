@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import Botao from '../../../components/Botao'
 import type { PlaceRequestStatus } from '../../../types/api'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
 
@@ -151,47 +152,9 @@ export const ActionGroup = styled.div`
   }
 `
 
-export const ApproveBtn = styled.button`
-  padding: 8px 18px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.success};
-  background: ${({ theme }) => theme.colors.successLight};
-  color: ${({ theme }) => theme.colors.success};
-  transition: all 0.15s;
+export const ApproveBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.success};
-    color: ${({ theme }) => theme.colors.textOnPrimary};
-  }
-
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
-`
-
-export const RejectBtn = styled.button`
-  padding: 8px 18px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.error};
-  background: ${({ theme }) => theme.colors.errorLight};
-  color: ${({ theme }) => theme.colors.error};
-  transition: all 0.15s;
-
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.error};
-    color: ${({ theme }) => theme.colors.textOnPrimary};
-  }
-
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
-`
+export const RejectBtn = styled(Botao).attrs({ tipo: 'perigo' })``
 
 
 export const ErrorMsg = styled.p`
@@ -284,32 +247,6 @@ export const ModalActions = styled.div`
   }
 `
 
-export const CancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  transition: background 0.15s;
+export const CancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.borderLight}; }
-`
-
-export const ConfirmBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.error};
-  /* O par do tema: no escuro o vermelho é claro, e texto branco nele não se lê. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: opacity 0.15s;
-
-  &:hover:not(:disabled) { opacity: 0.88; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-`
+export const ConfirmBtn = styled(Botao).attrs({ tipo: 'perigo' })``

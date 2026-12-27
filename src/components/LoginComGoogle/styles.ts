@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 import { ALVO_DE_TOQUE, ate } from '../../styles/telas'
 
 export const Wrapper = styled.div`
@@ -10,7 +11,7 @@ export const Wrapper = styled.div`
   & > div, & iframe { width: 100% !important; }
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase)`
   width: 100%;
   height: 42px;
   display: flex;

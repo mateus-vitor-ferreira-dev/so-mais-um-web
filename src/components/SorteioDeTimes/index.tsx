@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Shuffle } from 'lucide-react'
+import { Shuffle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { playerService } from '../../services/playerService'
 import { mensagemDeErro } from '../../utils/apiError'
@@ -24,7 +24,7 @@ const MODOS: Array<{ id: DrawMode; titulo: string; explicacao: string }> = [
 ]
 
 /**
- * Um time do sorteio. Existe para que o layout de confronto (2 times, com o ✕
+ * Um time do sorteio. Existe para que o layout de confronto (2 times, com o ícone
  * no meio) e a grade (3+ times) montem o mesmo cartão sem duplicar o JSX.
  *
  * O índice do time vai no cabeçalho colorido, junto do nome: é ali que o olho
@@ -204,15 +204,15 @@ export function SorteioDeTimes({ partida, onClose }: SorteioDeTimesProps) {
             )}
 
             {/*
-              Dois times viram confronto, com o ✕ no meio. De três em diante
-              o ✕ não diria nada, e o resultado continua na grade de sempre.
-              O ✕ é irmão dos cartões no grid de três colunas — envolvê-lo
+              Dois times viram confronto, com o ícone de versus no meio. De três em diante
+              ele não diria nada, e o resultado continua na grade de sempre.
+              O marcador é irmão dos cartões no grid de três colunas — envolvê-lo
               junto com eles num `div` quebraria o layout.
             */}
             {drawResult.teamCount === 2 ? (
               <TeamVersus>
                 <CartaoDoTime time={drawResult.teams[0]} indice={0} />
-                <VersusMark aria-hidden="true">✕</VersusMark>
+                <VersusMark data-testid="versus" aria-hidden="true"><X /></VersusMark>
                 <CartaoDoTime time={drawResult.teams[1]} indice={1} />
               </TeamVersus>
             ) : (

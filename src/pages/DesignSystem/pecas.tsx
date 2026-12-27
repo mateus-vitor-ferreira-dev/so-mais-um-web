@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react'
+import { Pencil, Trophy } from 'lucide-react'
 import AtribuicaoDoTempo from '../../components/AtribuicaoDoTempo'
 import CaptainBadge from '../../components/CaptainBadge'
 import CartaoDePartida, { type PartidaDoCartao } from '../../components/CartaoDePartida'
@@ -17,6 +17,8 @@ import { Skeleton, SkeletonCard } from '../../components/Skeleton'
 import { CORES_DE_TIME, NOME_DA_COR } from '../../constants/coresDeTime'
 import type { HoraDoTempo, LeituraDoTempo } from '../../types/api'
 import { Amostra, BotaoDeExemplo, Fileira } from './styles'
+import Botao from '../../components/Botao'
+import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
 
 export interface Peca {
   /** Vira âncora e título. */
@@ -106,6 +108,56 @@ const PARTIDA_DE_EXEMPLO: PartidaDoCartao = {
 }
 
 export const PECAS: Peca[] = [
+  {
+    nome: 'Botao',
+    onde: 'components/Botao',
+    porque:
+      'Quatro hierarquias para as ações do produto, com foco, alvo de toque, carregamento e ' +
+      'contraste definidos uma vez. O ícone complementa o rótulo; não substitui o nome acessível.',
+    estados: [
+      {
+        rotulo: 'tipos — principal, secundário, discreto e perigo',
+        render: () => <Fileira><Botao tipo="principal">Criar partida</Botao><Botao>Editar</Botao><Botao tipo="discreto">Cancelar</Botao><Botao tipo="perigo">Excluir</Botao></Fileira>,
+      },
+      {
+        rotulo: 'normal e pequeno, com ícone',
+        render: () => <Fileira><Botao icone={<Pencil />}>Editar</Botao><Botao tamanho="pequeno" icone={<Pencil />}>Editar</Botao></Fileira>,
+      },
+      {
+        rotulo: 'indisponível e carregando',
+        render: () => <Fileira><Botao disabled>Indisponível</Botao><Botao carregando>Salvando</Botao></Fileira>,
+      },
+      {
+        rotulo: 'como link',
+        render: () => <Botao as="a" href="#botao" tipo="principal">Ir para a seção</Botao>,
+      },
+    ],
+  },
+  {
+    nome: 'SegurarParaConfirmar',
+    onde: 'components/SegurarParaConfirmar',
+    porque:
+      'Ações destrutivas pedem intenção sem abrir a janela do navegador. O progresso dura um ' +
+      'segundo, pode ser cancelado e preserva a largura enquanto o sucesso vira um círculo.',
+    estados: [
+      {
+        rotulo: 'normal, dica de toque curto e sucesso — interaja para ver cada estado',
+        render: () => <SegurarParaConfirmar rotulo="Excluir" nomeDoQueAfeta="quadra Central" onConfirm={() => Promise.resolve()} aoConcluir={() => {}} />,
+      },
+      {
+        rotulo: 'falha volta ao normal',
+        render: () => <SegurarParaConfirmar rotulo="Cancelar" nomeDoQueAfeta="partida de sábado" onConfirm={() => Promise.reject(new Error('Exemplo'))} aoConcluir={() => {}} />,
+      },
+      {
+        rotulo: 'carregando — segure para manter a promessa pendente',
+        render: () => <SegurarParaConfirmar rotulo="Apagar" nomeDoQueAfeta="time Azul" onConfirm={() => new Promise(() => {})} aoConcluir={() => {}} />,
+      },
+      {
+        rotulo: 'indisponível',
+        render: () => <SegurarParaConfirmar rotulo="Excluir" nomeDoQueAfeta="produto" onConfirm={() => Promise.resolve()} aoConcluir={() => {}} disabled />,
+      },
+    ],
+  },
   {
     nome: 'EmptyState',
     onde: 'components/EmptyState',

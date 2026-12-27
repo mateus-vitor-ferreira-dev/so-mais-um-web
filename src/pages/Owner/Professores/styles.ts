@@ -1,5 +1,6 @@
 import styled from 'styled-components'
-import { alvoDeToque, ate, LARGURA_DE_LEITURA } from '../../../styles/telas'
+import Botao from '../../../components/Botao'
+import { ate, LARGURA_DE_LEITURA } from '../../../styles/telas'
 
 /** 16px no celular: abaixo disso o Safari do iPhone dá zoom ao focar o campo. */
 const campoNoCelular = `
@@ -101,32 +102,7 @@ export const ErroDoCampo = styled.p`
   color: ${({ theme }) => theme.colors.error};
 `
 
-export const Convidar = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.primary};
-  /* O par do tema: no escuro o primary é verde-claro, e branco nele dá 2,00:1. */
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.primaryHover};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
+export const Convidar = styled(Botao).attrs({ tipo: 'principal' })`
   ${ate.celular} {
     width: 100%;
   }
@@ -267,27 +243,8 @@ export const Endereco = styled.code`
   user-select: all;
 `
 
-export const Copiar = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+export const Copiar = styled(Botao).attrs({ tamanho: 'pequeno', tipo: 'discreto' })`
   flex-shrink: 0;
-  padding: 6px 12px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.bgCard};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.primary};
-  }
-
-  ${alvoDeToque}
 `
 /* ─── O link ao portador (api#509, web#410) ────────────────────────────────── */
 
@@ -299,25 +256,7 @@ export const Copiar = styled.button`
  * com a mesma naturalidade e desfaria pela interface a proteção que a api monta
  * por padrão. Quem precisa de link ilimitado pede pela api, de propósito.
  */
-export const Gerar = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-
-  ${alvoDeToque}
+export const Gerar = styled(Botao).attrs({ tipo: 'principal' })`
   ${ate.celular} { width: 100%; justify-content: center; }
 `
 
@@ -352,27 +291,7 @@ export const Usos = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `
 
-export const Revogar = styled.button`
-  padding: 4px 10px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: transparent;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: ${({ theme }) => theme.colors.error};
-    color: ${({ theme }) => theme.colors.error};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-
-  ${alvoDeToque}
-`
+export const Revogar = styled(Botao).attrs({ tamanho: 'pequeno', tipo: 'perigo' })``
 
 /**
  * O aviso de que o link é **ao portador**, e por que ele não é opcional.

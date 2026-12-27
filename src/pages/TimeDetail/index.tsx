@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, Crown, MapPin, Users, Calendar, Trash2, Pencil, UserPlus } from 'lucide-react'
+import { ArrowLeft, Crown, MapPin, Users, Calendar, Pencil, UserPlus } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useSports, getSportMeta } from '../../hooks/useSports'
 import { teamsService } from '../../services/teams'
@@ -26,6 +26,8 @@ import { rotuloDoStatus } from '../../constants/statusDaPartida'
 import ErrorState from '../../components/ErrorState'
 import EmptyState from '../../components/EmptyState'
 import { dataEHora } from '../../utils/datas'
+import Botao from '../../components/Botao'
+import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
 
 const formatarData = (iso: string) => dataEHora(iso)
 
@@ -102,8 +104,6 @@ export default function TimeDetail() {
     mutationFn: () => teamsService.apagar(teamId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: chaves.times.meus() })
-      toast.success('Time apagado.')
-      navigate('/times')
     },
     onError: (err: unknown) => toast.error(mensagemDeErro(err)),
   })
@@ -139,13 +139,14 @@ export default function TimeDetail() {
     editar.mutate({ name, sport: edicao.sport, city, cor: edicao.cor })
   }
 
-  function confirmarEApagar() {
-    // As partidas já jogadas sobrevivem — a api usa SET NULL, não cascata. Dizer
-    // isso aqui evita que o medo de perder o histórico trave a decisão.
-    const certeza = window.confirm(
-      'Apagar o time? Os membros perdem o vínculo, mas as partidas já jogadas continuam no histórico de todo mundo.',
-    )
-    if (certeza) apagar.mutate()
+  function concluirExclusaoDoTime() {
+    navigate('/times')
+    requestAnimationFrame(() => {
+      const destino = document.querySelector<HTMLElement>('main h1, main a, main button')
+      if (!destino) return
+      if (!destino.matches('a, button, [tabindex]')) destino.tabIndex = -1
+      destino.focus()
+    })
   }
 
   if (time.isPending) {
@@ -213,16 +214,19 @@ export default function TimeDetail() {
         */}
         {souCapitao && (
           <CaptainActions>
-            <CreateButton type="button" onClick={() => { setErroConvite(null); setConvite('') }}>
-              <UserPlus size={16} aria-hidden="true" /> Convidar jogador
-            </CreateButton>
-            <SecondaryButton type="button" onClick={abrirEdicao}>
-              <Pencil size={16} aria-hidden="true" /> Editar time
-            </SecondaryButton>
-            <SecondaryButton type="button" onClick={confirmarEApagar} disabled={apagar.isPending}>
-              <Trash2 size={16} aria-hidden="true" />
-              {apagar.isPending ? 'Apagando…' : 'Apagar time'}
-            </SecondaryButton>
+            <Botao tipo="principal" icone={<UserPlus />} onClick={() => { setErroConvite(null); setConvite('') }}>
+              Convidar jogador
+            </Botao>
+            <Botao icone={<Pencil />} onClick={abrirEdicao}>Editar time</Botao>
+            <div className="exclusao-do-time">
+              <SegurarParaConfirmar
+                rotulo="Apagar time"
+                nomeDoQueAfeta={dados.name}
+                onConfirm={() => apagar.mutateAsync()}
+                aoConcluir={concluirExclusaoDoTime}
+              />
+              <p>Os membros perdem o vínculo. As partidas já jogadas continuam no histórico de todo mundo.</p>
+            </div>
           </CaptainActions>
         )}
       </Hero>

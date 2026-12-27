@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
 export const Secao = styled.section`
@@ -71,7 +72,7 @@ export const Acoes = styled.div`
   margin-top: ${({ theme }) => theme.spacing[4]};
 `
 
-export const Salvar = styled.button`
+export const Salvar = styled(Botao).attrs({ tipo: 'principal' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -96,7 +97,7 @@ export const Salvar = styled.button`
   ${alvoDeToque}
 `
 
-export const Apagar = styled.button`
+export const Apagar = styled(Botao).attrs({ tipo: 'perigo' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;

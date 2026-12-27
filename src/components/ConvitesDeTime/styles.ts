@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { alvoDeToque } from '../../styles/telas'
 
 export const Bloco = styled.section`
@@ -48,6 +49,8 @@ export const Convite = styled.li<{ $vencido: boolean }>`
     color: ${({ theme }) => theme.colors.textSecondary};
     font-size: ${({ theme }) => theme.fontSizes.xs};
     margin-top: 2px;
+
+    svg[data-modalidade] { font-size: 18px; }
   }
 `
 
@@ -77,7 +80,7 @@ const botao = `
   &:disabled { opacity: 0.6; cursor: not-allowed; }
 `
 
-export const Aceitar = styled.button`
+export const Aceitar = styled(Botao).attrs({ tipo: 'principal', tamanho: 'pequeno' })`
   ${botao}
   background: ${({ theme }) => theme.colors.primary};
   color: ${({ theme }) => theme.colors.textOnPrimary};
@@ -93,7 +96,7 @@ export const Aceitar = styled.button`
   ${alvoDeToque}
 `
 
-export const Recusar = styled.button`
+export const Recusar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   ${botao}
   background: transparent;
   color: ${({ theme }) => theme.colors.textSecondary};

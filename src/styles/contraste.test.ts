@@ -155,3 +155,21 @@ describe('contraste das cores semânticas', () => {
       .toBeGreaterThanOrEqual(MINIMO_TEXTO)
   })
 })
+
+describe('contraste do Botao', () => {
+  const PARES = [
+    ['textOnPrimary', 'primary', 'principal'],
+    ['textSecondary', 'bgCard', 'secundário e discreto'],
+    ['error', 'errorLight', 'perigo'],
+    ['textOnError', 'error', 'perigo no hover'],
+  ] as const
+
+  it.each(TEMAS)('$nome: todos os tipos mantêm contraste de texto', ({ tema }) => {
+    for (const [frente, fundo, tipo] of PARES) {
+      expect(
+        contraste(tema.colors[frente], tema.colors[fundo]),
+        `${tipo}: ${frente} sobre ${fundo}`,
+      ).toBeGreaterThanOrEqual(MINIMO_TEXTO)
+    }
+  })
+})

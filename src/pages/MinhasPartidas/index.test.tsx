@@ -11,7 +11,7 @@
  * mexe no formato de uma das rotas: a tela não dá erro, só não mostra nada.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderWithProviders, screen, waitFor, within } from '../../test/render'
+import { act, fireEvent, renderWithProviders, screen, waitFor, within } from '../../test/render'
 import { criaJogadorSorteado, criaPartida, criaSorteio, criaUsuario, envelope, erroDaApi } from '../../test/factories'
 import { marcarSessao } from '../../services/api'
 import type { Participation } from '../../types/api'
@@ -219,6 +219,26 @@ describe('MinhasPartidas — ações de organizador', () => {
     expect(screen.queryByRole('button', { name: /sortear times/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /confirmar presenças/i })).not.toBeInTheDocument()
   })
+
+  it('cancela segurando, sem confirm nem toast de sucesso, e só então recarrega', async () => {
+    vi.mocked(playerService.updateEventStatus).mockResolvedValue(envelope({} as never))
+    await abreAbaCriados()
+    const cancelar = screen.getByRole('button', { name: /Cancelar partida em Quadra 1/i })
+    const confirmar = vi.spyOn(window, 'confirm')
+
+    vi.useFakeTimers()
+    fireEvent.pointerDown(cancelar, { button: 0 })
+    await act(async () => vi.advanceTimersByTimeAsync(1000))
+
+    expect(playerService.updateEventStatus).toHaveBeenCalledWith('quadra-1', 'minha-partida', 'CANCELLED')
+    expect(confirmar).not.toHaveBeenCalled()
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(buscaCriadas).toHaveBeenCalledTimes(1)
+    await act(async () => vi.advanceTimersByTimeAsync(916))
+    expect(buscaCriadas).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: 'Criados por mim' })).toHaveFocus()
+    vi.useRealTimers()
+  })
 })
 
 describe('MinhasPartidas — sorteio de times', () => {
@@ -269,9 +289,9 @@ describe('MinhasPartidas — sorteio de times', () => {
     expect(screen.getByText('Bruno')).toBeInTheDocument()
   })
 
-  // O ✕ diz que os dois times jogam um contra o outro. Com três ou mais ele não
+  // O X desenhado diz que os dois times jogam um contra o outro. Com três ou mais ele não
   // teria o que separar, e o resultado volta a ser uma grade de cartões.
-  it('marca o confronto com o ✕ quando o sorteio dá exatamente 2 times', async () => {
+  it('marca o confronto com um ícone quando o sorteio dá exatamente 2 times', async () => {
     const { user } = await abreSorteio()
     sorteiaTimes.mockResolvedValue(envelope(criaSorteio({
       teams: [
@@ -283,7 +303,7 @@ describe('MinhasPartidas — sorteio de times', () => {
     await user.click(screen.getByRole('button', { name: /sortear!/i }))
 
     expect(await screen.findByRole('heading', { name: 'Times Sorteados' })).toBeInTheDocument()
-    expect(screen.getByText('✕')).toBeInTheDocument()
+    expect(screen.getByTestId('versus').querySelector('svg')).toBeInTheDocument()
   })
 
   it('não marca confronto quando o sorteio dá 3 times ou mais', async () => {
@@ -300,7 +320,7 @@ describe('MinhasPartidas — sorteio de times', () => {
 
     expect(await screen.findByRole('heading', { name: 'Times Sorteados' })).toBeInTheDocument()
     expect(screen.getByText('Carla')).toBeInTheDocument()
-    expect(screen.queryByText('✕')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('versus')).not.toBeInTheDocument()
   })
 
   it('mostra a mensagem da API quando o sorteio falha', async () => {

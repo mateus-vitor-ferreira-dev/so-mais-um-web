@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../components/Botao'
 import { Link } from 'react-router-dom'
 import { ate } from '../../styles/telas'
 
@@ -93,7 +94,7 @@ const base = `
   }
 `
 
-export const Principal = styled.button`
+export const Principal = styled(Botao).attrs({ tipo: 'principal' })`
   ${base}
   border: 1px solid ${({ theme }) => theme.colors.primary};
   background: ${({ theme }) => theme.colors.primary};
@@ -104,7 +105,7 @@ export const Principal = styled.button`
   }
 `
 
-export const Secundario = styled.button`
+export const Secundario = styled(Botao)`
   ${base}
   border: 1px solid ${({ theme }) => theme.colors.border};
   background: transparent;

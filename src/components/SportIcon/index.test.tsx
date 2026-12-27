@@ -35,8 +35,26 @@ describe('SportIcon', () => {
     expect(screen.getByRole('img', { name: 'Tênis' })).toBeInTheDocument()
   })
 
-  it('o emoji continua no texto, onde só cabe texto', () => {
-    expect(sportTextLabel({ label: 'Tênis', iconFallback: '🥎' })).toContain('🥎')
+  it('o texto mostra só o nome, mesmo quando a api oferece emoji de fallback', () => {
+    expect(sportTextLabel({ label: 'Tênis', iconFallback: '🥎' })).toBe('Tênis')
     expect(sportTextLabel({ label: 'Peteca', iconFallback: null })).toBe('Peteca')
+  })
+
+  it('usa o viewBox e o traço aprovados, herdando a cor', () => {
+    const { container } = render(<SportIcon icon="poker" />)
+    const svg = container.querySelector('svg')
+
+    expect(svg).toHaveAttribute('viewBox', '0 0 24 24')
+    expect(svg).toHaveAttribute('stroke', 'currentColor')
+    expect(svg).toHaveAttribute('stroke-width', '1.6')
+    expect(svg?.querySelector('linearGradient, radialGradient')).toBeNull()
+  })
+
+  it.each(['poker', 'peteca', 'beach-tennis'])('%s recorta as sobreposições com id exclusivo', (icon) => {
+    const { container } = render(<><SportIcon icon={icon} /><SportIcon icon={icon} /></>)
+    const ids = [...container.querySelectorAll('mask')].map((mask) => mask.id)
+
+    expect(ids.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })

@@ -1,6 +1,7 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+import Botao from '../../../components/Botao'
 import { TabelaResponsiva } from '../../../components/TabelaResponsiva'
-import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../../styles/telas'
+import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../../styles/telas'
 
 /**
  * A tabela de estabelecimentos: a \`TabelaResponsiva\` do app (web#511). No
@@ -57,48 +58,6 @@ export const ActionGroup = styled.div`
     & > button { flex: 1 1 0; }
   }
 `
-
-type VariantKey = keyof typeof VARIANT
-
-/**
- * Pelos tokens do tema: os hexadecimais de antes eram do tema claro, e no escuro
- * o "Fechar" virava um bloco rosa-claro com texto vermelho.
- */
-const VARIANT = {
-  secondary: css`
-    background: ${({ theme }) => theme.colors.bgApp};
-    border-color: ${({ theme }) => theme.colors.border};
-    color: ${({ theme }) => theme.colors.textSecondary};
-  `,
-  success: css`
-    background: ${({ theme }) => theme.colors.successLight};
-    border-color: ${({ theme }) => theme.colors.success};
-    color: ${({ theme }) => theme.colors.success};
-  `,
-  danger: css`
-    background: ${({ theme }) => theme.colors.errorLight};
-    border-color: ${({ theme }) => theme.colors.error};
-    color: ${({ theme }) => theme.colors.error};
-  `,
-}
-
-export const ActionBtn = styled.button<{ variant?: VariantKey }>`
-  padding: 6px 12px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  white-space: nowrap;
-  border: 1px solid;
-  ${({ variant = 'secondary' }) => VARIANT[variant]}
-  transition: all 0.15s;
-
-  &:hover:not(:disabled) { opacity: 0.8; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
-`
-
 
 export const ErrorMsg = styled.p`
   color: ${({ theme }) => theme.colors.error};
@@ -193,24 +152,9 @@ export const PromoteDivider = styled.div`
   }
 `
 
-export const PromoteLink = styled.button`
-  background: none;
-  border: none;
-  padding: 6px 0 0;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.primary};
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+export const PromoteLink = styled(Botao).attrs({ tamanho: 'pequeno', tipo: 'discreto' })`
   width: 100%;
-  text-align: left;
-
-  &:hover { opacity: 0.75; }
-
-  ${telaDeToque} {
-    min-height: ${ALVO_DE_TOQUE};
-    padding-top: 0;
-  }
+  justify-content: flex-start;
 `
 
 export const PromoteBox = styled.div`
@@ -232,22 +176,8 @@ export const PromoteBox = styled.div`
   }
 `
 
-export const PromoteBtn = styled.button`
-  padding: 8px 14px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.warning};
-  background: ${({ theme }) => theme.colors.warningLight};
-  color: ${({ theme }) => theme.colors.warningText};
-  transition: opacity 0.15s;
+export const PromoteBtn = styled(Botao).attrs({ tamanho: 'pequeno', tipo: 'principal' })`
   align-self: flex-end;
-
-  &:hover:not(:disabled) { opacity: 0.8; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  ${alvoDeToque}
   ${ate.celular} { align-self: stretch; }
 `
 
@@ -263,34 +193,9 @@ export const ModalActions = styled.div`
   }
 `
 
-export const CancelBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  cursor: pointer;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.bgApp};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  transition: background 0.15s;
+export const CancelBtn = styled(Botao)``
 
-  &:hover { background: ${({ theme }) => theme.colors.borderLight}; }
-`
-
-export const ConfirmBtn = styled.button`
-  padding: 9px 18px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  cursor: pointer;
-  border: none;
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
-  transition: opacity 0.15s;
-
-  &:hover:not(:disabled) { opacity: 0.88; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-`
+export const ConfirmBtn = styled(Botao).attrs({ tipo: 'principal' })``
 
 /** A busca da lista (api#618): nome, cidade ou bairro, filtrada na api. */
 export const Busca = styled.input`

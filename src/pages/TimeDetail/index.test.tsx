@@ -10,7 +10,7 @@
  *   de fora do time: um 403 no console a cada visita esconde erro de verdade.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderWithProviders, screen, waitFor, within } from '../../test/render'
+import { act, fireEvent, renderWithProviders, screen, waitFor, within } from '../../test/render'
 import {
   criaConviteDeTime, criaJogadorDeTime, criaPartidaDeTime, criaTime, criaUsuario, envelope, erroDaApi,
 } from '../../test/factories'
@@ -121,27 +121,30 @@ describe('Página do time', () => {
       expect(screen.queryByRole('button', { name: /Apagar time/ })).not.toBeInTheDocument()
     })
 
-    it('apagar pede confirmação antes de chamar a api', async () => {
-      const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
-
+    it('toque curto orienta a segurar sem chamar a api', async () => {
       const { user } = montar()
       await user.click(await screen.findByRole('button', { name: /Apagar time/ }))
 
-      expect(confirmar).toHaveBeenCalled()
+      expect(screen.getByText('Segure o botão até encher.')).toBeInTheDocument()
+      expect(screen.getByText(/partidas já jogadas continuam no histórico/i)).toBeInTheDocument()
       expect(apagar).not.toHaveBeenCalled()
-      confirmar.mockRestore()
     })
 
-    it('confirmado, apaga e volta para a lista', async () => {
-      const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    it('segurando, apaga e só volta para a lista depois do sucesso visível', async () => {
       apagar.mockResolvedValue(undefined)
 
-      const { user } = montar()
-      await user.click(await screen.findByRole('button', { name: /Apagar time/ }))
+      montar()
+      const botao = await screen.findByRole('button', { name: /Apagar time/ })
+      vi.useFakeTimers()
+      fireEvent.pointerDown(botao, { button: 0 })
+      await act(async () => vi.advanceTimersByTimeAsync(1000))
 
-      await waitFor(() => expect(apagar).toHaveBeenCalledWith('time-1'))
-      await waitFor(() => expect(navegar).toHaveBeenCalledWith('/times'))
-      confirmar.mockRestore()
+      expect(apagar).toHaveBeenCalledWith('time-1')
+      expect(botao).toHaveAttribute('data-estado', 'feito')
+      expect(navegar).not.toHaveBeenCalled()
+      await act(async () => vi.advanceTimersByTimeAsync(900))
+      expect(navegar).toHaveBeenCalledWith('/times')
+      vi.useRealTimers()
     })
 
     it('o capitão vê o botão de convidar', async () => {

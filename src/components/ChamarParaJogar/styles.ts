@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 export const ModalOverlay = styled.div`
   position: fixed;
@@ -43,7 +44,7 @@ export const ListaDePartidas = styled.ul`
   list-style: none;
 `
 
-export const PartidaBotao = styled.button`
+export const PartidaBotao = styled(Botao).attrs({ tamanho: 'pequeno' })`
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -84,7 +85,7 @@ export const Vazio = styled.div`
   }
 `
 
-export const BotaoPrincipal = styled.button`
+export const BotaoPrincipal = styled(Botao).attrs({ tipo: 'principal' })`
   padding: 10px 18px;
   border: none;
   border-radius: ${({ theme }) => theme.radii.full};
@@ -99,7 +100,7 @@ export const BotaoPrincipal = styled.button`
   }
 `
 
-export const Fechar = styled.button`
+export const Fechar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   width: 100%;
   margin-top: ${({ theme }) => theme.spacing[4]};
   padding: 10px;

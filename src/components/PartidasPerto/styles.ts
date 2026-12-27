@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 
 /**
  * A altura mínima é critério de aceite, e não estética (#223).
@@ -80,6 +81,8 @@ export const Local = styled.strong`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  svg[data-modalidade] { font-size: 18px; }
 `
 
 export const Distancia = styled.span`
@@ -101,9 +104,11 @@ export const Linha = styled.span`
   gap: 6px;
   font-size: ${({ theme }) => theme.fontSizes.xs};
   color: ${({ theme }) => theme.colors.textSecondary};
+
+  svg[data-modalidade] { font-size: 18px; }
 `
 
-export const BotaoSecundario = styled.button`
+export const BotaoSecundario = styled(Botao).attrs({ tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;

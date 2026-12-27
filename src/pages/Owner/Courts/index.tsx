@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { usePageHeader, PageActions } from '../../../components/DashboardLayout/pageHeader'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
@@ -21,13 +21,15 @@ import * as placesService from '../../../services/places'
 import type { Court, CourtType, FaixaDeExpediente, Place } from '../../../types/api'
 import {
   BackBtn, CourtsGrid, CourtCard, CourtCardHeader, CourtIconBox, CourtInfo,
-  CourtName, CourtMeta, StatusBadge, CourtActions, ActionBtn, ErrorMsg,
+  CourtName, CourtMeta, StatusBadge, CourtActions, ErrorMsg,
   NewBtn, Modal, ModalOverlay, ModalBox, ModalHeader, ModalTitle, Form,
   FormGroup, Label, Input, Select, FieldError, ModalActions, CancelBtn,
   SubmitBtn, SeloCoberta, AvisoSemCobertura, AtalhoDoAviso, GrupoDeOpcoes, Opcoes, Opcao, Nota,
   OpcaoDoPreco, ErroDasFaixas,
 } from './styles'
 import EmptyState from '../../../components/EmptyState'
+import Botao from '../../../components/Botao'
+import SegurarParaConfirmar from '../../../components/SegurarParaConfirmar'
 
 const COURT_TYPES = [
   { value: 'SOCIETY',      label: 'Society' },
@@ -97,7 +99,7 @@ export default function OwnerCourts() {
   const [showModal, setShowModal]       = useState(false)
   const [submitting, setSubmitting]     = useState(false)
   const [toggling, setToggling]         = useState<string | null>(null)
-  const [deleting, setDeleting]         = useState<string | null>(null)
+  const botaoNovaQuadra = useRef<HTMLButtonElement>(null)
 
   /*
    * O preço por horário (web#474). Fica fora do `react-hook-form` pelo mesmo
@@ -288,17 +290,17 @@ export default function OwnerCourts() {
   }
 
   const handleDelete = async (court: Court) => {
-    if (!window.confirm(`Excluir a quadra "${court.name}"? Esta ação não pode ser desfeita.`)) return
-    setDeleting(court.id)
     try {
       await courtsService.deleteCourt(placeId!, court.id)
-      toast.success('Quadra excluída.')
-      await fetchData()
     } catch (err) {
       toastErroDeApi(err, 'Erro ao excluir quadra.')
-    } finally {
-      setDeleting(null)
+      throw err
     }
+  }
+
+  const concluirExclusao = (court: Court) => {
+    setCourts((atuais) => atuais.filter((item) => item.id !== court.id))
+    requestAnimationFrame(() => botaoNovaQuadra.current?.focus())
   }
 
   const placeName = place?.name ?? 'Estabelecimento'
@@ -313,7 +315,7 @@ export default function OwnerCourts() {
       {/* Ficava clicável com a assinatura vencida, porque mora fora do
           portão: o conteúdo abaixo era apagado e este botão não. */}
       <PageActions>
-        <NewBtn onClick={openCreate} disabled={!podeAlterar}>
+        <NewBtn ref={botaoNovaQuadra} onClick={openCreate} disabled={!podeAlterar}>
           <Plus size={16} aria-hidden />
           Nova Quadra
         </NewBtn>
@@ -335,7 +337,6 @@ export default function OwnerCourts() {
               Até lá, a previsão do tempo e o aviso de chuva tratam como descoberta.
             </span>
             <AtalhoDoAviso
-              variant="secondary"
               onClick={() => openEdit(semCobertura[0])}
               disabled={!podeAlterar}
             >
@@ -375,23 +376,25 @@ export default function OwnerCourts() {
                 </CourtCardHeader>
 
                 <CourtActions>
-                  <ActionBtn variant="secondary" onClick={() => openEdit(court)} disabled={!podeAlterar}>
+                  <Botao tamanho="pequeno" onClick={() => openEdit(court)} disabled={!podeAlterar}>
                     Editar
-                  </ActionBtn>
-                  <ActionBtn
-                    variant={court.status === 'OPEN' ? 'secondary' : 'success'}
+                  </Botao>
+                  <Botao
+                    tamanho="pequeno"
+                    tipo={court.status === 'OPEN' ? 'secundario' : 'principal'}
                     onClick={() => handleToggleStatus(court)}
                     disabled={toggling === court.id || !podeAlterar}
+                    carregando={toggling === court.id}
                   >
-                    {toggling === court.id ? '...' : court.status === 'OPEN' ? 'Fechar' : 'Abrir'}
-                  </ActionBtn>
-                  <ActionBtn
-                    variant="danger"
-                    onClick={() => handleDelete(court)}
-                    disabled={deleting === court.id || !podeAlterar}
-                  >
-                    {deleting === court.id ? '...' : 'Excluir'}
-                  </ActionBtn>
+                    {court.status === 'OPEN' ? 'Fechar' : 'Abrir'}
+                  </Botao>
+                  <SegurarParaConfirmar
+                    rotulo="Excluir"
+                    nomeDoQueAfeta={`quadra ${court.name}`}
+                    onConfirm={() => handleDelete(court)}
+                    aoConcluir={() => concluirExclusao(court)}
+                    disabled={!podeAlterar}
+                  />
                 </CourtActions>
               </CourtCard>
             )

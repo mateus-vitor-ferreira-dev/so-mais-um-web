@@ -40,7 +40,8 @@ export const IconeDoEsporte = styled.span`
   height: 42px;
   border-radius: ${({ theme }) => theme.radii.md};
   background: ${({ theme }) => theme.colors.primarySubtle};
-  font-size: 20px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 28px;
 `
 
 export const NomeDoEsporte = styled.h3`

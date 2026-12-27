@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, telaDeToque } from '../../styles/telas'
 
 export const Caixa = styled.div`
@@ -29,7 +30,7 @@ export const Acoes = styled.div`
   gap: ${({ theme }) => theme.spacing[3]};
 `
 
-export const BotaoPrimario = styled.button`
+export const BotaoPrimario = styled(Botao).attrs({ tipo: 'principal' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -54,7 +55,7 @@ export const BotaoPrimario = styled.button`
   ${alvoDeToque}
 `
 
-export const BotaoSecundario = styled.button`
+export const BotaoSecundario = styled(Botao)`
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -82,7 +83,7 @@ export const BotaoSecundario = styled.button`
  * que não resolve nada. Aqui ele é alcançável — foco, `aria-label`, área de
  * toque de 32px (44px em tela de toque) — e discreto.
  */
-export const Dispensar = styled.button`
+export const Dispensar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   position: absolute;
   top: ${({ theme }) => theme.spacing[2]};
   right: ${({ theme }) => theme.spacing[2]};

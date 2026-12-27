@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../../components/Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate } from '../../styles/telas'
 
 /* Largura, respiro e alinhamento são do layout (web#493): a página não
@@ -73,7 +74,7 @@ export const Selo = styled.span`
   color: ${({ theme }) => theme.colors.error};
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal' })`
   background: ${({ theme }) => theme.colors.primary};
   color: ${({ theme }) => theme.colors.textOnPrimary};
   border: none;
@@ -87,7 +88,7 @@ export const Botao = styled.button`
   ${alvoDeToque}
 `
 
-export const BotaoSecundario = styled(Botao)`
+export const BotaoSecundario = styled(BotaoBase).attrs({ tipo: 'secundario' })`
   background: none;
   color: ${({ theme }) => theme.colors.textSecondary};
   border: 1px solid ${({ theme }) => theme.colors.border};

@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import Botao from '../Botao'
 import { ALVO_DE_TOQUE, alvoDeToque, ate, telaDeToque } from '../../styles/telas'
 
 /**
@@ -134,7 +135,7 @@ export const Valor = styled.span`
   gap: 4px;
 `
 
-export const Remover = styled.button`
+export const Remover = styled(Botao).attrs({ tipo: 'perigo', tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -159,7 +160,7 @@ export const Nota = styled.p<{ $aviso?: boolean }>`
   color: ${({ theme, $aviso }) => ($aviso ? theme.colors.warningText : theme.colors.textSecondary)};
 `
 
-export const Adicionar = styled.button`
+export const Adicionar = styled(Botao).attrs({ tipo: 'discreto', tamanho: 'pequeno' })`
   display: inline-flex;
   align-items: center;
   gap: 4px;

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import Botao from '../../../components/Botao'
 import { TabelaResponsiva } from '../../../components/TabelaResponsiva'
 import { GradeDeNumeros } from '../../../components/GradeDeNumeros'
 import { alvoDeToque, ate } from '../../../styles/telas'
@@ -233,21 +234,4 @@ export const DetailValue = styled.span`
   overflow-wrap: anywhere;
 `
 
-export const ActionButton = styled.button`
-  background: transparent;
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.primary};
-  padding: 6px 12px;
-  border-radius: ${({ theme }) => theme.radii.md};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: bold;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: 0.2s;
-  &:hover {
-    background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textOnPrimary};
-  }
-
-  ${alvoDeToque}
-`
+export const ActionButton = styled(Botao).attrs({ tamanho: 'pequeno' })``

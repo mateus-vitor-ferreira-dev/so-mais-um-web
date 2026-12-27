@@ -5,8 +5,8 @@ import { DESENHOS, GENERICO, type Id } from './desenhos'
 interface SportIconProps {
   icon: string
   /**
-   * O emoji que a api serve. Não é mais desenhado aqui (#511): fica no dado para
-   * onde só cabe texto, como o `<option>` (ver `sportTextLabel`).
+   * Mantido por compatibilidade com o contrato da api. A interface usa sempre
+   * o SVG; em lugares que aceitam apenas texto, aparece somente o nome.
    */
   fallback?: string | null
   title?: string
@@ -23,22 +23,33 @@ const APELIDOS: Record<string, string> = {
 /**
  * O desenho da modalidade, do tamanho do texto em volta (`1em`).
  *
- * Todas as modalidades têm desenho próprio desde a #511 (ver `desenhos.tsx`). O
- * `icon` que a api passar a servir antes de ganhar desenho vira uma bola neutra,
- * e não um buraco no cartão.
+ * As modalidades usam o conjunto de traços aprovado (ver `desenhos.tsx`). Um
+ * `icon` novo vira um desenho genérico neutro, e não um buraco no cartão.
  */
 export default function SportIcon({ icon, title }: SportIconProps) {
-  // O `useId` do React traz caracteres que não valem dentro de `url(#…)`, e dois
-  // gradientes com o mesmo id na tela fazem o segundo desenho herdar o primeiro.
+  // O `useId` pode conter caracteres inadequados em `url(#…)`. Cada instância
+  // precisa de ids próprios para as máscaras dos desenhos sobrepostos.
   const base = `modalidade-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const desenho = icon === 'todos'
-    ? <LayoutGrid width="1em" height="1em" aria-hidden="true" focusable="false" data-modalidade="todos" />
+    ? <LayoutGrid width="1em" height="1em" strokeWidth={1.6} aria-hidden="true" focusable="false" data-modalidade="todos" />
     : (() => {
         const d = DESENHOS[APELIDOS[icon] ?? icon] ?? GENERICO
         const id: Id = (nome) => `${base}-${nome}`
         return (
-          <svg viewBox={d.viewBox} width="1em" height="1em" aria-hidden="true" focusable="false" data-modalidade={icon}>
+          <svg
+            viewBox="0 0 24 24"
+            width="1em"
+            height="1em"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+            data-modalidade={icon}
+          >
             {d.conteudo(id)}
           </svg>
         )

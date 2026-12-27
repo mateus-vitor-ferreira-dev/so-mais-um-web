@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+import BotaoBase from '../Botao'
 
 export const Caixa = styled.div`
   display: flex;
@@ -58,7 +59,7 @@ export const Acoes = styled.div`
   flex-wrap: wrap;
 `
 
-export const Botao = styled.button`
+export const Botao = styled(BotaoBase).attrs({ tipo: 'principal' })`
   border: none;
   border-radius: ${({ theme }) => theme.radii.sm};
   padding: 8px 16px;
@@ -74,7 +75,7 @@ export const Botao = styled.button`
   }
 `
 
-export const BotaoNeutro = styled(Botao)`
+export const BotaoNeutro = styled(BotaoBase).attrs({ tipo: 'secundario' })`
   background: transparent;
   color: ${({ theme }) => theme.colors.textSecondary};
   border: 1px solid ${({ theme }) => theme.colors.border};
