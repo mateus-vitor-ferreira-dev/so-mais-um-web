@@ -19,6 +19,7 @@ import {
   ThemeToggleBtn, LogoutBtn,
   Main, Topbar, TopbarRow, TopbarTitle, TopbarSub, TopbarActions, Content, LarguraDoConteudo,
   MobileMenuBtn, MobileOverlay,
+  MobileQuickNav, MobileQuickNavLink, MobileQuickNavMenu,
 } from './styles'
 
 function getInitials(name = ''): string {
@@ -65,6 +66,8 @@ export interface NavItemDef {
 
 export interface DashboardLayoutProps {
   navItems: NavItemDef[]
+  /** Atalhos persistentes no celular. Ausente nos painéis de admin, dono e professor. */
+  mobileNavItems?: NavItemDef[]
   tagline: string
   /** A cor da tagline e do papel: um token do tema, para o escuro trocar junto. */
   accent: 'primary' | 'warning'
@@ -100,6 +103,7 @@ export function tituloPadrao(navItems: NavItemDef[], pathname: string): string {
  */
 export default function DashboardLayout({
   navItems,
+  mobileNavItems,
   tagline,
   accent,
   sobreOUsuario,
@@ -112,6 +116,9 @@ export default function DashboardLayout({
   const sidebarRef = useRef<HTMLElement>(null)
   const mainRef = useRef<HTMLDivElement>(null)
   const mobileMenuBtnRef = useRef<HTMLButtonElement>(null)
+  const mobileQuickNavRef = useRef<HTMLElement>(null)
+  const mobileQuickMenuBtnRef = useRef<HTMLButtonElement>(null)
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [header, setHeaderState] = useState<{ title: string; sub?: string }>({ title: '' })
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
 
@@ -133,12 +140,18 @@ export default function DashboardLayout({
   const fecharMenuMobile = useCallback((devolverFoco = false) => {
     setMobileMenuOpen(false)
     if (devolverFoco) {
-      requestAnimationFrame(() => mobileMenuBtnRef.current?.focus())
+      requestAnimationFrame(() => menuTriggerRef.current?.focus())
     }
+  }, [])
+
+  const abrirMenuMobile = useCallback((gatilho: HTMLButtonElement) => {
+    menuTriggerRef.current = gatilho
+    setMobileMenuOpen(true)
   }, [])
 
   useEffect(() => {
     mainRef.current?.toggleAttribute('inert', mobileMenuOpen)
+    mobileQuickNavRef.current?.toggleAttribute('inert', mobileMenuOpen)
     if (!mobileMenuOpen) return
 
     const sidebar = sidebarRef.current
@@ -223,7 +236,7 @@ export default function DashboardLayout({
                   type="button"
                   title={`${label} faz parte de outro plano`}
                   onClick={() => {
-                    setMobileMenuOpen(false)
+                    fecharMenuMobile(true)
                     navigate(ROTA_PLANOS)
                   }}
                 >
@@ -238,7 +251,7 @@ export default function DashboardLayout({
                   to={to}
                   end={!!end}
                   state={levaOrigem ? { de: location.pathname } : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => fecharMenuMobile(true)}
                   onMouseEnter={() => prefetchRota(to)}
                   onFocus={() => prefetchRota(to)}
                 >
@@ -276,15 +289,20 @@ export default function DashboardLayout({
       <Main ref={mainRef}>
         <Topbar>
           <TopbarRow>
-            <MobileMenuBtn
-              ref={mobileMenuBtnRef}
-              type="button"
-              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((aberto) => !aberto)}
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </MobileMenuBtn>
+            {!mobileNavItems && (
+              <MobileMenuBtn
+                ref={mobileMenuBtnRef}
+                type="button"
+                aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                aria-expanded={mobileMenuOpen}
+                onClick={(evento) => {
+                  if (mobileMenuOpen) fecharMenuMobile(true)
+                  else abrirMenuMobile(evento.currentTarget)
+                }}
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </MobileMenuBtn>
+            )}
             <div className="page-heading">
               <TopbarTitle>{titulo}</TopbarTitle>
               {header.title && header.sub && <TopbarSub>{header.sub}</TopbarSub>}
@@ -299,7 +317,7 @@ export default function DashboardLayout({
           </TopbarRow>
         </Topbar>
 
-        <Content>
+        <Content $comBarraInferior={Boolean(mobileNavItems)}>
           <PageHeaderProvider value={headerContext}>
             <LarguraDoConteudo>
               <Suspense fallback={<ContentLoader />}>
@@ -309,6 +327,30 @@ export default function DashboardLayout({
           </PageHeaderProvider>
         </Content>
       </Main>
+
+      {mobileNavItems && (
+        <MobileQuickNav ref={mobileQuickNavRef} aria-label="Navegação rápida">
+          {mobileNavItems.map(({ to, label, icon: Icon, end }) => (
+            <MobileQuickNavLink key={to} to={to} end={Boolean(end)}>
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </MobileQuickNavLink>
+          ))}
+          <MobileQuickNavMenu
+            ref={mobileQuickMenuBtnRef}
+            type="button"
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={(evento) => {
+              if (mobileMenuOpen) fecharMenuMobile(true)
+              else abrirMenuMobile(evento.currentTarget)
+            }}
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            <span>Menu</span>
+          </MobileQuickNavMenu>
+        </MobileQuickNav>
+      )}
     </Shell>
   )
 }

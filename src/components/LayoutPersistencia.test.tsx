@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { useEffect } from 'react'
 import { Inbox } from 'lucide-react'
 import { Link, Route, Routes } from 'react-router-dom'
-import { act, fireEvent, renderWithProviders, screen, waitFor } from '../test/render'
+import { act, fireEvent, renderWithProviders, screen, waitFor, within } from '../test/render'
 import DashboardLayout, { tituloPadrao } from './DashboardLayout'
 import MainLayout from './MainLayout'
 import { PageActions, usePageHeader } from './DashboardLayout/pageHeader'
@@ -207,6 +207,63 @@ describe('menu móvel por teclado', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+})
+
+describe('barra inferior do jogador', () => {
+  it('existe só no MainLayout, com os quatro atalhos e o Menu; o painel mantém o botão do topo', () => {
+    const jogador = renderWithProviders(
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/home" element={<p>corpo</p>} />
+        </Route>
+      </Routes>,
+      { route: '/home' },
+    )
+
+    const barra = screen.getByLabelText('Navegação rápida')
+    expect(within(barra).getAllByRole('link', { hidden: true }).map((link) => link.textContent)).toEqual([
+      'Início', 'Buscar', 'Criar', 'Partidas',
+    ])
+    expect(within(barra).getAllByRole('link', { hidden: true })[0]).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByLabelText('Abrir menu')).not.toBeInTheDocument()
+
+    jogador.unmount()
+    renderWithProviders(
+      <Routes>
+        <Route element={<DashboardLayout navItems={[]} tagline="Painel" accent="primary" />}>
+          <Route index element={<p>painel</p>} />
+        </Route>
+      </Routes>,
+    )
+    expect(screen.queryByLabelText('Navegação rápida')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Abrir menu')).toBeInTheDocument()
+  })
+
+  it('Menu abre a gaveta, deixa barra e conteúdo inertes e recebe o foco de volta ao fechar', async () => {
+    const { user } = renderWithProviders(
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/home" element={<button type="button">Ação do conteúdo</button>} />
+        </Route>
+      </Routes>,
+      { route: '/home' },
+    )
+
+    const barra = screen.getByLabelText('Navegação rápida')
+    const menu = within(barra).getByRole('button', { hidden: true })
+    const focarMenu = vi.spyOn(menu, 'focus')
+    fireEvent.click(menu)
+
+    expect(document.activeElement?.closest('aside')).not.toBeNull()
+    expect(barra).toHaveAttribute('inert')
+    expect(screen.getByRole('button', { name: 'Ação do conteúdo' }).closest('[inert]')).not.toBeNull()
+
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(focarMenu).toHaveBeenCalled())
+    expect(barra).not.toHaveAttribute('inert')
+    expect(menu).toHaveFocus()
   })
 })
 
