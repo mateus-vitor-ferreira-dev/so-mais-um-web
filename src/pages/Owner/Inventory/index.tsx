@@ -19,7 +19,7 @@ import { codigoDeErro, mensagemDeErro } from '../../../utils/apiError'
 import { toastErroDeApi } from '../../../utils/toastErro'
 import {
   Actions, AlertBadge, DangerActions, FilterToggle, FormGrid,
-  HeaderActions, HistoryCard, HistoryHeader, HistoryItem, HistoryList, Input,
+  FieldError, HeaderActions, HistoryCard, HistoryHeader, HistoryItem, HistoryList, Input,
   Label, Modal, ModalActions, ModalBox, ModalOverlay, PageGrid,
   PrimaryButton, ProductCard, ProductGrid, ProductHeader, ProductMeta,
   QuickSale, SaleButton, SecondaryButton, Select, StockNumber, StockSummary,
@@ -30,6 +30,7 @@ import { SkeletonCard } from '../../../components/Skeleton'
 import { dataEHora } from '../../../utils/datas'
 import Botao from '../../../components/Botao'
 import SegurarParaConfirmar from '../../../components/SegurarParaConfirmar'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const UNIDADES: Array<{ value: InventoryUnit; label: string }> = [
   { value: 'UNIDADE', label: 'Unidade' },
@@ -48,7 +49,11 @@ const MOTIVO_LABEL: Record<InventoryMovementReason, string> = {
   PERDA: 'Perda',
   AJUSTE: 'Ajuste',
 }
-const productEmpty: ProductInput = {
+type ProductForm = {
+  [Field in keyof ProductInput]: ProductInput[Field] extends number ? ProductInput[Field] | '' : ProductInput[Field]
+}
+
+const productEmpty: ProductForm = {
   nome: '',
   unidade: 'UNIDADE',
   precoVendaCentavos: 0,
@@ -71,13 +76,15 @@ export default function OwnerInventory() {
   const [historyProductId, setHistoryProductId] = useState('')
   const [productModal, setProductModal] = useState(false)
   const [editing, setEditing] = useState<InventoryProduct | null>(null)
-  const [productForm, setProductForm] = useState<ProductInput>(productEmpty)
+  const [productForm, setProductForm] = useState<ProductForm>(productEmpty)
   const [movementModal, setMovementModal] = useState<MovementModal | null>(null)
   const [movementForm, setMovementForm] = useState<MovementInput>({
     tipo: 'ENTRADA',
     motivo: 'REPOSICAO',
     quantidade: 1,
   })
+  const [productSubmitted, setProductSubmitted] = useState(false)
+  const [movementFieldError, setMovementFieldError] = useState('')
   const [saleQuantities, setSaleQuantities] = useState<Record<string, string>>({})
   const botaoNovoProduto = useRef<HTMLButtonElement>(null)
 
@@ -126,10 +133,12 @@ export default function OwnerInventory() {
   const openNew = () => {
     setEditing(null)
     setProductForm(productEmpty)
+    setProductSubmitted(false)
     setProductModal(true)
   }
 
   const openEdit = (product: InventoryProduct) => {
+    setProductSubmitted(false)
     setEditing(product)
     setProductForm({
       nome: product.nome,
@@ -143,19 +152,19 @@ export default function OwnerInventory() {
 
   const saveProduct = async () => {
     if (!podeAlterar || !placeId) return
-    if (!productForm.nome.trim()) {
-      toast.error('Informe o nome do produto.')
-      return
-    }
+    setProductSubmitted(true)
+    const { quantidadeAtual, precoVendaCentavos, estoqueMinimo, ...fields } = productForm
+    if (!fields.nome.trim() || precoVendaCentavos === '' || estoqueMinimo === '') return
 
+    const data = { ...fields, precoVendaCentavos, estoqueMinimo }
     try {
       setSaving(true)
       if (editing) {
-        const { quantidadeAtual: _, ...data } = productForm
         await inventoryService.updateProduct(placeId, editing.id, data)
         toast.success('Produto atualizado.')
       } else {
-        await inventoryService.createProduct(placeId, productForm)
+        if (quantidadeAtual === '') return
+        await inventoryService.createProduct(placeId, { ...data, quantidadeAtual })
         toast.success('Produto cadastrado.')
       }
       setProductModal(false)
@@ -250,9 +259,10 @@ export default function OwnerInventory() {
   const saveMovement = async () => {
     if (!podeAlterar || !movementModal) return
     if (movementForm.quantidade < 1) {
-      toast.error('Informe uma quantidade válida.')
+      setMovementFieldError('Informe uma quantidade válida.')
       return
     }
+    setMovementFieldError('')
 
     try {
       setSaving(true)
@@ -437,22 +447,28 @@ export default function OwnerInventory() {
           <ModalBox role="dialog" aria-modal="true">
             <h2>{editing ? 'Editar produto' : 'Novo produto'}</h2>
             <FormGrid>
+              <NotaDeObrigatorios />
               <div className="wide">
-                <Label>Nome</Label>
+                <Label htmlFor="inventory-name">Nome<Obrigatorio /></Label>
                 <Input
+                  id="inventory-name"
                   value={productForm.nome}
                   onChange={(event) => setProductForm({ ...productForm, nome: event.target.value })}
                   placeholder="Ex.: Gatorade"
+                  aria-required="true"
                 />
+                {productSubmitted && !productForm.nome.trim() && <FieldError role="alert">Informe o nome do produto.</FieldError>}
               </div>
               <div>
-                <Label>Unidade</Label>
+                <Label htmlFor="inventory-unit">Unidade<Obrigatorio /></Label>
                 <Select
+                  id="inventory-unit"
                   value={productForm.unidade}
                   onChange={(event) => setProductForm({
                     ...productForm,
                     unidade: event.target.value as InventoryUnit,
                   })}
+                  aria-required="true"
                 >
                   {UNIDADES.map((unit) => (
                     <option key={unit.value} value={unit.value}>{unit.label}</option>
@@ -460,43 +476,58 @@ export default function OwnerInventory() {
                 </Select>
               </div>
               <div>
-                <Label>Preço de venda (R$)</Label>
+                <Label htmlFor="inventory-price">Preço de venda (R$)<Obrigatorio /></Label>
                 <Input
+                  id="inventory-price"
                   type="number"
                   min="0"
                   step="0.01"
-                  value={productForm.precoVendaCentavos / 100}
+                  value={productForm.precoVendaCentavos === '' ? '' : productForm.precoVendaCentavos / 100}
                   onChange={(event) => setProductForm({
                     ...productForm,
-                    precoVendaCentavos: Math.round(Number(event.target.value) * 100),
+                    precoVendaCentavos: event.target.value === '' ? '' : Math.round(Number(event.target.value) * 100),
                   })}
+                  aria-required="true"
                 />
+                {productSubmitted && productForm.precoVendaCentavos === '' && (
+                  <FieldError role="alert">Informe o preço de venda.</FieldError>
+                )}
               </div>
               {!editing && (
                 <div>
-                  <Label>Quantidade atual</Label>
+                  <Label htmlFor="inventory-current">Quantidade atual<Obrigatorio /></Label>
                   <Input
+                    id="inventory-current"
                     type="number"
                     min="0"
                     value={productForm.quantidadeAtual}
                     onChange={(event) => setProductForm({
                       ...productForm,
-                      quantidadeAtual: Number(event.target.value),
+                      quantidadeAtual: event.target.value === '' ? '' : Number(event.target.value),
                     })}
+                    aria-required="true"
                   />
+                  {productSubmitted && productForm.quantidadeAtual === '' && (
+                    <FieldError role="alert">Informe a quantidade atual.</FieldError>
+                  )}
                 </div>
               )}
               <div>
-                <Label>Estoque mínimo</Label>
+                <Label htmlFor="inventory-minimum">Estoque mínimo<Obrigatorio /></Label>
                 <Input
+                  id="inventory-minimum"
                   type="number"
                   min="0"
                   value={productForm.estoqueMinimo}
                   onChange={(event) => setProductForm({
                     ...productForm,
-                    estoqueMinimo: Number(event.target.value),
+                    estoqueMinimo: event.target.value === '' ? '' : Number(event.target.value),
                   })}
+                  aria-required="true"
                 />
+                {productSubmitted && productForm.estoqueMinimo === '' && (
+                  <FieldError role="alert">Informe o estoque mínimo.</FieldError>
+                )}
               </div>
             </FormGrid>
             <ModalActions>
@@ -529,14 +560,17 @@ export default function OwnerInventory() {
           <ModalBox role="dialog" aria-modal="true">
             <h2>{movementModal.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} · {movementModal.product.nome}</h2>
             <FormGrid>
+              <NotaDeObrigatorios />
               <div>
-                <Label>Motivo</Label>
+                <Label htmlFor="movement-reason">Motivo<Obrigatorio /></Label>
                 <Select
+                  id="movement-reason"
                   value={movementForm.motivo}
                   onChange={(event) => setMovementForm({
                     ...movementForm,
                     motivo: event.target.value as InventoryMovementReason,
                   })}
+                  aria-required="true"
                 >
                   {movementReasons.map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
@@ -544,8 +578,9 @@ export default function OwnerInventory() {
                 </Select>
               </div>
               <div>
-                <Label>Quantidade</Label>
+                <Label htmlFor="movement-quantity">Quantidade<Obrigatorio /></Label>
                 <Input
+                  id="movement-quantity"
                   autoFocus
                   type="number"
                   min="1"
@@ -554,11 +589,14 @@ export default function OwnerInventory() {
                     ...movementForm,
                     quantidade: Number(event.target.value),
                   })}
+                  aria-required="true"
                 />
+                {movementFieldError && <FieldError role="alert">{movementFieldError}</FieldError>}
               </div>
               <div className="wide">
-                <Label>Observação (opcional)</Label>
+                <Label htmlFor="movement-note">Observação</Label>
                 <Textarea
+                  id="movement-note"
                   value={movementForm.observacao ?? ''}
                   onChange={(event) => setMovementForm({
                     ...movementForm,

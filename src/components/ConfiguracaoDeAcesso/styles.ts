@@ -19,7 +19,7 @@ export const Secao = styled.fieldset`
 
 export const Legenda = styled.legend`
   padding: 0;
-  margin-bottom: ${({ theme }) => theme.spacing[1]};
+  margin-bottom: ${({ theme }) => theme.spacing[2]};
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
   color: ${({ theme }) => theme.colors.textPrimary};
@@ -54,8 +54,14 @@ export const Opcao = styled.label<{ $ativa: boolean }>`
     outline-offset: 2px;
   }
 
+  /* Largura própria: o formulário em volta costuma pedir 100% a todo input,
+     e aí a bolinha ocupava a linha e jogava o texto para baixo. */
   input {
-    margin-top: 2px;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 1px 0 0;
+    padding: 0;
     accent-color: ${({ theme }) => theme.colors.primary};
     flex-shrink: 0;
   }

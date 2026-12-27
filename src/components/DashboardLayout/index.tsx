@@ -54,6 +54,8 @@ export interface NavItemDef {
   levaOrigem?: boolean
   /** Insere um separador acima deste item. */
   divider?: boolean
+  /** A ação principal da área: botão cheio no menu e círculo na barra do celular. Um por menu. */
+  destaque?: boolean
   /** Repassado ao NavLink: exige correspondência exata da rota. */
   end?: boolean
   /**
@@ -228,7 +230,7 @@ export default function DashboardLayout({
         <Divider />
 
         <Nav>
-          {navItems.map(({ to, label, icon: Icon, badge, divider, end, bloqueado, levaOrigem }) => (
+          {navItems.map(({ to, label, icon: Icon, badge, divider, end, bloqueado, levaOrigem, destaque }) => (
             <span key={to}>
               {divider && <Divider />}
               {bloqueado ? (
@@ -249,6 +251,7 @@ export default function DashboardLayout({
                    mesmo ganho — só o mouse deixaria esse usuário de fora. */
                 <NavItem
                   to={to}
+                  $destaque={destaque}
                   end={!!end}
                   state={levaOrigem ? { de: location.pathname } : undefined}
                   onClick={() => fecharMenuMobile(true)}
@@ -330,8 +333,8 @@ export default function DashboardLayout({
 
       {mobileNavItems && (
         <MobileQuickNav ref={mobileQuickNavRef} aria-label="Navegação rápida">
-          {mobileNavItems.map(({ to, label, icon: Icon, end }) => (
-            <MobileQuickNavLink key={to} to={to} end={Boolean(end)}>
+          {mobileNavItems.map(({ to, label, icon: Icon, end, destaque }) => (
+            <MobileQuickNavLink key={to} to={to} end={Boolean(end)} $destaque={destaque}>
               <Icon aria-hidden="true" />
               <span>{label}</span>
             </MobileQuickNavLink>

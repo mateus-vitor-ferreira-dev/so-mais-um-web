@@ -93,6 +93,12 @@ export const Textarea = styled.textarea`
   color: ${({ theme }) => theme.colors.textPrimary};
 `
 
+export const FieldError = styled.p`
+  margin: 6px 0 0;
+  color: ${({ theme }) => theme.colors.error};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+`
+
 export const PrimaryButton = styled(Botao).attrs({ tipo: 'principal' })``
 
 export const SecondaryButton = styled(Botao)``

@@ -14,7 +14,7 @@ const MARCAS = {
   },
   PRIVATE: {
     rotulo: 'Privada',
-    titulo: 'Fora da busca, e o endereço sozinho não abre.',
+    titulo: 'Fora da busca, e o link sozinho não abre.',
     Icone: Lock,
   },
 } as const

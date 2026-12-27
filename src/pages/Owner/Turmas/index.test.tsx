@@ -92,6 +92,16 @@ beforeEach(() => {
 })
 
 describe('OwnerTurmas', () => {
+  it('marca os dados da turma como obrigatórios e deixa professor opcional', async () => {
+    const { user } = monta()
+    await user.click(await screen.findByRole('button', { name: /nova turma/i }))
+
+    expect(screen.getByLabelText('Quadra')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Modalidade')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Dia da semana')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Professor')).not.toHaveAttribute('aria-required')
+  })
+
   it('está no menu do owner, com cadeado quando o plano não abre a escolinha', () => {
     // Desde a api#531 a escolinha é paga. O item **não some** do menu — é assim
     // que o dono descobre que existe, e menu que some não vende plano nenhum.

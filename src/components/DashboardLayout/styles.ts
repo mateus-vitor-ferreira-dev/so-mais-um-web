@@ -1,4 +1,4 @@
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import { NavLink } from 'react-router-dom'
 import { alvoDeToque, ate, LARGURA_DE_LEITURA } from '../../styles/telas'
 
@@ -99,7 +99,7 @@ export const Nav = styled.nav`
   flex: 1;
 `
 
-export const NavItem = styled(NavLink)`
+export const NavItem = styled(NavLink)<{ $destaque?: boolean }>`
   display: flex;
   align-items: center;
   gap: 10px;
@@ -128,6 +128,23 @@ export const NavItem = styled(NavLink)`
     width: 18px;
     height: 18px;
   }
+
+  ${({ $destaque, theme }) => $destaque && css`
+    justify-content: center;
+    margin-bottom: ${theme.spacing[3]};
+    padding: 12px;
+    font-weight: ${theme.fontWeights.semibold};
+
+    &, &:hover, &.active {
+      background: ${theme.colors.primary};
+      color: ${theme.colors.textOnPrimary};
+    }
+    &:hover, &.active { background: ${theme.colors.primaryHover}; }
+    &:focus-visible {
+      outline: 2px solid ${theme.colors.primary};
+      outline-offset: 2px;
+    }
+  `}
 `
 
 /**
@@ -365,7 +382,7 @@ export const MobileQuickNav = styled.nav`
   }
 `
 
-export const MobileQuickNavLink = styled(NavLink)`
+export const MobileQuickNavLink = styled(NavLink)<{ $destaque?: boolean }>`
   ${itemDaBarraInferior}
   display: flex;
   flex-direction: column;
@@ -387,6 +404,21 @@ export const MobileQuickNavLink = styled(NavLink)`
   }
 
   svg { width: 20px; height: 20px; }
+
+  ${({ $destaque, theme }) => $destaque && css`
+    /* Dentro da barra, sem subir: um círculo saltado cobriria o botão que
+       estivesse no fim do conteúdo. */
+    svg {
+      box-sizing: border-box;
+      width: 32px;
+      height: 32px;
+      margin: -6px 0;
+      padding: 6px;
+      border-radius: 50%;
+      background: ${theme.colors.primary};
+      color: ${theme.colors.textOnPrimary};
+    }
+  `}
 `
 
 export const MobileQuickNavMenu = styled.button`

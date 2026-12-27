@@ -61,7 +61,7 @@ describe('LancarPlacar — o que impede o envio', () => {
   it('placar pela metade não deixa lançar, e diz por quê', async () => {
     const { user } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
 
     expect(screen.getByRole('button', { name: 'Lançar placar' })).toBeDisabled()
     expect(screen.getByText(/Preencha o placar dos dois lados/)).toBeInTheDocument()
@@ -70,8 +70,8 @@ describe('LancarPlacar — o que impede o envio', () => {
   it('empate é barrado antes de enviar, com a razão explicada', async () => {
     const { user } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
-    await user.type(screen.getByLabelText('Placar de Marcelo Vidal'), '12')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Marcelo Vidal'), '12')
 
     // A API também recusa (DRAW_NOT_ALLOWED). Barrar aqui é para o árbitro não
     // descobrir isso depois de confirmar.
@@ -85,7 +85,7 @@ describe('LancarPlacar — o que impede o envio', () => {
 
     // A API responde 422 aqui, então um formulário seria um erro garantido.
     expect(screen.getByText(/ainda não tem os dois participantes definidos/)).toBeInTheDocument()
-    expect(screen.queryByLabelText('Placar de Juliana Prado')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Juliana Prado')).not.toBeInTheDocument()
   })
 })
 
@@ -93,8 +93,8 @@ describe('LancarPlacar — confirmar e enviar', () => {
   it('confirma dizendo o que vai acontecer, e só então envia', async () => {
     const { user, onLancado } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
-    await user.type(screen.getByLabelText('Placar de Marcelo Vidal'), '10')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Marcelo Vidal'), '10')
     await user.click(screen.getByRole('button', { name: 'Lançar placar' }))
 
     // A confirmação diz o placar e quem avança — "tem certeza?" não informaria
@@ -113,12 +113,12 @@ describe('LancarPlacar — confirmar e enviar', () => {
   it('dá para voltar da confirmação sem enviar nada', async () => {
     const { user } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
-    await user.type(screen.getByLabelText('Placar de Marcelo Vidal'), '10')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Marcelo Vidal'), '10')
     await user.click(screen.getByRole('button', { name: 'Lançar placar' }))
     await user.click(screen.getByRole('button', { name: 'Voltar' }))
 
-    expect(screen.getByLabelText('Placar de Juliana Prado')).toHaveValue(12)
+    expect(screen.getByLabelText('Juliana Prado')).toHaveValue(12)
     expect(enviar).not.toHaveBeenCalled()
   })
 
@@ -140,14 +140,14 @@ describe('LancarPlacar — confirmar e enviar', () => {
   it('marcar W.O. desabilita os campos de placar sem apagar o que foi digitado', async () => {
     const { user } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
     await user.click(screen.getByRole('checkbox', { name: /Vitória por W.O./ }))
 
-    expect(screen.getByLabelText('Placar de Juliana Prado')).toBeDisabled()
+    expect(screen.getByLabelText('Juliana Prado')).toBeDisabled()
 
     // Quem marcou sem querer volta ao que tinha, em vez de redigitar.
     await user.click(screen.getByRole('checkbox', { name: /Vitória por W.O./ }))
-    expect(screen.getByLabelText('Placar de Juliana Prado')).toHaveValue(12)
+    expect(screen.getByLabelText('Juliana Prado')).toHaveValue(12)
   })
 
   it('erro da API aparece na tela e devolve a edição', async () => {
@@ -160,14 +160,14 @@ describe('LancarPlacar — confirmar e enviar', () => {
 
     const { user } = monta()
 
-    await user.type(screen.getByLabelText('Placar de Juliana Prado'), '12')
-    await user.type(screen.getByLabelText('Placar de Marcelo Vidal'), '10')
+    await user.type(screen.getByLabelText('Juliana Prado'), '12')
+    await user.type(screen.getByLabelText('Marcelo Vidal'), '10')
     await user.click(screen.getByRole('button', { name: 'Lançar placar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar e lançar' }))
 
     // Sai da confirmação de volta para o formulário: insistir no "confirmar"
     // sem poder editar não levaria a lugar nenhum.
     expect(await screen.findByRole('alert')).toHaveTextContent('A partida ainda não foi marcada.')
-    expect(screen.getByLabelText('Placar de Juliana Prado')).toBeInTheDocument()
+    expect(screen.getByLabelText('Juliana Prado')).toBeInTheDocument()
   })
 })

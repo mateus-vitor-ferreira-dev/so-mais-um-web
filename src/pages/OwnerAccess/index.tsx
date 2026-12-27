@@ -12,6 +12,7 @@ import {
   Tabs, Tab, Form, Field, Row, Label, Input, ErrorMsg, SubmitBtn, ForgotLink,
   LockBadge,
 } from './styles'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 
 const BENEFITS = [
   'Agenda e gestão do espaço',
@@ -154,17 +155,20 @@ export default function OwnerAccess() {
 
               {tab === 'register' ? (
                 <Form onSubmit={regForm.handleSubmit(onRegister)} noValidate>
+                  <NotaDeObrigatorios />
                   <Field>
                     <Label htmlFor="parceiro-email-do-convite">E-mail (do convite)</Label>
                     <Input id="parceiro-email-do-convite" value={inviteEmail} disabled />
                   </Field>
 
                   <Field>
-                    <Label>Nome completo</Label>
+                    <Label htmlFor="owner-register-name">Nome completo<Obrigatorio /></Label>
                     <Input
+                      id="owner-register-name"
                       {...regForm.register('name')}
                       placeholder="Ex: João da Silva"
                       $error={!!regForm.formState.errors.name}
+                      aria-required="true"
                     />
                     {regForm.formState.errors.name && (
                       <ErrorMsg>{regForm.formState.errors.name.message}</ErrorMsg>
@@ -173,24 +177,28 @@ export default function OwnerAccess() {
 
                   <Row>
                     <Field>
-                      <Label>Senha</Label>
+                      <Label htmlFor="owner-register-password">Senha<Obrigatorio /></Label>
                       <Input
+                        id="owner-register-password"
                         {...regForm.register('password')}
                         type="password"
-                        placeholder="Mín. 6 caracteres"
+                        placeholder="6+ caracteres"
                         $error={!!regForm.formState.errors.password}
+                        aria-required="true"
                       />
                       {regForm.formState.errors.password && (
                         <ErrorMsg>{regForm.formState.errors.password.message}</ErrorMsg>
                       )}
                     </Field>
                     <Field>
-                      <Label>Confirmar</Label>
+                      <Label htmlFor="owner-register-confirm">Confirmar senha<Obrigatorio /></Label>
                       <Input
+                        id="owner-register-confirm"
                         {...regForm.register('confirmPassword')}
                         type="password"
                         placeholder="Repita a senha"
                         $error={!!regForm.formState.errors.confirmPassword}
+                        aria-required="true"
                       />
                       {regForm.formState.errors.confirmPassword && (
                         <ErrorMsg>{regForm.formState.errors.confirmPassword.message}</ErrorMsg>
@@ -209,12 +217,14 @@ export default function OwnerAccess() {
               ) : (
                 <Form onSubmit={loginForm.handleSubmit(onLogin)} noValidate>
                   <Field>
-                    <Label>E-mail</Label>
+                    <Label htmlFor="owner-login-email">E-mail</Label>
                     <Input
+                      id="owner-login-email"
                       {...loginForm.register('email')}
                       type="email"
                       placeholder="seu@email.com"
                       $error={!!loginForm.formState.errors.email}
+                      aria-required="true"
                     />
                     {loginForm.formState.errors.email && (
                       <ErrorMsg>{loginForm.formState.errors.email.message}</ErrorMsg>
@@ -222,12 +232,14 @@ export default function OwnerAccess() {
                   </Field>
 
                   <Field>
-                    <Label>Senha</Label>
+                    <Label htmlFor="owner-login-password">Senha</Label>
                     <Input
+                      id="owner-login-password"
                       {...loginForm.register('password')}
                       type="password"
                       placeholder="Sua senha"
                       $error={!!loginForm.formState.errors.password}
+                      aria-required="true"
                     />
                     {loginForm.formState.errors.password && (
                       <ErrorMsg>{loginForm.formState.errors.password.message}</ErrorMsg>

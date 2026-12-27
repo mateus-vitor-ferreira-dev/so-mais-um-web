@@ -20,6 +20,7 @@ import {
   Vazio, Voltar,
 } from './styles'
 import { dataCurta } from '../../../utils/datas'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
@@ -178,19 +179,21 @@ export default function OwnerAlunos() {
             )}
             noValidate
           >
+            <NotaDeObrigatorios />
             <Campo>
-              <Rotulo htmlFor="nome">Nome do aluno</Rotulo>
-              <Input id="nome" placeholder="Joana Ribeiro" $erro={Boolean(errors.nome)} {...register('nome')} />
+              <Rotulo htmlFor="nome">Nome do aluno<Obrigatorio /></Rotulo>
+              <Input id="nome" placeholder="Joana Ribeiro" $erro={Boolean(errors.nome)} {...register('nome')} aria-required="true" />
               {errors.nome && <ErroDoCampo>{errors.nome.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="contato">Contato</Rotulo>
+              <Rotulo htmlFor="contato">Contato<Obrigatorio /></Rotulo>
               <Input
                 id="contato"
                 placeholder="Telefone, e-mail ou o que tiver"
                 $erro={Boolean(errors.contato)}
                 {...register('contato')}
+                aria-required="true"
               />
               {errors.contato && <ErroDoCampo>{errors.contato.message}</ErroDoCampo>}
             </Campo>

@@ -16,6 +16,7 @@ import * as usersService from '../../services/users'
 import { uploadImage } from '../../services/cloudinary'
 import { env } from '../../config/env'
 import { mensagemDeErro } from '../../utils/apiError'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 import {
   PageWrapper, TabsRow, TabBtn,
   SectionTitle, SectionDivider,
@@ -309,24 +310,24 @@ export default function Profile() {
           <Form onSubmit={handleProfile(onSaveProfile)}>
             <FormGrid>
               <Field>
-                <Label>Nome completo</Label>
-                <Input {...regProfile('name')} placeholder="Seu nome" />
+                <Label htmlFor="profile-name">Nome completo</Label>
+                <Input id="profile-name" {...regProfile('name')} placeholder="Seu nome" />
                 {errP.name && <FieldError>{errP.name.message}</FieldError>}
               </Field>
               <Field>
-                <Label>Telefone</Label>
+                <Label htmlFor="profile-phone">Telefone</Label>
                 <Controller
                   name="phone"
                   control={profileControl}
                   render={({ field }) => (
-                    <PhoneInput {...field} value={field.value ?? ''} error={!!errP.phone} />
+                    <PhoneInput id="profile-phone" {...field} value={field.value ?? ''} error={!!errP.phone} />
                   )}
                 />
                 {errP.phone && <FieldError>{errP.phone.message}</FieldError>}
               </Field>
               <Field>
-                <Label>Chave Pix</Label>
-                <Input {...regProfile('pixKey')} placeholder="CPF, e-mail, telefone ou chave aleatória" />
+                <Label htmlFor="profile-pix">Chave Pix</Label>
+                <Input id="profile-pix" {...regProfile('pixKey')} placeholder="CPF, e-mail, telefone ou chave aleatória" />
                 {errP.pixKey && <FieldError>{errP.pixKey.message}</FieldError>}
               </Field>
               <input type="hidden" {...regProfile('avatarUrl')} />
@@ -363,11 +364,13 @@ export default function Profile() {
         {/* Tab: Alterar Senha */}
         {activeTab === 'password' && (
           <Form onSubmit={handlePwd(onSavePassword)}>
+            <NotaDeObrigatorios />
 
             {/* Passo 1 — confirmar senha atual */}
             <Field>
-              <Label>Confirme sua senha atual</Label>
+              <Label htmlFor="profile-current-password">Confirme sua senha atual<Obrigatorio /></Label>
               <PasswordInput
+                id="profile-current-password"
                 value={currentPwd}
                 onChange={e => { setCurrentPwd(e.target.value); setCurrentPwdErr('') }}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleVerify() } }}
@@ -375,6 +378,7 @@ export default function Profile() {
                 $error={!!currentPwdErr}
                 name="currentPassword"
                 disabled={pwdStep === 2}
+                aria-required="true"
               />
               {currentPwdErr && <FieldError>{currentPwdErr}</FieldError>}
             </Field>
@@ -390,20 +394,24 @@ export default function Profile() {
               <StepBox>
                 <FormGrid>
                   <Field>
-                    <Label>Nova senha</Label>
+                    <Label htmlFor="profile-new-password">Nova senha<Obrigatorio /></Label>
                     <PasswordInput
+                      id="profile-new-password"
                       {...regPwd('newPassword')}
-                      placeholder="Mín. 6 caracteres"
+                      placeholder="6+ caracteres"
                       $error={!!errPwd.newPassword}
+                      aria-required="true"
                     />
                     {errPwd.newPassword && <FieldError>{errPwd.newPassword.message}</FieldError>}
                   </Field>
                   <Field>
-                    <Label>Confirmar nova senha</Label>
+                    <Label htmlFor="profile-confirm-password">Confirmar nova senha<Obrigatorio /></Label>
                     <PasswordInput
+                      id="profile-confirm-password"
                       {...regPwd('confirmNewPassword')}
                       placeholder="Repita a nova senha"
                       $error={!!errPwd.confirmNewPassword}
+                      aria-required="true"
                     />
                     {errPwd.confirmNewPassword && <FieldError>{errPwd.confirmNewPassword.message}</FieldError>}
                   </Field>
@@ -448,8 +456,8 @@ export default function Profile() {
               <li>participações e avaliações permanecem sem sua identificação.</li>
             </ul>
             <Field>
-              <Label htmlFor="delete-confirmation">Digite EXCLUIR MINHA CONTA</Label>
-              <Input id="delete-confirmation" value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} autoComplete="off" />
+              <Label htmlFor="delete-confirmation">Digite EXCLUIR MINHA CONTA<Obrigatorio /></Label>
+              <Input id="delete-confirmation" value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} autoComplete="off" aria-required="true" />
             </Field>
             <Field>
               <Label htmlFor="delete-password">Senha atual (se sua conta tiver senha)</Label>

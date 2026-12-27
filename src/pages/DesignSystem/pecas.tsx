@@ -4,6 +4,7 @@ import CaptainBadge from '../../components/CaptainBadge'
 import CartaoDePartida, { type PartidaDoCartao } from '../../components/CartaoDePartida'
 import EmptyState from '../../components/EmptyState'
 import CarregarMais from '../../components/CarregarMais'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 import ErrorState from '../../components/ErrorState'
 import FaixaDoTempo from '../../components/FaixaDoTempo'
 import MarcaDoTime from '../../components/MarcaDoTime'
@@ -191,6 +192,17 @@ export const PECAS: Peca[] = [
           <EmptyState comMoldura>Este time ainda não jogou nenhuma partida.</EmptyState>
         ),
       },
+    ],
+  },
+  {
+    nome: 'CampoObrigatorio',
+    onde: 'components/CampoObrigatorio',
+    porque:
+      'O mesmo asterisco em todo formulário, com a nota que explica o que ele quer dizer. O campo ' +
+      'leva aria-required: o asterisco é só para quem vê.',
+    estados: [
+      { rotulo: 'no rótulo', render: () => <span>Data e horário<Obrigatorio /></span> },
+      { rotulo: 'nota no topo do formulário', render: () => <NotaDeObrigatorios /> },
     ],
   },
   {

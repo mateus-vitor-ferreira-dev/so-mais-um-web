@@ -8,10 +8,11 @@ import type { NavItemDef } from '../DashboardLayout'
 import { formatarNota } from '../../utils/numeros'
 
 const NAV_ITEMS: NavItemDef[] = [
+  // Primeiro e em destaque: é a ação principal de quem joga, não mais uma seção.
+  { to: '/criar-partida',   label: 'Criar Partida',   icon: Plus, destaque: true },
   { to: '/home',           label: 'Início',          icon: Home          },
   { to: '/quero-jogar',    label: 'Quero Jogar',     icon: Search        },
   { to: '/day-uses',       label: 'Day uses',        icon: Ticket        },
-  { to: '/criar-partida',   label: 'Criar Partida',   icon: Plus          },
   { to: '/torneios',       label: 'Torneios',        icon: Trophy        },
   { to: '/minhas-partidas', label: 'Minhas Partidas', icon: ClipboardList },
   { to: '/times',          label: 'Meus Times',      icon: Users         },
@@ -30,7 +31,7 @@ const NAV_ITEMS: NavItemDef[] = [
 const MOBILE_NAV_ITEMS: NavItemDef[] = [
   { to: '/home', label: 'Início', icon: Home },
   { to: '/quero-jogar', label: 'Buscar', icon: Search },
-  { to: '/criar-partida', label: 'Criar', icon: Plus },
+  { to: '/criar-partida', label: 'Criar', icon: Plus, destaque: true },
   { to: '/minhas-partidas', label: 'Partidas', icon: ClipboardList },
 ]
 

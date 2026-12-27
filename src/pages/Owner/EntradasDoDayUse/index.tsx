@@ -18,6 +18,7 @@ import {
   Input, LinhaDaPessoa, Lista, Resumo, Rotulo, Select, TituloDaCaixa, Topo, Vazio, Voltar,
 } from '../DayUses/styles'
 import { formatarReais } from '../../../utils/formatCurrency'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const schema = yup.object({
   nome: yup.string().trim().min(2, 'Nome muito curto').required('Informe o nome'),
@@ -163,15 +164,16 @@ export default function OwnerEntradasDoDayUse() {
 
         {abrindo && (
           <Form onSubmit={handleSubmit((dados) => registrar.mutate(dados))}>
+            <NotaDeObrigatorios />
             <Campo>
-              <Rotulo htmlFor="nome">Nome</Rotulo>
-              <Input id="nome" {...register('nome')} />
+              <Rotulo htmlFor="nome">Nome<Obrigatorio /></Rotulo>
+              <Input id="nome" {...register('nome')} aria-required="true" />
               {errors.nome && <ErroDoCampo>{errors.nome.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="contato">Contato</Rotulo>
-              <Input id="contato" placeholder="Telefone ou e-mail" {...register('contato')} />
+              <Rotulo htmlFor="contato">Contato<Obrigatorio /></Rotulo>
+              <Input id="contato" placeholder="Telefone ou e-mail" {...register('contato')} aria-required="true" />
               {errors.contato && <ErroDoCampo>{errors.contato.message}</ErroDoCampo>}
             </Campo>
 

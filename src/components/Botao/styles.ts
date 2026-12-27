@@ -73,6 +73,9 @@ export const Base = styled.button<{ $tipo: TipoDoBotao; $tamanho: TamanhoDoBotao
     cursor: not-allowed;
   }
 
+  /* Sem isto o ícone senta na linha de base do texto e fica alto. */
+  > .icone { display: inline-flex; }
+
   > svg, > .icone > svg {
     width: 1.15em;
     height: 1.15em;

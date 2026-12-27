@@ -23,6 +23,7 @@ import CaptainBadge from '../../components/CaptainBadge'
 import ErrorState from '../../components/ErrorState'
 import EmptyState from '../../components/EmptyState'
 import { PageActions, usePageHeader } from '../../components/DashboardLayout/pageHeader'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 
 const MAX_NOME = 60
 const MAX_CIDADE = 80
@@ -204,8 +205,9 @@ export default function Times() {
             <h2 id="titulo-criar-time">Criar time</h2>
 
             <Form onSubmit={enviar} noValidate>
+              <NotaDeObrigatorios />
               <label htmlFor="nome-do-time">
-                Nome
+                Nome<Obrigatorio />
                 <input
                   id="nome-do-time"
                   ref={primeiroCampo}
@@ -213,15 +215,17 @@ export default function Times() {
                   maxLength={MAX_NOME}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Os Boleiros"
+                  aria-required="true"
                 />
               </label>
 
               <label htmlFor="modalidade-do-time">
-                Modalidade principal
+                Modalidade principal<Obrigatorio />
                 <select
                   id="modalidade-do-time"
                   value={form.sport}
                   onChange={(e) => setForm({ ...form, sport: e.target.value as CourtType })}
+                  aria-required="true"
                 >
                   <option value="">Escolha…</option>
                   {sports.map((s) => (
@@ -231,13 +235,14 @@ export default function Times() {
               </label>
 
               <label htmlFor="cidade-do-time">
-                Cidade
+                Cidade<Obrigatorio />
                 <input
                   id="cidade-do-time"
                   value={form.city}
                   maxLength={MAX_CIDADE}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
                   placeholder="Campinas"
+                  aria-required="true"
                 />
               </label>
 

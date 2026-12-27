@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { usePageHeader } from '../../../components/DashboardLayout/pageHeader'
 import { useNavigate } from 'react-router-dom'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
@@ -219,30 +220,31 @@ export default function OwnerPlaces() {
             </ModalHeader>
 
             <Form onSubmit={handleEdit(onEditSubmit)}>
+              <NotaDeObrigatorios />
               <FormGroup>
-                <Label>Nome *</Label>
-                <Input {...regEdit('name')} placeholder="Nome do estabelecimento" />
+                <Label htmlFor="place-name">Nome<Obrigatorio /></Label>
+                <Input id="place-name" aria-required="true" {...regEdit('name')} placeholder="Nome do estabelecimento" />
                 {editErrors.name && <FieldError>{editErrors.name.message}</FieldError>}
               </FormGroup>
               <FormGroup>
-                <Label>Rua</Label>
-                <Input {...regEdit('street')} placeholder="Nome da rua" />
+                <Label htmlFor="place-street">Rua</Label>
+                <Input id="place-street" {...regEdit('street')} placeholder="Nome da rua" />
               </FormGroup>
               <FormGroup>
-                <Label>Número</Label>
-                <Input {...regEdit('number')} placeholder="Ex.: 123" />
+                <Label htmlFor="place-number">Número</Label>
+                <Input id="place-number" {...regEdit('number')} placeholder="Ex.: 123" />
               </FormGroup>
               <FormGroup>
-                <Label>Complemento</Label>
-                <Input {...regEdit('complement')} placeholder="Apto, sala, bloco..." />
+                <Label htmlFor="place-complement">Complemento</Label>
+                <Input id="place-complement" {...regEdit('complement')} placeholder="Apto, sala, bloco..." />
               </FormGroup>
               <FormGroup>
-                <Label>Bairro</Label>
-                <Input {...regEdit('neighborhood')} placeholder="Nome do bairro" />
+                <Label htmlFor="place-neighborhood">Bairro</Label>
+                <Input id="place-neighborhood" {...regEdit('neighborhood')} placeholder="Nome do bairro" />
               </FormGroup>
               <FormGroup>
-                <Label>Cidade</Label>
-                <Input {...regEdit('city')} placeholder="Ex.: São Paulo" />
+                <Label htmlFor="place-city">Cidade</Label>
+                <Input id="place-city" {...regEdit('city')} placeholder="Ex.: São Paulo" />
               </FormGroup>
 
               <ModalActions>
