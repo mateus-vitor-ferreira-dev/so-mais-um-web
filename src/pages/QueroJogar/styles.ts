@@ -142,7 +142,7 @@ export const MapWrapper = styled.div`
 export const ResultsCount = styled.div`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.textSecondary};
-  margin-bottom: ${({ theme }) => theme.spacing[4]};
+  margin: ${({ theme }) => theme.spacing[4]} 0;
 `
 
 export const Grid = styled.div`

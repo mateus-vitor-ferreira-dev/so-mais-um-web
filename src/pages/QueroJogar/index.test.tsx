@@ -147,12 +147,23 @@ describe('QueroJogar — listagem', () => {
     expect(await screen.findByText('1 partida encontrada')).toBeInTheDocument()
   })
 
-  it('não quebra quando a busca falha — mostra lista vazia', async () => {
+  it('sem nenhuma partida, oferece criar uma', async () => {
+    buscaEventos.mockResolvedValue(criaBuscaDePartidas([]))
+
+    renderWithProviders(<QueroJogar />)
+
+    expect(await screen.findByText('Nenhuma partida aberta agora')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Criar partida' })).toBeInTheDocument()
+    // Sem filtro ligado não há o que limpar.
+    expect(screen.queryByRole('button', { name: 'Limpar busca' })).not.toBeInTheDocument()
+  })
+
+  it('não quebra quando a busca falha — diz que falhou, e não que está vazio', async () => {
     buscaEventos.mockRejectedValue(erroDaApi('API fora do ar', 500))
 
     renderWithProviders(<QueroJogar />)
 
-    expect(await screen.findByText('0 partidas encontradas')).toBeInTheDocument()
+    expect(await screen.findByText(/Não foi possível buscar as partidas/)).toBeInTheDocument()
   })
 })
 

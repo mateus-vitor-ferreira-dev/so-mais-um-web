@@ -2,7 +2,7 @@ import { Suspense, lazy, useState, useMemo } from 'react'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, Search, CheckCircle, SlidersHorizontal, X, Navigation, Sunrise, Sun, Moon, LayoutGrid, ChevronDown } from 'lucide-react'
+import { ArrowLeft, Search, CheckCircle, SlidersHorizontal, X, Navigation, Sunrise, Sun, Moon, LayoutGrid, ChevronDown, Plus, SearchX } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { playerService } from '../../services/playerService'
 import { chaves } from '../../lib/queryClient'
@@ -14,6 +14,9 @@ import { temDistancia } from '../../types/api'
 import { useSports } from '../../hooks/useSports'
 import { SkeletonCard } from '../../components/Skeleton'
 import { EtiquetaDeRequisitos } from '../../components/RequisitosDaPartida'
+import Botao from '../../components/Botao'
+import EmptyState from '../../components/EmptyState'
+import ErrorState from '../../components/ErrorState'
 import CartaoDePartida from '../../components/CartaoDePartida'
 import { sportTextLabel } from '../../utils/sportText'
 import { mensagemDeErro } from '../../utils/apiError'
@@ -122,6 +125,7 @@ export default function QueroJogar() {
   const {
     data: paginas,
     isPending: loading,
+    isError,
     isFetchingNextPage: loadingMore,
     hasNextPage: hasMore,
     fetchNextPage,
@@ -196,6 +200,8 @@ export default function QueroJogar() {
     filterVagas,
     raioAtivo,
   ].filter(Boolean).length
+
+  const buscaRestrita = activeFilterCount > 0 || search.trim() !== ''
 
   function clearFilters() {
     setSelectedSport('')
@@ -424,10 +430,14 @@ export default function QueroJogar() {
             alcança quem nem sabe que a distância existe como filtro. A
             explicação dentro do painel continua lá — ela diz por que os chips
             de raio estão desabilitados, que é outro assunto (#328). */}
-        <ConviteDeLocalizacao
-          contexto="Para filtrar por distância, precisamos saber de onde você sai."
-          localizacao={localizacao}
-        />
+        {/* Sem partida nenhuma não há distância a filtrar, e o convite
+            empurraria o "Criar partida" para fora da tela. */}
+        {(events.length > 0 || buscaRestrita) && (
+          <ConviteDeLocalizacao
+            contexto="Para filtrar por distância, precisamos saber de onde você sai."
+            localizacao={localizacao}
+          />
+        )}
 
         {/*
           O mapa só existe quando há de onde medir, e desce por `import()`
@@ -460,12 +470,36 @@ export default function QueroJogar() {
           modo="atalho"
         />
 
+        {isError ? (
+          <ErrorState style={{ marginTop: 16 }}>Não foi possível buscar as partidas. Atualize a página para tentar de novo.</ErrorState>
+        ) : !loading && filteredEvents.length === 0 ? (
+          <EmptyState
+            style={{ marginTop: 16 }}
+            icone={<SearchX size={28} />}
+            titulo={buscaRestrita ? 'Nenhuma partida com essa busca' : 'Nenhuma partida aberta agora'}
+            acao={
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+                <Botao tipo="principal" icone={<Plus size={18} aria-hidden />} onClick={() => navigate('/criar-partida')}>
+                  Criar partida
+                </Botao>
+                {buscaRestrita && (
+                  <Botao onClick={() => { clearFilters(); setSearch('') }}>Limpar busca</Botao>
+                )}
+              </div>
+            }
+          >
+            {buscaRestrita
+              ? 'Tente outros filtros ou crie a sua e chame a galera.'
+              : 'Crie a sua, escolha a quadra e chame a galera.'}
+          </EmptyState>
+        ) : (
         <ResultsCount>
           {loading
             ? 'Buscando partidas...'
             : `${filteredEvents.length} partida${filteredEvents.length !== 1 ? 's' : ''} encontrada${filteredEvents.length !== 1 ? 's' : ''}`
           }
         </ResultsCount>
+        )}
 
         <Grid>
           {loading ? <SkeletonCard count={3} /> : filteredEvents.map((event: Partida) => {

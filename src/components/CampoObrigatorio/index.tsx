@@ -28,5 +28,5 @@ const Nota = styled.p`
 
 /** Uma vez por formulário, no topo, para o asterisco não precisar ser adivinhado. */
 export function NotaDeObrigatorios() {
-  return <Nota>Campos com <Obrigatorio /> são obrigatórios.</Nota>
+  return <Nota>Campos com<Obrigatorio /> são obrigatórios.</Nota>
 }

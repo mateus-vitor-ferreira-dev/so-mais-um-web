@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Search, Zap, Trophy, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Plus, Trophy, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { playerService } from '../../services/playerService'
 import { chaves } from '../../lib/queryClient'
@@ -161,7 +161,7 @@ export default function Home() {
             Encontrar partida
           </CTAPrimary>
           <CTASecondary onClick={() => navigate('/criar-partida')}>
-            <Zap size={18} />
+            <Plus size={18} />
             Criar partida
           </CTASecondary>
         </CTARow>
