@@ -229,7 +229,7 @@ describe('o que precisa de atenção salta aos olhos', () => {
     expect(filtro(/Precisam de atenção/)).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Joana Ribeiro')).toBeInTheDocument()
     expect(screen.queryByText('Pedro Alves')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(/Nem a manual nem a cortesia se renovam sozinhas/)
+    expect(screen.getByRole('status')).toHaveTextContent(/Assinatura manual e cortesia não se renovam sozinhas/)
   })
 
   it('sem nada pedindo atenção, abre em Todas — e não num filtro vazio', async () => {

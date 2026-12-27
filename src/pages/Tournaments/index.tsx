@@ -43,6 +43,20 @@ const STATUS_FILTERS = [
   { label: 'Encerrados',      value: 'FINISHED' },
 ]
 
+/** Na lista, primeiro o que dá para jogar; depois o que já passou. */
+const ORDEM_DO_STATUS: TournamentStatus[] = [
+  'OPEN', 'IN_PROGRESS', 'REGISTRATION_CLOSED', 'DRAFT', 'FINISHED', 'CANCELLED',
+]
+
+function emOrdemDeInteresse(a: Tournament, b: Tournament) {
+  const porStatus = ORDEM_DO_STATUS.indexOf(a.status) - ORDEM_DO_STATUS.indexOf(b.status)
+  if (porStatus !== 0) return porStatus
+  // Sem data vai para o fim do grupo.
+  if (!a.startDate || !b.startDate) return Number(!a.startDate) - Number(!b.startDate)
+  const porData = new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+  return a.status === 'FINISHED' || a.status === 'CANCELLED' ? -porData : porData
+}
+
 const STATUS_LABELS: Record<string, string> = {
   DRAFT:               'Rascunho',
   OPEN:                'Inscrições abertas',
@@ -271,9 +285,10 @@ const schema = yup.object({
   description:     yup.string().nullable(),
 })
 
-function formatDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return '—'
-  return dataCurta(dateStr)
+function periodo({ startDate, endDate }: Pick<Tournament, 'startDate' | 'endDate'>): string {
+  if (startDate && endDate) return `${dataCurta(startDate)} → ${dataCurta(endDate)}`
+  if (startDate) return `Começa em ${dataCurta(startDate)}`
+  return endDate ? `Termina em ${dataCurta(endDate)}` : 'Data a definir'
 }
 
 export default function Tournaments() {
@@ -301,14 +316,22 @@ export default function Tournaments() {
   const [tournaments, setTournaments]   = useState<Tournament[]>([])
   const [loading, setLoading]           = useState(true)
 
+  const [places, setPlaces]             = useState<Place[]>([])
+
+  // Rascunho só para quem manda nele, a mesma regra da API: admin, dono do espaço ou organizador.
+  const visiveis = useMemo(() => tournaments
+    .filter((t) => t.status !== 'DRAFT' || user?.role === 'ADMIN'
+      || t.organizerUserId === user?.id || places.some((p) => p.id === t.placeId))
+    .sort(emOrdemDeInteresse),
+  [tournaments, places, user?.role, user?.id])
+
   usePageHeader(
     'Torneios',
-    loading ? undefined : contagem(tournaments.length, 'torneio encontrado', 'torneios encontrados'),
+    loading ? undefined : contagem(visiveis.length, 'torneio encontrado', 'torneios encontrados'),
   )
   const [statusFilter, setStatusFilter] = useState('')
   const [selected, setSelected]         = useState<Tournament | null>(null)
   const [showModal, setShowModal]       = useState(false)
-  const [places, setPlaces]             = useState<Place[]>([])
   const [submitting, setSubmitting]     = useState(false)
   const [apiError, setApiError]         = useState<string | null>(null)
   const [categories, setCategories]     = useState<string[]>([])
@@ -343,12 +366,12 @@ export default function Tournaments() {
   // Carrega estabelecimentos: owner vê só os seus, admin vê todos — e quem
   // decide é a api (api#618). Só dono e admin criam campeonato.
   useEffect(() => {
-    if (!showModal) return
+    if (!canCreate) return
     placesService
       .mine()
       .then((res) => setPlaces(res.data.data))
       .catch(() => setPlaces([]))
-  }, [showModal])
+  }, [canCreate, showModal])
 
   function closeModal() {
     setShowModal(false)
@@ -451,11 +474,11 @@ export default function Tournaments() {
         {/* ── Lista de torneios ── */}
         {loading ? (
           <Grid aria-busy="true" aria-label="Carregando torneios"><SkeletonCard count={6} /></Grid>
-        ) : tournaments.length === 0 ? (
+        ) : visiveis.length === 0 ? (
           <EmptyState icone={<Trophy size={28} />}>Nenhum torneio encontrado.</EmptyState>
         ) : (
           <Grid>
-            {tournaments.map((t) => {
+            {visiveis.map((t) => {
               // `rotulo` lê de TODOS os formatos, não só dos disponíveis:
               // campeonato gravado como LEAGUE antes da api#263 continua na
               // lista e precisa aparecer com o nome certo.
@@ -489,7 +512,7 @@ export default function Tournaments() {
                     )}
                     <MetaRow>
                       <Calendar />
-                      {formatDate(t.startDate)} → {formatDate(t.endDate)}
+                      {periodo(t)}
                     </MetaRow>
                     {t.place?.name && (
                       <MetaRow><MapPin />{t.place.name}</MetaRow>

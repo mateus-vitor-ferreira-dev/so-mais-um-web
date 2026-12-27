@@ -82,7 +82,7 @@ export default function TempoNaAgenda() {
         <div>
           <Titulo id="tempo-na-agenda">A agenda do dia, com o tempo</Titulo>
           <Explicacao>
-            O que está marcado em cada quadra, e a previsão hora a hora das descobertas.
+            O que está marcado em cada quadra, e a previsão hora a hora das quadras descobertas.
           </Explicacao>
         </div>
         <Controles>

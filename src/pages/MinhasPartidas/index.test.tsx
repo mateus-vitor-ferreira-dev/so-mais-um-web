@@ -98,6 +98,24 @@ describe('MinhasPartidas — as duas abas', () => {
     await waitFor(() => expect(navegar).toHaveBeenCalledWith('/criar-partida', { replace: true }))
   })
 
+  it('põe o próximo jogo primeiro e deixa os que já passaram no fim', async () => {
+    const em = (id: string, dias: number, status: 'WAITING' | 'FINISHED' = 'WAITING') => {
+      const inicio = Date.now() + dias * 86_400_000
+      return participacao(criaPartida({
+        id, status, date: new Date(inicio).toISOString(), endsAt: new Date(inicio + 3_600_000).toISOString(),
+        court: { ...criaPartida().court!, name: id },
+      }))
+    }
+    buscaParticipando.mockResolvedValue(envelope([
+      em('encerrada', -9, 'FINISHED'), em('longe', 5), em('esquecida', -2), em('perto', 1),
+    ]))
+    renderWithProviders(<MinhasPartidas />)
+
+    const nomes = await screen.findAllByText(/encerrada|longe|esquecida|perto/)
+    expect(nomes.map((n) => n.textContent?.match(/encerrada|longe|esquecida|perto/)?.[0]))
+      .toEqual(['perto', 'longe', 'esquecida', 'encerrada'])
+  })
+
   it('trocar de aba busca no outro endpoint', async () => {
     const { user } = renderWithProviders(<MinhasPartidas />)
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())

@@ -436,7 +436,8 @@ export default function OwnerTurmas() {
                           <Dados>
                             <Horario>{faixaDeHorario(turma.horario, turma.duracaoMinutos)}</Horario>
                             <Detalhe>
-                              {rotuloDaModalidade(turma.modalidade)} · {turma.court.name}
+                              {/* Quadra com o nome da modalidade não repete: "Beach Tennis · Beach Tennis". */}
+                              {[...new Set([rotuloDaModalidade(turma.modalidade), turma.court.name])].join(' · ')}
                               {!turma.ativa && <> · <Selo>Inativa</Selo></>}
                             </Detalhe>
                             {turma.professor ? (

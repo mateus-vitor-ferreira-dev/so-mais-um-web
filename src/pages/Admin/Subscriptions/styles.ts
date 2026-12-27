@@ -112,10 +112,10 @@ export const Acoes = styled.div`
   display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
   ${ate.tablet} { justify-content: flex-start; margin-top: 4px; }
 `
-export const Botao = styled(BotaoBase).attrs<{ $perigo?: boolean }>(({ $perigo }) => ({
+export const Botao = styled(BotaoBase).attrs<{ $perigo?: boolean; $principal?: boolean }>(({ $perigo, $principal }) => ({
   tamanho: 'pequeno',
-  tipo: $perigo ? 'perigo' : 'secundario',
-}))<{ $perigo?: boolean }>``
+  tipo: $perigo ? 'perigo' : $principal ? 'principal' : 'secundario',
+}))<{ $perigo?: boolean; $principal?: boolean }>``
 export const Estado = styled.p`color: ${({ theme }) => theme.colors.textSecondary}; margin: 20px 0 0;`
 
 export const ModalFundo = styled.div`

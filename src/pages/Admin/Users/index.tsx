@@ -117,7 +117,7 @@ export default function AdminUsers() {
         <StatCard label="Total de Usuários" value={counts.total}   accent="#3b82f6" />
         <StatCard label="Proprietários"     value={counts.owners}  accent="#22c55e" />
         <StatCard label="Administradores"   value={counts.admins}  accent="#f59e0b" />
-        <StatCard label="Usuários Comuns"   value={counts.regular} accent="#6b7280" />
+        <StatCard label="Jogadores"   value={counts.regular} accent="#6b7280" />
       </GradeDeNumeros>
 
       <FilterBar>

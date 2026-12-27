@@ -69,7 +69,8 @@ export const RequestFooter = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   margin-top: 10px;
 `
 

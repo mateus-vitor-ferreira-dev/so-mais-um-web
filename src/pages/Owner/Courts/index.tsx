@@ -310,7 +310,7 @@ export default function OwnerCourts() {
   // As que não disseram se têm teto: recebem previsão e aviso de chuva como descobertas.
   const semCobertura = courts.filter((c) => perguntaCobertura(c.type) && c.coberta == null)
 
-  usePageHeader(`Quadras — ${placeName}`, "As quadras deste espaço.")
+  usePageHeader('Quadras', placeName)
 
   return (
     <>

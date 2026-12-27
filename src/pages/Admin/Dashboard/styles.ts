@@ -118,35 +118,6 @@ export const Badge = styled.span<{ $status?: string; }>`
         : theme.colors.error};
 `
 
-/**
- * O selo do status do contrato, na tabela e no detalhe, pelos tokens do tema.
- *
- * Um só para os dois lugares: a tabela usava o \`Badge\` com "ativo ou o resto",
- * e "Cancelada" saía amarela, como um pendente. No detalhe, as cores fixas eram
- * as do tema claro, e no escuro o selo virava uma mancha clara.
- */
-export const SeloDeStatus = styled.span<{ $status: string }>`
-  display: inline-block;
-  white-space: nowrap;
-  padding: 3px 12px;
-  border-radius: ${({ theme }) => theme.radii.full};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  background: ${({ $status, theme }) =>
-    $status === 'active' ? theme.colors.successLight
-      : $status === 'trialing' ? theme.colors.infoLight
-        : $status === 'past_due' ? theme.colors.errorLight
-          : theme.colors.borderLight};
-  /* Trial e neutro com texto de leitura, e não o tom do selo: no claro, \`info\`
-     sobre \`infoLight\` dá 4,24:1 e \`textMuted\` sobre \`borderLight\`, 4,33:1,
-     os dois abaixo dos 4,5:1. O fundo continua dizendo qual é o status. */
-  color: ${({ $status, theme }) =>
-    $status === 'active' ? theme.colors.success
-      : $status === 'trialing' ? theme.colors.textPrimary
-        : $status === 'past_due' ? theme.colors.error
-          : theme.colors.textSecondary};
-`
-
 export const DetailModal = styled.div`
   position: fixed;
   inset: 0;
