@@ -23,6 +23,8 @@ interface Props {
   aoEscolher: (id: string) => void
   /** O erro do campo, dito pela tela: "escolha um dono da lista". */
   erro?: string
+  /** Marca o combobox como obrigatório para a ação que o contém. */
+  obrigatorio?: boolean
 }
 
 /** Quantos cabem na lista aberta. Mais que isso, quem busca digita mais uma letra. */
@@ -48,7 +50,7 @@ const FOLGA = 12
  * fecha. Escolhido, o campo vira o nome com "Trocar", para não parecer que o
  * texto digitado é o que vai para a api.
  */
-export default function BuscaDePessoa({ papel, excluir, rotulo, semResultado, pessoaId, aoEscolher, erro }: Props) {
+export default function BuscaDePessoa({ papel, excluir, rotulo, semResultado, pessoaId, aoEscolher, erro, obrigatorio = false }: Props) {
   const [termo, setTermo] = useState('')
   const [aberta, setAberta] = useState(false)
   const [destaque, setDestaque] = useState(0)
@@ -127,6 +129,7 @@ export default function BuscaDePessoa({ papel, excluir, rotulo, semResultado, pe
         aria-busy={buscando}
         aria-activedescendant={aberta && achados[destaque] ? `${idDaLista}-${achados[destaque].id}` : undefined}
         aria-invalid={erro ? true : undefined}
+        aria-required={obrigatorio}
         aria-describedby={erro ? idDoErro : undefined}
         placeholder="Busque por nome ou e-mail"
         autoComplete="off"

@@ -127,7 +127,7 @@ function preenche(container: HTMLElement) {
   return {
     data: campoData(container),
     vagas: screen.getByPlaceholderText('Ex: 10'),
-    valor: screen.getByPlaceholderText('Ex: 100.00'),
+    valor: screen.getByPlaceholderText('Ex: 100,00'),
     pix: screen.getByLabelText(/Chave Pix/),
     enviar: screen.getByRole('button', { name: /criar partida/i }),
   }
@@ -199,13 +199,15 @@ describe('CriarPartida — chegar ao formulário', () => {
 })
 
 describe('CriarPartida — validação do formulário', () => {
-  it('não envia nada com o formulário vazio e cobra os quatro campos', async () => {
+  it('não envia nada com o formulário vazio e cobra os quatro obrigatórios', async () => {
     const { user } = await vaiAteOFormulario()
 
     await user.click(screen.getByRole('button', { name: /criar partida/i }))
 
     expect(await screen.findByText('Informe a data e horário')).toBeInTheDocument()
     expect(screen.getByText('Informe a chave Pix para pagamento')).toBeInTheDocument()
+    expect(screen.getByLabelText('Data e horário')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Duração (minutos)')).not.toHaveAttribute('aria-required')
     // As duas de baixo eram `Informe um número válido` e `Informe um valor
     // válido`: campo numérico vazio virava NaN e o typeError respondia antes do
     // `.required()`. O transform do schema devolve a vez para estas.
@@ -276,7 +278,7 @@ describe('CriarPartida — validação do formulário', () => {
     await user.type(campos.pix, 'pix@exemplo.com')
     await user.click(campos.enviar)
 
-    expect(await screen.findByText('Valor não pode ser negativo')).toBeInTheDocument()
+    expect(await screen.findByText('Informe um valor maior que zero')).toBeInTheDocument()
     expect(criaEvento).not.toHaveBeenCalled()
   })
 

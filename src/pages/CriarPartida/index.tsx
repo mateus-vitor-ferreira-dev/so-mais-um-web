@@ -16,6 +16,7 @@ import { teamsService } from '../../services/teams'
 import { chaves } from '../../lib/queryClient'
 import type { Court, PartidaRequirement, PartidaVisibility, Place, SportProfile } from '../../types/api'
 import { mensagemDeErro } from '../../utils/apiError'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 import { ConfiguracaoDeAcesso } from '../../components/ConfiguracaoDeAcesso'
 import { AgendaDaQuadra } from '../../components/AgendaDaQuadra'
 import { useAgendaDaQuadra } from '../../hooks/useAgendaDaQuadra'
@@ -74,10 +75,11 @@ const schema = yup.object({
   totalValue: yup
     .number()
     .transform(numeroOuIndefinido)
-    .min(0, 'Valor não pode ser negativo')
+    .moreThan(0, 'Informe um valor maior que zero')
     .required('Informe o valor total da partida'),
   pixKey: yup
     .string()
+    .trim()
     .required('Informe a chave Pix para pagamento'),
 })
 
@@ -523,9 +525,12 @@ export default function CriarPartida() {
               limitam as setas e o seletor de data, que é affordance boa.
             */}
             <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <NotaDeObrigatorios />
               <Field>
-                <Label>Data e horário *</Label>
+                <Label htmlFor="criar-partida-data">Data e horário<Obrigatorio /></Label>
                 <Input
+                  id="criar-partida-data"
+                  aria-required
                   type="datetime-local"
                   min={MIN_DATE}
                   {...register('date')}
@@ -535,8 +540,9 @@ export default function CriarPartida() {
               </Field>
 
               <Field>
-                <Label>Duração (minutos)</Label>
+                <Label htmlFor="criar-partida-duracao">Duração (minutos)</Label>
                 <Input
+                  id="criar-partida-duracao"
                   type="number"
                   min={15}
                   max={480}
@@ -561,8 +567,10 @@ export default function CriarPartida() {
 
               <Row $cols={2}>
                 <Field>
-                  <Label>Número de vagas *</Label>
+                  <Label htmlFor="criar-partida-vagas">Número de vagas<Obrigatorio /></Label>
                   <Input
+                    id="criar-partida-vagas"
+                    aria-required
                     type="number"
                     min={2}
                     max={50}
@@ -574,12 +582,14 @@ export default function CriarPartida() {
                 </Field>
 
                 <Field>
-                  <Label>Valor total (R$) *</Label>
+                  <Label htmlFor="criar-partida-valor">Valor total (R$)<Obrigatorio /></Label>
                   <Input
+                    id="criar-partida-valor"
+                    aria-required
                     type="number"
-                    min={0}
+                    min={0.01}
                     step="0.01"
-                    placeholder="Ex: 100.00"
+                    placeholder="Ex: 100,00"
                     {...register('totalValue')}
                     $error={!!errors.totalValue}
                   />
@@ -607,8 +617,9 @@ export default function CriarPartida() {
               </Row>
 
               <Field>
-                <Label htmlFor="criar-partida-pix">Chave Pix *</Label>
+                <Label htmlFor="criar-partida-pix">Chave Pix<Obrigatorio /></Label>
                 <Input
+                  aria-required
                   id="criar-partida-pix"
                   placeholder="Sua chave Pix"
                   {...register('pixKey')}

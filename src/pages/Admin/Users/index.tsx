@@ -26,6 +26,7 @@ import { useValorAtrasado } from '../../../hooks/useValorAtrasado'
 import { chaves } from '../../../lib/queryClient'
 import type { PaginaDeUsuarios } from '../../../services/admin'
 import { dataCurta } from '../../../utils/datas'
+import { Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const PAPEIS_DO_FILTRO: Array<{ valor: UserRole | 'Todos'; rotulo: string }> = [
   { valor: 'Todos', rotulo: 'Todos' },
@@ -241,12 +242,15 @@ export default function AdminUsers() {
                   Informe o e-mail do proprietário do estabelecimento. Um link de convite único e válido por 7 dias será enviado automaticamente.
                 </ModalText>
                 <form onSubmit={handleSendInvite}>
+                  <label htmlFor="admin-owner-email">E-mail do proprietário<Obrigatorio /></label>
                   <ModalInput
+                    id="admin-owner-email"
                     type="email"
                     placeholder="email@estabelecimento.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     required
+                    aria-required="true"
                     autoFocus
                   />
                   <ModalActions>

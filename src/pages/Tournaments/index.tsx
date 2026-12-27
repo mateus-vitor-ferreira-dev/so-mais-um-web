@@ -34,6 +34,7 @@ import { dataCurta } from '../../utils/datas'
 import { contagem } from '../../utils/plural'
 import { AlvoDoCartao } from '../../styles/cartaoClicavel'
 import { SkeletonCard } from '../../components/Skeleton'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 
 const STATUS_FILTERS = [
   { label: 'Todos',           value: '' },
@@ -544,19 +545,22 @@ export default function Tournaments() {
               </ModalHeader>
 
               <Form onSubmit={handleSubmit(onSubmit)}>
+                <NotaDeObrigatorios />
                 <Field>
-                  <Label>Nome do torneio *</Label>
+                  <Label htmlFor="tournament-name">Nome do torneio<Obrigatorio /></Label>
                   <Input
+                    id="tournament-name"
                     {...register('name')}
                     $error={!!errors.name}
                     placeholder="Ex: Copa Só+1 Verão 2025"
+                    aria-required="true"
                   />
                   {errors.name && <ErrorMsg>{errors.name.message}</ErrorMsg>}
                 </Field>
 
                 <Field>
-                  <Label>Modalidade *</Label>
-                  <Select {...register('sportType')} $error={!!errors.sportType}>
+                  <Label htmlFor="tournament-sport">Modalidade<Obrigatorio /></Label>
+                  <Select id="tournament-sport" {...register('sportType')} $error={!!errors.sportType} aria-required="true">
                     <option value="">Selecione...</option>
                     {sportOptions.map((s) => (
                       <option key={s.value} value={s.value}>{s.label}</option>
@@ -566,13 +570,13 @@ export default function Tournaments() {
                 </Field>
 
                 <Field>
-                  <Label>Formato *</Label>
+                  <Label htmlFor="tournament-format">Formato<Obrigatorio /></Label>
                   {/*
                     Só os formatos que a API conduz. Oferecer os outros seria
                     deixar o dono criar um campeonato que a API recusa — ou, pior,
                     um que ela aceita e o sistema não sabe levar adiante.
                   */}
-                  <Select {...register('format')} $error={!!errors.format}>
+                  <Select id="tournament-format" {...register('format')} $error={!!errors.format} aria-required="true">
                     <option value="">Selecione...</option>
                     {formatosDisponiveis.map((f) => (
                       <option key={f.id} value={f.id}>{f.label}</option>
@@ -593,8 +597,8 @@ export default function Tournaments() {
                 </Field>
 
                 <Field>
-                  <Label>Estabelecimento *</Label>
-                  <Select {...register('placeId')} $error={!!errors.placeId}>
+                  <Label htmlFor="tournament-place">Estabelecimento<Obrigatorio /></Label>
+                  <Select id="tournament-place" {...register('placeId')} $error={!!errors.placeId} aria-required="true">
                     <option value="">Selecione...</option>
                     {places.map((p) => (
                       <option key={p.id} value={p.id}>{p.name}</option>
@@ -611,18 +615,19 @@ export default function Tournaments() {
                 </Field>
 
                 <Field>
-                  <Label>Data de início</Label>
-                  <Input type="date" {...register('startDate')} />
+                  <Label htmlFor="tournament-start">Data de início</Label>
+                  <Input id="tournament-start" type="date" {...register('startDate')} />
                 </Field>
 
                 <Field>
-                  <Label>Data de término</Label>
-                  <Input type="date" {...register('endDate')} />
+                  <Label htmlFor="tournament-end">Data de término</Label>
+                  <Input id="tournament-end" type="date" {...register('endDate')} />
                 </Field>
 
                 <Field>
-                  <Label>Máximo de times</Label>
+                  <Label htmlFor="tournament-max">Máximo de times</Label>
                   <Input
+                    id="tournament-max"
                     type="number" min={2}
                     placeholder={FORMAT_PLACEHOLDER[watchedFormat] ?? 'Ex: 8'}
                     {...register('maxParticipants')}
@@ -631,8 +636,9 @@ export default function Tournaments() {
                 </Field>
 
                 <Field>
-                  <Label>Taxa de inscrição (R$)</Label>
+                  <Label htmlFor="tournament-fee">Taxa de inscrição (R$)</Label>
                   <Input
+                    id="tournament-fee"
                     type="number" min={0} step="0.01"
                     placeholder="Ex: 50.00"
                     {...register('registrationFee')}
@@ -641,7 +647,7 @@ export default function Tournaments() {
 
                 {/* Pergunta: múltiplas categorias? */}
                 <Field>
-                  <Label>Vai ter mais de uma categoria?</Label>
+                  <Label as="span">Vai ter mais de uma categoria?</Label>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <FilterChip
                       type="button"
@@ -663,7 +669,7 @@ export default function Tournaments() {
                 {/* Categorias (divisões) — só exibe se o usuário escolheu "Sim" */}
                 {multiCategory && (
                   <CategorySection>
-                    <Label>Categorias</Label>
+                    <Label htmlFor="tournament-category">Categorias</Label>
                     <CatChipsRow>
                       {PRESET_CATEGORIES.filter(c => !categories.includes(c)).map(c => (
                         <PresetChip key={c} type="button" onClick={() => addCategory(c)}>{c}</PresetChip>
@@ -679,6 +685,7 @@ export default function Tournaments() {
                         </CatTag>
                       ))}
                       <CatInput
+                        id="tournament-category"
                         type="text"
                         placeholder="Outra categoria..."
                         value={catInput}
@@ -691,8 +698,9 @@ export default function Tournaments() {
                 )}
 
                 <Field>
-                  <Label>Descrição</Label>
+                  <Label htmlFor="tournament-description">Descrição</Label>
                   <Input
+                    id="tournament-description"
                     placeholder="Regras, premiação, etc."
                     {...register('description')}
                   />

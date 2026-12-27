@@ -183,7 +183,7 @@ export const ConsentField = styled.label`
   cursor: pointer;
   min-width: 0;
 
-  input { margin-top: 3px; accent-color: ${({ theme }) => theme.colors.primary}; flex-shrink: 0; }
+  input { width: 17px; height: 17px; margin-top: 3px; accent-color: ${({ theme }) => theme.colors.primary}; flex: 0 0 17px; }
 
   /* O rótulo inteiro é o alvo da caixa. */
   ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; align-items: center; input { margin-top: 0; } }

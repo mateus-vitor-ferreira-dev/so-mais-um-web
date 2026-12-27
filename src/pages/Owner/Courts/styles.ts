@@ -300,6 +300,8 @@ export const Opcao = styled.label`
   color: ${({ theme }) => theme.colors.textPrimary};
   cursor: pointer;
 
+  input { width: 17px; height: 17px; flex: 0 0 17px; }
+
   /* O rótulo inteiro é o alvo do rádio: com 44px de altura, o dedo não erra. */
   ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; }
 `
@@ -318,6 +320,8 @@ export const OpcaoDoPreco = styled.label`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.textPrimary};
   cursor: pointer;
+
+  input { width: 17px; height: 17px; flex: 0 0 17px; }
 
   ${ate.tablet} { min-height: ${ALVO_DE_TOQUE}; }
 `

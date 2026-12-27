@@ -15,6 +15,7 @@ export interface SportSelectProps {
   onChange: (ids: CourtType[]) => void
   loading?: boolean
   id?: string
+  'aria-required'?: boolean | 'true' | 'false'
 }
 
 /**
@@ -32,6 +33,7 @@ export default function SportSelect({
   onChange,
   loading,
   id,
+  'aria-required': ariaRequired,
 }: SportSelectProps) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -75,6 +77,7 @@ export default function SportSelect({
         id={id}
         $open={open}
         aria-expanded={open}
+        aria-required={ariaRequired}
         // O <label> toma o nome do botão; sem isto, a escolha deixaria de ser lida.
         aria-describedby={id}
         onClick={() => setOpen((v) => !v)}

@@ -97,6 +97,8 @@ export const CourtsGrid = styled.div`
   margin-bottom: 20px;
   max-height: 340px;
   overflow-y: auto;
+  /* Folga para o cartão que sobe no hover não ser cortado pela rolagem. */
+  padding-top: 3px;
   padding-right: 4px;
   ${semRolagemPropriaNoCelular}
 `
@@ -174,7 +176,7 @@ export const Input = styled.input<{ $error?: boolean; }>`
   transition: border-color 0.15s;
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
+    border-color: ${({ $error, theme }) => $error ? theme.colors.error : theme.colors.primary};
   }
 
   &::placeholder {
@@ -264,6 +266,8 @@ export const SportChipsGrid = styled.div`
   margin-bottom: 20px;
   max-height: 340px;
   overflow-y: auto;
+  /* Folga para o cartão que sobe no hover não ser cortado pela rolagem. */
+  padding-top: 3px;
   ${semRolagemPropriaNoCelular}
   /* Duas modalidades por linha no celular: com 130px de mínimo, a 360 cabia uma. */
   ${ate.celular} { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -325,6 +329,8 @@ export const PlacesGrid = styled.div`
   margin-bottom: 20px;
   max-height: 360px;
   overflow-y: auto;
+  /* Folga para o cartão que sobe no hover não ser cortado pela rolagem. */
+  padding-top: 3px;
   padding-right: 4px;
   ${semRolagemPropriaNoCelular}
 `

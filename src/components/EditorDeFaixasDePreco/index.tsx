@@ -8,6 +8,7 @@ import {
 import {
   Adicionar, Atalho, Atalhos, Campo, Cabecalho, Dia, Dias, Linha, NomeDoDia, Nota, Remover, SemFaixa, Horario, Valor,
 } from './styles'
+import { NotaDeObrigatorios, Obrigatorio } from '../CampoObrigatorio'
 
 export interface EditorDeFaixasDePrecoProps {
   semana: SemanaDeFaixas
@@ -50,6 +51,7 @@ export default function EditorDeFaixasDePreco({
 
   return (
     <Dias>
+      {Object.values(semana).some((faixas) => faixas.length > 0) && <NotaDeObrigatorios />}
       {DIAS_DA_SEMANA.map(({ dia, nome }) => {
         const faixas = semana[dia] ?? []
         return (
@@ -82,31 +84,38 @@ export default function EditorDeFaixasDePreco({
                 <div key={faixa.chave}>
                   <Linha $destacada={destacada} data-destacada={destacada || undefined}>
                     <Horario>
-                    das
-                    <Campo
-                      type="time"
-                      aria-label={`${nome}: início`}
-                      value={faixa.inicio}
-                      disabled={desabilitado}
-                      onChange={(e) => mudarFaixa(dia, faixa.chave, 'inicio', e.target.value)}
-                    />
-                    às
-                    <Campo
-                      type="time"
-                      aria-label={`${nome}: fim`}
-                      value={faixa.fim}
-                      disabled={desabilitado}
-                      onChange={(e) => mudarFaixa(dia, faixa.chave, 'fim', e.target.value)}
-                    />
+                      <label>
+                        das<Obrigatorio />
+                        <Campo
+                          type="time"
+                          aria-label={`${nome}: início`}
+                          aria-required="true"
+                          value={faixa.inicio}
+                          disabled={desabilitado}
+                          onChange={(e) => mudarFaixa(dia, faixa.chave, 'inicio', e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        às<Obrigatorio />
+                        <Campo
+                          type="time"
+                          aria-label={`${nome}: fim`}
+                          aria-required="true"
+                          value={faixa.fim}
+                          disabled={desabilitado}
+                          onChange={(e) => mudarFaixa(dia, faixa.chave, 'fim', e.target.value)}
+                        />
+                      </label>
                     </Horario>
-                    <Valor>
-                      R$
+                    <Valor as="label">
+                      R$<Obrigatorio />
                       <Campo
                         type="number"
                         min="0.01"
                         step="0.01"
                         inputMode="decimal"
                         aria-label={`${nome}: valor por hora`}
+                        aria-required="true"
                         placeholder="0,00"
                         value={faixa.valor}
                         disabled={desabilitado}

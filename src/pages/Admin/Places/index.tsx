@@ -21,6 +21,7 @@ import { useListaPaginada } from '../../../hooks/useListaPaginada'
 import { useValorAtrasado } from '../../../hooks/useValorAtrasado'
 import { chaves } from '../../../lib/queryClient'
 import Botao from '../../../components/Botao'
+import { Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const STATUS_LABEL = { OPEN: 'Aberto', CLOSED: 'Fechado' }
 
@@ -219,12 +220,14 @@ export default function AdminPlaces() {
             {assignTarget.owner && <p>Dono atual: <strong>{assignTarget.owner.name}</strong></p>}
 
             {/* Busca no servidor, e não um <select> com todos os donos (api#618). */}
+            <span>Dono<Obrigatorio /></span>
             <BuscaDePessoa
               papel="OWNER"
               rotulo="Dono"
               semResultado="Nenhum dono com esse nome ou e-mail. Se a pessoa ainda é jogador, promova abaixo."
               pessoaId={selectedOwner}
               aoEscolher={setSelectedOwner}
+              obrigatorio
             />
 
             {!promoteMode && (
@@ -235,13 +238,14 @@ export default function AdminPlaces() {
 
             {promoteMode && (
               <PromoteBox>
-                <label>Promover jogador para proprietário</label>
+                <span>Promover jogador para proprietário<Obrigatorio /></span>
                 <BuscaDePessoa
                   papel="PLAYER"
                   rotulo="Jogador"
                   semResultado="Nenhum jogador com esse nome ou e-mail."
                   pessoaId={selectedPromote}
                   aoEscolher={setSelectedPromote}
+                  obrigatorio
                 />
                 <PromoteBtn
                   onClick={handlePromoteAndAssign}

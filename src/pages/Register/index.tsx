@@ -11,6 +11,7 @@ import LoginComGoogle from '../../components/LoginComGoogle'
 import SportSelect from '../../components/SportSelect'
 import PhoneInput from '../../components/PhoneInput'
 import PasswordInput from '../../components/PasswordInput'
+import { NotaDeObrigatorios, Obrigatorio } from '../../components/CampoObrigatorio'
 import type { CourtType, UserRole } from '../../types/api'
 import { mensagemDeErro } from '../../utils/apiError'
 import {
@@ -181,9 +182,10 @@ export default function Register({ initialMode = 'register' }) {
       <Divider>ou use seu e-mail</Divider>
 
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+        {isRegister && <NotaDeObrigatorios />}
         {isRegister && (
           <Field>
-            <Label htmlFor="auth-name">Nome completo</Label>
+            <Label htmlFor="auth-name">Nome completo<Obrigatorio /></Label>
             <Input
               {...register('name')}
               id="auth-name"
@@ -191,13 +193,14 @@ export default function Register({ initialMode = 'register' }) {
               $error={!!errors.name}
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? 'auth-name-error' : undefined}
+              aria-required="true"
             />
             {errors.name && <ErrorMsg id="auth-name-error">{errors.name.message}</ErrorMsg>}
           </Field>
         )}
 
         <Field>
-          <Label htmlFor="auth-email">E-mail</Label>
+          <Label htmlFor="auth-email">E-mail{isRegister && <Obrigatorio />}</Label>
           <Input
             {...register('email')}
             id="auth-email"
@@ -206,6 +209,7 @@ export default function Register({ initialMode = 'register' }) {
             $error={!!errors.email}
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'auth-email-error' : undefined}
+            aria-required="true"
           />
           {errors.email && <ErrorMsg id="auth-email-error">{errors.email.message}</ErrorMsg>}
         </Field>
@@ -235,19 +239,20 @@ export default function Register({ initialMode = 'register' }) {
           // Cadastro: senha e confirmação lado a lado
           <Row>
             <Field>
-              <Label htmlFor="auth-password">Senha</Label>
+              <Label htmlFor="auth-password">Senha<Obrigatorio /></Label>
               <PasswordInput
                 {...register('password')}
                 id="auth-password"
-                placeholder="Mín. 6 caracteres"
+                placeholder="6+ caracteres"
                 $error={!!errors.password}
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? 'auth-password-error' : undefined}
+                aria-required="true"
               />
               {errors.password && <ErrorMsg id="auth-password-error">{errors.password.message}</ErrorMsg>}
             </Field>
             <Field>
-              <Label htmlFor="auth-confirm-password">Confirmar</Label>
+              <Label htmlFor="auth-confirm-password">Confirmar senha<Obrigatorio /></Label>
               <PasswordInput
                 {...register('confirmPassword')}
                 id="auth-confirm-password"
@@ -255,6 +260,7 @@ export default function Register({ initialMode = 'register' }) {
                 $error={!!errors.confirmPassword}
                 aria-invalid={!!errors.confirmPassword}
                 aria-describedby={errors.confirmPassword ? 'auth-confirm-password-error' : undefined}
+                aria-required="true"
               />
               {errors.confirmPassword && <ErrorMsg id="auth-confirm-password-error">{errors.confirmPassword.message}</ErrorMsg>}
             </Field>
@@ -270,6 +276,7 @@ export default function Register({ initialMode = 'register' }) {
               $error={!!errors.password}
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'auth-password-error' : undefined}
+              aria-required="true"
             />
             {errors.password && <ErrorMsg id="auth-password-error">{errors.password.message}</ErrorMsg>}
             <ForgotLink type="button" onClick={() => navigate('/esqueci-senha')}>

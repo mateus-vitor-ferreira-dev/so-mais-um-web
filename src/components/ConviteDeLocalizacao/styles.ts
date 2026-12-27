@@ -30,21 +30,24 @@ export const Acoes = styled.div`
   gap: ${({ theme }) => theme.spacing[3]};
 `
 
-export const BotaoPrimario = styled(Botao).attrs({ tipo: 'principal' })`
+/* Contorno, e não verde cheio: o cheio é da ação principal da tela, e este
+   convite aparece ao lado dela. */
+export const BotaoPrimario = styled(Botao).attrs({ tipo: 'secundario' })`
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px ${({ theme }) => theme.spacing[4]};
-  border: 0;
+  border: 1px solid ${({ theme }) => theme.colors.primary};
   border-radius: ${({ theme }) => theme.radii.sm};
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.textOnPrimary};
+  background: ${({ theme }) => theme.colors.primarySubtle};
+  color: ${({ theme }) => theme.colors.primary};
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.primaryHover};
+    background: ${({ theme }) => theme.colors.primary};
+    color: ${({ theme }) => theme.colors.textOnPrimary};
   }
 
   &:disabled {

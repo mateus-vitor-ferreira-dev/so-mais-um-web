@@ -23,6 +23,7 @@ import {
   TituloDoDia, Topo, Valor, Vazio,
 } from './styles'
 import { formatarReais } from '../../../utils/formatCurrency'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 /**
  * `0 = domingo`, e a ordem é a da api.
@@ -300,9 +301,10 @@ export default function OwnerTurmas() {
 
         {abrindo && !semQuadra && (
           <Form onSubmit={handleSubmit((dados) => cadastrar.mutate(dados))} noValidate>
+            <NotaDeObrigatorios />
             <Campo>
-              <Rotulo htmlFor="courtId">Quadra</Rotulo>
-              <Select id="courtId" $erro={Boolean(errors.courtId)} {...register('courtId')}>
+              <Rotulo htmlFor="courtId">Quadra<Obrigatorio /></Rotulo>
+              <Select id="courtId" $erro={Boolean(errors.courtId)} {...register('courtId')} aria-required="true">
                 <option value="">Escolha a quadra</option>
                 {(quadras.data ?? []).map((quadra: Court) => (
                   <option key={quadra.id} value={quadra.id}>{quadra.name}</option>
@@ -312,8 +314,8 @@ export default function OwnerTurmas() {
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="modalidade">Modalidade</Rotulo>
-              <Select id="modalidade" $erro={Boolean(errors.modalidade)} {...register('modalidade')}>
+              <Rotulo htmlFor="modalidade">Modalidade<Obrigatorio /></Rotulo>
+              <Select id="modalidade" $erro={Boolean(errors.modalidade)} {...register('modalidade')} aria-required="true">
                 <option value="">Escolha a modalidade</option>
                 {sports.map((esporte) => (
                   <option key={esporte.id} value={esporte.id}>{esporte.label}</option>
@@ -323,8 +325,8 @@ export default function OwnerTurmas() {
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="diaDaSemana">Dia da semana</Rotulo>
-              <Select id="diaDaSemana" $erro={Boolean(errors.diaDaSemana)} {...register('diaDaSemana')}>
+              <Rotulo htmlFor="diaDaSemana">Dia da semana<Obrigatorio /></Rotulo>
+              <Select id="diaDaSemana" $erro={Boolean(errors.diaDaSemana)} {...register('diaDaSemana')} aria-required="true">
                 {DIAS.map((dia, indice) => (
                   <option key={dia} value={indice}>{dia}</option>
                 ))}
@@ -333,33 +335,33 @@ export default function OwnerTurmas() {
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="horario">Horário</Rotulo>
-              <Input id="horario" type="time" $erro={Boolean(errors.horario)} {...register('horario')} />
+              <Rotulo htmlFor="horario">Horário<Obrigatorio /></Rotulo>
+              <Input id="horario" type="time" $erro={Boolean(errors.horario)} {...register('horario')} aria-required="true" />
               {errors.horario && <ErroDoCampo>{errors.horario.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="duracaoMinutos">Duração (min)</Rotulo>
-              <Input id="duracaoMinutos" type="number" min={1} $erro={Boolean(errors.duracaoMinutos)} {...register('duracaoMinutos')} />
+              <Rotulo htmlFor="duracaoMinutos">Duração (min)<Obrigatorio /></Rotulo>
+              <Input id="duracaoMinutos" type="number" min={1} $erro={Boolean(errors.duracaoMinutos)} {...register('duracaoMinutos')} aria-required="true" />
               {errors.duracaoMinutos && <ErroDoCampo>{errors.duracaoMinutos.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="vagas">Vagas</Rotulo>
-              <Input id="vagas" type="number" min={1} $erro={Boolean(errors.vagas)} {...register('vagas')} />
+              <Rotulo htmlFor="vagas">Vagas<Obrigatorio /></Rotulo>
+              <Input id="vagas" type="number" min={1} $erro={Boolean(errors.vagas)} {...register('vagas')} aria-required="true" />
               {errors.vagas && <ErroDoCampo>{errors.vagas.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
-              <Rotulo htmlFor="valorMensalidade">Mensalidade (R$)</Rotulo>
-              <Input id="valorMensalidade" type="number" min={0} step="0.01" $erro={Boolean(errors.valorMensalidade)} {...register('valorMensalidade')} />
+              <Rotulo htmlFor="valorMensalidade">Mensalidade (R$)<Obrigatorio /></Rotulo>
+              <Input id="valorMensalidade" type="number" min={0} step="0.01" $erro={Boolean(errors.valorMensalidade)} {...register('valorMensalidade')} aria-required="true" />
               {errors.valorMensalidade && <ErroDoCampo>{errors.valorMensalidade.message}</ErroDoCampo>}
             </Campo>
 
             <Campo>
               <Rotulo htmlFor="professorId">Professor</Rotulo>
               <Select id="professorId" {...register('professorId')}>
-                <option value="">Sem professor por enquanto</option>
+                <option value="">Sem professor</option>
                 {(membros.data ?? []).map((membro) => (
                   <option key={membro.id} value={membro.id}>{membro.user.name}</option>
                 ))}

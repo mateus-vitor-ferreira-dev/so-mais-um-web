@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useId } from 'react'
 import { usePageHeader, PageActions } from '../../../components/DashboardLayout/pageHeader'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { toastErroDeApi } from '../../../utils/toastErro'
 import { codigoDeErro, mensagemDeErro } from '../../../utils/apiError'
 import EditorDeFaixasDePreco from '../../../components/EditorDeFaixasDePreco'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 import {
   faixasApontadasPelaApi, precoNaLista, semanaDaApi, semanaParaApi, semanaVazia, type SemanaDeFaixas,
 } from '../../../utils/faixasDePreco'
@@ -87,6 +88,7 @@ const schema = yup.object({
 type FormValues = yup.InferType<typeof schema>
 
 export default function OwnerCourts() {
+  const coberturaLabelId = useId()
   const { placeId } = useParams<{ placeId: string }>()
   const navigate = useNavigate()
   const { sub, isActive, loading: subLoading, erro: subErro, tentarNovamente, podeAlterar } = useSubscription()
@@ -410,15 +412,16 @@ export default function OwnerCourts() {
               </ModalHeader>
 
               <Form onSubmit={handleSubmit(onSubmit)}>
+                <NotaDeObrigatorios />
                 <FormGroup>
-                  <Label>Nome da Quadra *</Label>
-                  <Input {...register('name')} placeholder="Ex.: Quadra 1" />
+                  <Label htmlFor="court-name">Nome da Quadra<Obrigatorio /></Label>
+                  <Input id="court-name" {...register('name')} placeholder="Ex.: Quadra 1" aria-required="true" />
                   {errors.name && <FieldError>{errors.name.message}</FieldError>}
                 </FormGroup>
 
                 <FormGroup>
-                  <Label>Modalidade *</Label>
-                  <Select {...register('type')}>
+                  <Label htmlFor="court-type">Modalidade<Obrigatorio /></Label>
+                  <Select id="court-type" {...register('type')} aria-required="true">
                     {COURT_TYPES.map(({ value, label }) => (
                       <option key={value} value={value}>{label}</option>
                     ))}
@@ -472,8 +475,8 @@ export default function OwnerCourts() {
 
                 {perguntaCobertura(tipoEscolhido) && (
                   <GrupoDeOpcoes>
-                    <Label as="legend">A quadra é coberta?{editingCourt ? '' : ' *'}</Label>
-                    <Opcoes>
+                    <Label as="legend" id={coberturaLabelId}>A quadra é coberta?{!editingCourt && <Obrigatorio />}</Label>
+                    <Opcoes role="radiogroup" aria-labelledby={coberturaLabelId} aria-required={!editingCourt || undefined}>
                       <Opcao>
                         <input type="radio" value="coberta" {...register('coberta')} />
                         Coberta

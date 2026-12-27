@@ -25,6 +25,7 @@ import { FILTROS, numeros, situacao, venceuPorData } from './situacao'
 import type { Filtro as IdDoFiltro } from './situacao'
 import { formatarPrecoCentavos } from '../../../utils/formatCurrency'
 import { dataCurta } from '../../../utils/datas'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 
 const DIA_MS = 24 * 60 * 60 * 1000
 
@@ -351,7 +352,7 @@ export default function AdminSubscriptions() {
 
   const campoDoDono = (ajuda: ReactNode) => (
     <Grupo>
-      <RotuloDeCampo aria-hidden>Dono</RotuloDeCampo>
+      <RotuloDeCampo aria-hidden>Dono<Obrigatorio /></RotuloDeCampo>
       <BuscaDePessoa
         papel="OWNER"
         excluir={jaAssina}
@@ -360,6 +361,7 @@ export default function AdminSubscriptions() {
         pessoaId={donoId}
         aoEscolher={escolherDono}
         erro={erroDoDono}
+        obrigatorio
       />
       <Ajuda>{ajuda}</Ajuda>
     </Grupo>
@@ -491,13 +493,16 @@ export default function AdminSubscriptions() {
               chegou, e o seu nome fica no registro.
             </ModalTexto>
             <form onSubmit={enviarRegistro}>
+              <NotaDeObrigatorios />
               {campoDoDono('Só aparecem donos sem assinatura. Para estender a de quem já tem, use Renovar.')}
 
               <Grupo>
-                <Campo>
-                  Plano
+                <Campo htmlFor="subscription-plan">
+                  Plano<Obrigatorio />
                   <Selecao
+                    id="subscription-plan"
                     required
+                    aria-required="true"
                     value={planoId}
                     onChange={(evento) => setPlanoId(evento.target.value)}
                   >
@@ -514,11 +519,13 @@ export default function AdminSubscriptions() {
               </Grupo>
 
               <Grupo>
-                <Campo>
-                  Válido até
+                <Campo htmlFor="subscription-until">
+                  Válido até<Obrigatorio />
                   <Data
+                    id="subscription-until"
                     type="date"
                     required
+                    aria-required="true"
                     /* Amanhã, e não hoje: a api exige data no futuro, e uma data
                        de hoje chega lá como a meia-noite que já passou. */
                     min={daquiADias(1)}
@@ -555,9 +562,10 @@ export default function AdminSubscriptions() {
               quem concedeu.
             </ModalTexto>
             <form onSubmit={enviarConcessao}>
+              <NotaDeObrigatorios />
               {porEmail ? (
                 <Grupo>
-                  <RotuloDeCampo aria-hidden>E-mail do dono</RotuloDeCampo>
+                  <RotuloDeCampo aria-hidden>E-mail do dono<Obrigatorio /></RotuloDeCampo>
                   <EmailDoDono
                     contas={contas.pessoas}
                     carregando={contas.buscando}
@@ -585,10 +593,12 @@ export default function AdminSubscriptions() {
               )}
 
               <Grupo>
-                <Campo>
-                  Plano
+                <Campo htmlFor="courtesy-plan">
+                  Plano<Obrigatorio />
                   <Selecao
+                    id="courtesy-plan"
                     required
+                    aria-required="true"
                     value={planoId}
                     onChange={(evento) => setPlanoId(evento.target.value)}
                   >
@@ -609,11 +619,13 @@ export default function AdminSubscriptions() {
               </Grupo>
 
               <Grupo>
-                <Campo>
-                  Teste até
+                <Campo htmlFor="courtesy-until">
+                  Teste até<Obrigatorio />
                   <Data
+                    id="courtesy-until"
                     type="date"
                     required
+                    aria-required="true"
                     min={daquiADias(1)}
                     value={validoAte}
                     onChange={(evento) => setValidoAte(evento.target.value)}
@@ -656,11 +668,13 @@ export default function AdminSubscriptions() {
               {renovando.planName}. O plano não muda aqui.
             </ModalTexto>
             <form onSubmit={enviarRenovacao}>
-              <Campo>
-                Válido até
+              <Campo htmlFor="renew-until">
+                Válido até<Obrigatorio />
                 <Data
+                  id="renew-until"
                   type="date"
                   required
+                  aria-required="true"
                   min={daquiADias(1)}
                   value={validoAte}
                   onChange={(evento) => setValidoAte(evento.target.value)}

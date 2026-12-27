@@ -78,7 +78,7 @@ describe('Cadastro — consentimento de marketing', () => {
 
     await user.type(screen.getByPlaceholderText('Ex: João da Silva'), 'João Silva')
     await user.type(screen.getByPlaceholderText('seu@email.com'), 'joao@exemplo.com')
-    await user.type(screen.getByPlaceholderText('Mín. 6 caracteres'), 'senha123')
+    await user.type(screen.getByPlaceholderText('6+ caracteres'), 'senha123')
     await user.type(screen.getByPlaceholderText('Repita a senha'), 'senha123')
     await user.click(screen.getByRole('button', { name: /criar conta grátis/i }))
 
@@ -91,7 +91,7 @@ describe('Cadastro — consentimento de marketing', () => {
 
     await user.type(screen.getByPlaceholderText('Ex: João da Silva'), 'João Silva')
     await user.type(screen.getByPlaceholderText('seu@email.com'), 'joao2@exemplo.com')
-    await user.type(screen.getByPlaceholderText('Mín. 6 caracteres'), 'senha123')
+    await user.type(screen.getByPlaceholderText('6+ caracteres'), 'senha123')
     await user.type(screen.getByPlaceholderText('Repita a senha'), 'senha123')
     await user.click(screen.getByRole('checkbox', { name: /quero receber novidades/i }))
     await user.click(screen.getByRole('button', { name: /criar conta grátis/i }))
@@ -110,7 +110,7 @@ describe('Cadastro — modalidades', () => {
 
     await user.type(screen.getByPlaceholderText('Ex: João da Silva'), 'João Silva')
     await user.type(screen.getByPlaceholderText('seu@email.com'), 'joao3@exemplo.com')
-    await user.type(screen.getByPlaceholderText('Mín. 6 caracteres'), 'senha123')
+    await user.type(screen.getByPlaceholderText('6+ caracteres'), 'senha123')
     await user.type(screen.getByPlaceholderText('Repita a senha'), 'senha123')
     // A busca fica dentro da caixa de modalidades: "Futsal" também aparece em
     // outros lugares da tela, fora do seletor.
@@ -124,6 +124,17 @@ describe('Cadastro — modalidades', () => {
 })
 
 describe('Login e cadastro — acessibilidade do formulário', () => {
+  it('marca como obrigatórios só os campos exigidos pela API no cadastro', () => {
+    renderWithProviders(<Register initialMode="register" />, { route: '/register' })
+
+    expect(screen.getByLabelText('Nome completo')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('E-mail')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Senha')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Confirmar senha')).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText('Telefone')).not.toHaveAttribute('aria-required')
+    expect(screen.getByLabelText('Modalidades que você joga')).not.toHaveAttribute('aria-required')
+  })
+
   it('liga todos os rótulos aos controles e mantém uma única região principal com h1', () => {
     renderWithProviders(<Register initialMode="register" />, { route: '/register' })
 
@@ -135,7 +146,7 @@ describe('Login e cadastro — acessibilidade do formulário', () => {
     expect(screen.getByLabelText('E-mail')).toHaveAttribute('id', 'auth-email')
     expect(screen.getByLabelText('Telefone')).toHaveAttribute('id', 'auth-phone')
     expect(screen.getByLabelText('Senha')).toHaveAttribute('id', 'auth-password')
-    expect(screen.getByLabelText('Confirmar')).toHaveAttribute('id', 'auth-confirm-password')
+    expect(screen.getByLabelText('Confirmar senha')).toHaveAttribute('id', 'auth-confirm-password')
     expect(screen.getByLabelText('Modalidades que você joga')).toHaveAttribute('id', 'auth-modalities')
     expect(screen.getByLabelText('Modalidades que você joga')).toHaveAccessibleDescription(/modalidades|carregando/i)
   })

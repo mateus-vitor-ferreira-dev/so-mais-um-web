@@ -4,7 +4,7 @@
  * A tela junta dois papéis no mesmo lugar — o jogador que entrou e o
  * organizador que criou. As duas abas consomem endpoints diferentes que
  * devolvem FORMATOS diferentes: "Participando" traz `Participation[]`, com a
- * partida aninhada, e "Criados por mim" traz `Partida[]` direto. O mesmo estado
+ * partida aninhada, e "Criadas por mim" traz `Partida[]` direto. O mesmo estado
  * guarda as duas formas, e quem normaliza é o render.
  *
  * É exatamente o tipo de acoplamento que quebra em silêncio quando alguém
@@ -92,11 +92,17 @@ describe('MinhasPartidas — as duas abas', () => {
     expect(screen.queryByRole('heading', { name: 'Criar Partida' })).not.toBeInTheDocument()
   })
 
+  it('o endereço antigo do modal leva para a tela de criação', async () => {
+    buscaParticipando.mockResolvedValue(envelope([]))
+    renderWithProviders(<MinhasPartidas />, { route: '/minhas-partidas?action=criar' })
+    await waitFor(() => expect(navegar).toHaveBeenCalledWith('/criar-partida', { replace: true }))
+  })
+
   it('trocar de aba busca no outro endpoint', async () => {
     const { user } = renderWithProviders(<MinhasPartidas />)
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
 
-    await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
 
     await waitFor(() => expect(buscaCriadas).toHaveBeenCalled())
   })
@@ -151,7 +157,7 @@ describe('MinhasPartidas — ações de organizador', () => {
     buscaCriadas.mockResolvedValue(envelope(partidas))
     const resultado = renderWithProviders(<MinhasPartidas />)
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
-    await resultado.user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await resultado.user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
     await screen.findByText('Arena Sul')
     return resultado
   }
@@ -161,12 +167,12 @@ describe('MinhasPartidas — ações de organizador', () => {
     const { user } = renderWithProviders(<MinhasPartidas />)
     await screen.findByText('Arena Sul')
 
-    expect(screen.queryByText(/PIX: pix@arena.com/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Pix: pix@arena.com/)).not.toBeInTheDocument()
 
     buscaCriadas.mockResolvedValue(envelope([PARTIDA_ABERTA]))
-    await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
 
-    expect(await screen.findByText(/PIX: pix@arena.com/)).toBeInTheDocument()
+    expect(await screen.findByText(/Pix: pix@arena.com/)).toBeInTheDocument()
   })
 
   it('oferece sortear, finalizar e cancelar em partida aberta', async () => {
@@ -236,7 +242,7 @@ describe('MinhasPartidas — ações de organizador', () => {
     expect(buscaCriadas).toHaveBeenCalledTimes(1)
     await act(async () => vi.advanceTimersByTimeAsync(916))
     expect(buscaCriadas).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('button', { name: 'Criados por mim' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Criadas por mim' })).toHaveFocus()
     vi.useRealTimers()
   })
 })
@@ -253,7 +259,7 @@ describe('MinhasPartidas — sorteio de times', () => {
     buscaCriadas.mockResolvedValue(envelope([PARTIDA]))
     const resultado = renderWithProviders(<MinhasPartidas />)
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
-    await resultado.user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await resultado.user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
     await resultado.user.click(await screen.findByRole('button', { name: /sortear times/i }))
     return resultado
   }
@@ -364,11 +370,11 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
     expect((await vazio()).getByRole('button', { name: 'Quero Jogar' })).toBeInTheDocument()
   })
 
-  it('a aba Criados por mim convida a abrir uma', async () => {
+  it('a aba Criadas por mim convida a abrir uma', async () => {
     const { user } = renderWithProviders(<MinhasPartidas />)
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
 
-    await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
 
     expect(await screen.findByText('Você ainda não criou uma partida')).toBeInTheDocument()
     expect((await vazio()).getByRole('button', { name: 'Criar Partida' })).toBeInTheDocument()
@@ -385,7 +391,7 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
     await user.click((await vazio()).getByRole('button', { name: 'Quero Jogar' }))
     expect(navegar).toHaveBeenCalledWith('/quero-jogar')
 
-    await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
     await user.click((await vazio()).getByRole('button', { name: 'Criar Partida' }))
     expect(navegar).toHaveBeenCalledWith('/criar-partida')
   })
@@ -404,7 +410,7 @@ describe('MinhasPartidas — o vazio de cada aba (#379)', () => {
     await waitFor(() => expect(buscaParticipando).toHaveBeenCalled())
     expect(screen.queryByText('Você ainda não entrou em uma partida')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Criados por mim' }))
+    await user.click(screen.getByRole('button', { name: 'Criadas por mim' }))
 
     expect(await screen.findByText('Você ainda não criou uma partida')).toBeInTheDocument()
   })

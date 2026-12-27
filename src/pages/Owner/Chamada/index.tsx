@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useEspacoDoEndereco } from '../../../hooks/useEspacoDoEndereco'
 import { toast } from 'sonner'
 import { usePageHeader } from '../../../components/DashboardLayout/pageHeader'
+import { NotaDeObrigatorios, Obrigatorio } from '../../../components/CampoObrigatorio'
 import { chaves } from '../../../lib/queryClient'
 import { aulasService } from '../../../services/aulas'
 import { toastErroDeApi } from '../../../utils/toastErro'
@@ -33,6 +34,6 @@ export default function OwnerChamada() {
           procurado nos do dono (web#520). */}
       {procurando ? <Estado>Procurando o espaço da turma…</Estado> : !placeId || !turmaId ? <Estado role="alert">Não achamos esta turma nos seus espaços. Volte para Turmas e abra a turma por lá.</Estado> : aulas.isPending ? <Estado>Carregando aulas…</Estado> : aulas.data?.length ? <Lista>{aulas.data.map(a => <Linha key={a.id}><span>{hora(a.inicio)}–{hora(a.fim)} · {a.status.toLowerCase()}</span><Botao onClick={()=>setAulaId(a.id)} disabled={a.status==='CANCELADA'}>{a.status==='DADA'?'Corrigir chamada':'Abrir chamada'}</Botao></Linha>)}</Lista> : <Estado>Nenhuma aula neste dia.</Estado>}
     </Caixa>
-    {aulaId && <Caixa><Titulo>Alunos</Titulo>{chamada.isPending ? <Estado>Carregando alunos…</Estado> : <Lista>{chamada.data?.alunos.map(a => <Linha key={a.matriculaId}><span><strong>{a.nome}</strong>{marcacoes[a.matriculaId]===null && <NaoChamado> · não chamado</NaoChamado>}</span><Opcoes><label><input type="radio" name={a.matriculaId} checked={marcacoes[a.matriculaId]===true} onChange={()=>setMarcacoes(m=>({...m,[a.matriculaId]:true}))}/>Veio</label><label><input type="radio" name={a.matriculaId} checked={marcacoes[a.matriculaId]===false} onChange={()=>setMarcacoes(m=>({...m,[a.matriculaId]:false}))}/>Faltou</label></Opcoes></Linha>)}</Lista>}<Botao disabled={!marcadas||salvar.isPending} onClick={()=>salvar.mutate(undefined)}>Salvar chamada</Botao></Caixa>}
+    {aulaId && <Caixa><Titulo>Alunos</Titulo>{!chamada.isPending && (chamada.data?.alunos.length ?? 0) > 0 && <NotaDeObrigatorios />}{chamada.isPending ? <Estado>Carregando alunos…</Estado> : <Lista>{chamada.data?.alunos.map(a => <Linha key={a.matriculaId}><span><strong>{a.nome}<Obrigatorio /></strong>{marcacoes[a.matriculaId]===null && <NaoChamado> · não chamado</NaoChamado>}</span><Opcoes><label><input type="radio" name={a.matriculaId} aria-required="true" checked={marcacoes[a.matriculaId]===true} onChange={()=>setMarcacoes(m=>({...m,[a.matriculaId]:true}))}/>Veio</label><label><input type="radio" name={a.matriculaId} aria-required="true" checked={marcacoes[a.matriculaId]===false} onChange={()=>setMarcacoes(m=>({...m,[a.matriculaId]:false}))}/>Faltou</label></Opcoes></Linha>)}</Lista>}{!marcadas && !chamada.isPending && <Ajuda>Marque se cada aluno veio ou faltou para salvar.</Ajuda>}<Botao disabled={!marcadas||salvar.isPending} onClick={()=>salvar.mutate(undefined)}>Salvar chamada</Botao></Caixa>}
   </div>
 }
