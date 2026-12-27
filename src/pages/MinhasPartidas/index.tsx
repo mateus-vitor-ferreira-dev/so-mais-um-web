@@ -49,14 +49,14 @@ import SegurarParaConfirmar from '../../components/SegurarParaConfirmar'
  */
 const VAZIO_POR_ABA = {
   participating: {
-    titulo: 'Você não está em nenhuma partida',
-    texto: 'Partida é onde o Só+1 acontece. Procure uma perto de você, entre, e o seu histórico começa no primeiro jogo.',
+    titulo: 'Você ainda não entrou em uma partida',
+    texto: 'Encontre uma partida com vaga e entre no jogo.',
     botao: 'Quero Jogar',
     destino: '/quero-jogar',
   },
   created: {
-    titulo: 'Você nunca criou nenhuma partida',
-    texto: 'Criar é escolher a quadra, o horário e quantas vagas — o resto é a galera preenchendo. Você fica com o controle de quem entra.',
+    titulo: 'Você ainda não criou uma partida',
+    texto: 'Escolha quadra, horário e vagas para abrir o jogo.',
     botao: 'Criar Partida',
     destino: '/criar-partida',
   },
@@ -74,7 +74,7 @@ interface FormularioPartida {
 }
 
 export default function MinhasPartidas() {
-  usePageHeader('Minhas Partidas', 'Gerencie as partidas que você criou ou está participando.')
+  usePageHeader('Minhas Partidas', 'Onde você joga e o que criou.')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -163,7 +163,7 @@ export default function MinhasPartidas() {
     // partida criada com metade das regras.
     const seloSemSelo = requisitos.find((r) => r.type === 'BADGE' && (r.params?.badges?.length ?? 0) === 0)
     if (seloSemSelo) {
-      toast.error('Marque ao menos um selo, ou remova a regra de selo.')
+      toast.error('Escolha um selo ou remova essa regra.')
       return
     }
 
@@ -210,18 +210,18 @@ export default function MinhasPartidas() {
       setActiveTab('created')
       invalidarPartidas()
     } catch (error) {
-      toast.error(mensagemDeErro(error, 'Erro ao criar partida'))
+      toast.error(mensagemDeErro(error, 'Não foi possível criar a partida.'))
     }
   }
 
   const copyPix = (key: string) => {
     navigator.clipboard.writeText(key)
-    toast.success('Chave PIX copiada!')
+    toast.success('Chave Pix copiada.')
   }
 
 
   const finalizarPartida = async (ev: Partida) => {
-    if (!window.confirm('Tem certeza que deseja finalizar esta partida?')) return
+    if (!window.confirm('Finalizar esta partida?')) return
     try {
       await playerService.updateEventStatus(ev.courtId, ev.id, 'FINISHED')
       toast.success('Partida finalizada.')
@@ -258,7 +258,7 @@ export default function MinhasPartidas() {
         <PageActions>
           <CreateButton onClick={() => navigate('/criar-partida')}>
             <Plus size={18} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-            Criar Partida
+            Criar partida
           </CreateButton>
         </PageActions>
 
@@ -346,7 +346,7 @@ export default function MinhasPartidas() {
                             <ShieldCheck size={14} /> Regras de acesso
                           </SortearBtn>
                           <SortearBtn onClick={(e) => { e.stopPropagation(); setDrawEvent(ev) }}>
-                            <Shuffle size={14} /> Sortear Times
+                            <Shuffle size={14} /> Sortear times
                           </SortearBtn>
                           <AcoesDoStatus>
                             <Botao tamanho="pequeno" icone={<Flag />} onClick={(e) => { e.stopPropagation(); void finalizarPartida(ev) }}>
@@ -363,7 +363,7 @@ export default function MinhasPartidas() {
                       )}
                       {ev.status === 'FINISHED' && (
                         <Botao tamanho="pequeno" onClick={(e) => { e.stopPropagation(); setAttendanceEvent(ev) }}>
-                          <CheckSquare size={13} /> Confirmar Presenças
+                          <CheckSquare size={13} /> Confirmar presenças
                         </Botao>
                       )}
                     </>
@@ -378,10 +378,10 @@ export default function MinhasPartidas() {
         {isModalOpen && (
           <ModalOverlay>
             <ModalContent>
-              <h2>Criar Partida</h2>
+              <h2>Criar partida</h2>
               <Form onSubmit={handleSubmit(onSubmit)}>
                 <div>
-                  <label>Quadra / Local</label>
+                  <label>Quadra</label>
                   <select {...register('courtId', { required: true })}>
                     <option value="">Selecione a quadra</option>
                     {courts.map((court: Court) => (
@@ -403,7 +403,7 @@ export default function MinhasPartidas() {
                 </div>
                 <div style={{ display: 'flex', gap: 16 }}>
                   <div style={{ flex: 1 }}>
-                    <label>Nº de Participantes</label>
+                    <label>Número de vagas</label>
                     <input type="number" {...register('maxPlayers', { required: true })} min="2" />
                   </div>
                   <div style={{ flex: 1 }}>
@@ -412,8 +412,8 @@ export default function MinhasPartidas() {
                   </div>
                 </div>
                 <div>
-                  <label>Chave PIX (Para receber)</label>
-                  <input type="text" {...register('pixKey', { required: true })} placeholder="CPF, Email, Telefone..." />
+                  <label>Chave Pix para receber</label>
+                  <input type="text" {...register('pixKey', { required: true })} placeholder="CPF, e-mail ou telefone" />
                 </div>
 
                 {/* Visibilidade e requisitos, na criação (#228). O mesmo

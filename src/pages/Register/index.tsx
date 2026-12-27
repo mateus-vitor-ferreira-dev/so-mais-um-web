@@ -142,7 +142,7 @@ export default function Register({ initialMode = 'register' }) {
       }
       redirectByRole(res.data.user.role)
     } catch (err) {
-      const msg = mensagemDeErro(err, 'Algo deu errado. Tente novamente.')
+      const msg = mensagemDeErro(err, 'Não foi possível continuar. Tente de novo.')
       setError('root', { message: msg })
     }
   }
@@ -152,7 +152,7 @@ export default function Register({ initialMode = 'register' }) {
       const res = await googleLogin(accessToken)
       redirectByRole(res.data.user.role)
     } catch {
-      setError('root', { message: 'Erro ao entrar com Google.' })
+      setError('root', { message: 'Não foi possível entrar com o Google. Tente de novo.' })
     }
   }
 
@@ -166,13 +166,13 @@ export default function Register({ initialMode = 'register' }) {
 
       <FormTitle>{isRegister ? 'Crie sua conta' : 'Entre na sua conta'}</FormTitle>
       <FormSubtitle>
-        {isRegister ? 'É rápido, grátis e sem enrolação.' : 'Bem-vindo de volta!'}
+        {isRegister ? 'É rápido e grátis.' : 'Que bom ter você de volta.'}
       </FormSubtitle>
 
       {/* Botão do Google OAuth — o script do GIS só desce depois de um sinal
           de intenção. Ver src/components/LoginComGoogle. */}
       <LoginComGoogle
-        rotulo={isRegister ? 'Cadastrar com o Google' : 'Fazer Login com o Google'}
+        rotulo={isRegister ? 'Criar conta com o Google' : 'Entrar com o Google'}
         desabilitado={isSubmitting}
         onSucesso={entrarComGoogle}
         onErro={(message) => setError('root', { message })}

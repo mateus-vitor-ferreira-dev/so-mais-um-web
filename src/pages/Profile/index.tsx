@@ -134,7 +134,7 @@ export default function Profile() {
       // aparecia na tela e nunca chegava ao PATCH.
       setProfileValue('avatarUrl', url, { shouldValidate: true, shouldDirty: true })
     } catch {
-      setUploadError('Erro ao fazer upload. Tente novamente.')
+      setUploadError('Não foi possível enviar a foto. Tente de novo.')
     } finally {
       setUploading(false)
       e.target.value = ''
@@ -181,9 +181,9 @@ export default function Profile() {
     try {
       await usersService.updateMe(Object.fromEntries(alterado))
       await refreshUser()
-      toast.success('Perfil atualizado com sucesso!')
+      toast.success('Perfil atualizado.')
     } catch (err) {
-      setSaveError(mensagemDeErro(err, 'Erro ao salvar o perfil.'))
+      setSaveError(mensagemDeErro(err, 'Não foi possível salvar o perfil.'))
     }
   }
 
@@ -205,9 +205,9 @@ export default function Profile() {
       resetPwd()
       setCurrentPwd('')
       setPwdStep(1)
-      toast.success('Senha alterada com sucesso!')
+      toast.success('Senha alterada.')
     } catch (err) {
-      const msg = mensagemDeErro(err, 'Erro ao alterar senha.')
+      const msg = mensagemDeErro(err, 'Não foi possível alterar a senha.')
       setPwdStep(1)
       setCurrentPwdErr(msg)
     }

@@ -14,10 +14,10 @@ import {
 } from './styles'
 
 const BENEFITS = [
-  'Painel de gestão completo',
+  'Agenda e gestão do espaço',
   'Quadras e horários ilimitados',
-  'Solicitações de jogadores em tempo real',
-  'Relatórios e histórico de eventos',
+  'Solicitações de jogadores no painel',
+  'Números e histórico de partidas',
   // Era 'Suporte prioritário', que ninguém sabia medir. Agora é o que existe:
   // a conversa com a equipe dentro do painel (web#472, épico api#570).
   'Suporte direto pelo painel',
@@ -100,9 +100,9 @@ export default function OwnerAccess() {
           Só+1
           <span>Portal de Parceiros</span>
         </HeroLogo>
-        <HeroTitle>Gerencie sua arena na palma da mão</HeroTitle>
+        <HeroTitle>Encha a agenda. Organize o espaço.</HeroTitle>
         <HeroSub>
-          Cadastre seu estabelecimento, gerencie quadras e receba solicitações de jogadores — tudo em um único painel.
+          Cadastre seu espaço, organize as quadras e receba solicitações de jogadores.
         </HeroSub>
         <BenefitsList>
           {BENEFITS.map((b) => <BenefitItem key={b}>{b}</BenefitItem>)}
@@ -122,7 +122,7 @@ export default function OwnerAccess() {
             <CardHead>
               <CardTitle>Convite inválido</CardTitle>
               <CardSub>
-                Este link de convite é inválido ou já expirou. Entre em contato com a equipe Só+1 para receber um novo convite.
+                Este link é inválido ou expirou. Peça um novo convite à equipe Só+1.
               </CardSub>
             </CardHead>
           )}
@@ -139,8 +139,8 @@ export default function OwnerAccess() {
                     ela, e é a primeira coisa que quem chegou pelo e-mail quer ver
                     confirmada. */}
                 {cortesia
-                  ? `Convite válido — a conta já nasce com ${cortesia.dias} ${cortesia.dias === 1 ? 'dia' : 'dias'} de cortesia no plano ${cortesia.planoNome}, contados a partir do cadastro`
-                  : 'Convite válido — bem-vindo ao portal de parceiros'}
+                  ? `Convite válido. A conta recebe ${cortesia.dias} ${cortesia.dias === 1 ? 'dia' : 'dias'} de cortesia no plano ${cortesia.planoNome}, contados a partir do cadastro.`
+                  : 'Convite válido. Bem-vindo ao portal de parceiros.'}
               </LockBadge>
 
               <Tabs>
@@ -203,7 +203,7 @@ export default function OwnerAccess() {
                   )}
 
                   <SubmitBtn type="submit" disabled={regForm.formState.isSubmitting}>
-                    {regForm.formState.isSubmitting ? 'Criando conta…' : 'Criar conta de parceiro →'}
+                    {regForm.formState.isSubmitting ? 'Criando conta…' : 'Criar conta'}
                   </SubmitBtn>
                 </Form>
               ) : (
@@ -242,7 +242,7 @@ export default function OwnerAccess() {
                   )}
 
                   <SubmitBtn type="submit" disabled={loginForm.formState.isSubmitting}>
-                    {loginForm.formState.isSubmitting ? 'Entrando…' : 'Entrar no painel →'}
+                    {loginForm.formState.isSubmitting ? 'Entrando…' : 'Entrar no painel'}
                   </SubmitBtn>
                 </Form>
               )}

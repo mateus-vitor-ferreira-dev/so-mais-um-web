@@ -108,7 +108,7 @@ export default function AdminUsers() {
     regular: porPapel?.PLAYER ?? 0,
   }
 
-  usePageHeader("Gestão de Usuários", "Gerencie papéis, filtre e monitore todos os usuários da plataforma")
+  usePageHeader("Gestão de Usuários", "Encontre pessoas e mude papéis.")
 
   return (
     <>

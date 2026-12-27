@@ -56,7 +56,7 @@ const MAX_PRICE = 200
 const MapaDaBusca = lazy(() => import('../../components/MapaDaBusca'))
 
 export default function QueroJogar() {
-  usePageHeader('Quero Jogar', 'Encontre a partida perfeita para você participar hoje.')
+  usePageHeader('Quero Jogar', 'Encontre uma partida e entre no jogo.')
   const { user } = useAuth()
   const { sports: allSports } = useSports()
   const [searchParams] = useSearchParams()
@@ -212,7 +212,7 @@ export default function QueroJogar() {
       await playerService.joinEvent(courtId, eventId)
       queryClient.invalidateQueries({ queryKey: ['eventos'] })
     } catch (error) {
-      toast.error(mensagemDeErro(error, 'Erro ao entrar na partida'))
+      toast.error(mensagemDeErro(error, 'Não foi possível entrar na partida. Tente de novo.'))
     }
   }
 
@@ -330,7 +330,7 @@ export default function QueroJogar() {
 
               <FilterRow>
                 <FilterGroup>
-                  <FilterLabel>Arena / Estabelecimento</FilterLabel>
+                  <FilterLabel>Espaço</FilterLabel>
                   <FilterSelect
                     value={filterArena}
                     onChange={e => setFilterArena(e.target.value)}
@@ -363,7 +363,7 @@ export default function QueroJogar() {
                     <span className="toggle-track">
                       <span className="toggle-thumb" />
                     </span>
-                    Com vagas disponíveis
+                    Somente com vagas
                   </FilterToggle>
                 </FilterGroup>
 
@@ -401,9 +401,9 @@ export default function QueroJogar() {
                             usar minha localização
                           </button>
                         ) : estadoDaOrigem === 'indisponivel' ? (
-                          'Este navegador não informa localização — '
+                          'Este navegador não informa localização. '
                         ) : (
-                          'Você não liberou a localização — '
+                          'Você não liberou a localização. '
                         )}
                         {!podePedir && (
                           <button type="button" onClick={() => navigate('/perfil')}>

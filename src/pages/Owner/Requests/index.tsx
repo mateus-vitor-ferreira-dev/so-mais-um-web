@@ -152,7 +152,7 @@ export default function OwnerRequests() {
     rejected: requests.filter((r) => r.status === 'REJECTED').length,
   }
 
-  usePageHeader("Minhas Solicitações", "Acompanhe o status das suas solicitações de cadastro de estabelecimentos")
+  usePageHeader("Minhas Solicitações", "Seus pedidos de cadastro.")
 
   return (
     <>
