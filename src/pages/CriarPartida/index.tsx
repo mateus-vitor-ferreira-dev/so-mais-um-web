@@ -77,10 +77,7 @@ const schema = yup.object({
     .transform(numeroOuIndefinido)
     .moreThan(0, 'Informe um valor maior que zero')
     .required('Informe o valor total da partida'),
-  pixKey: yup
-    .string()
-    .trim()
-    .required('Informe a chave Pix para pagamento'),
+  pixKey: yup.string().trim().default(''),
 })
 
 type FormValues = yup.InferType<typeof schema>
@@ -617,18 +614,15 @@ export default function CriarPartida() {
               </Row>
 
               <Field>
-                <Label htmlFor="criar-partida-pix">Chave Pix<Obrigatorio /></Label>
+                <Label htmlFor="criar-partida-pix">Chave Pix</Label>
                 <Input
-                  aria-required
                   id="criar-partida-pix"
                   placeholder="Sua chave Pix"
                   {...register('pixKey')}
-                  $error={!!errors.pixKey}
                 />
-                {errors.pixKey && <ErrorMsg>{errors.pixKey.message}</ErrorMsg>}
                 {/* Os formatos aceitos ficam no texto de apoio, e não no exemplo do campo:
                     a 360px o exemplo saía cortado em "…ou chave" (#511). */}
-                <HintMsg>CPF, e-mail, telefone ou chave aleatória. Os jogadores pagarão por essa chave.</HintMsg>
+                <HintMsg>CPF, e-mail, telefone ou chave aleatória. Sem chave, combine o pagamento com os jogadores.</HintMsg>
               </Field>
 
               {/* Quem vê e quem entra (#228). O mesmo componente edita a partida
