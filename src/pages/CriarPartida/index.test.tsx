@@ -199,13 +199,13 @@ describe('CriarPartida — chegar ao formulário', () => {
 })
 
 describe('CriarPartida — validação do formulário', () => {
-  it('não envia nada com o formulário vazio e cobra os quatro obrigatórios', async () => {
+  it('não envia nada com o formulário vazio e cobra os três obrigatórios', async () => {
     const { user } = await vaiAteOFormulario()
 
     await user.click(screen.getByRole('button', { name: /criar partida/i }))
 
     expect(await screen.findByText('Informe a data e horário')).toBeInTheDocument()
-    expect(screen.getByText('Informe a chave Pix para pagamento')).toBeInTheDocument()
+    expect(screen.getByLabelText('Chave Pix')).not.toHaveAttribute('aria-required')
     expect(screen.getByLabelText('Data e horário')).toHaveAttribute('aria-required', 'true')
     expect(screen.getByLabelText('Duração (minutos)')).not.toHaveAttribute('aria-required')
     // As duas de baixo eram `Informe um número válido` e `Informe um valor
@@ -318,6 +318,20 @@ describe('CriarPartida — envio', () => {
     expect(payload.date).toBe(new Date('2027-06-10T19:00').toISOString())
 
     expect(await screen.findByText('Partida criada!')).toBeInTheDocument()
+  })
+
+  it('cria a partida sem chave Pix, que é opcional', async () => {
+    criaEvento.mockResolvedValue(envelope({ id: 'partida-nova' } as never))
+    const { container, user } = await vaiAteOFormulario()
+    const campos = preenche(container)
+
+    await user.type(campos.data, '2027-06-10T19:00')
+    await user.type(campos.vagas, '10')
+    await user.type(campos.valor, '200')
+    await user.click(campos.enviar)
+
+    await waitFor(() => expect(criaEvento).toHaveBeenCalledTimes(1))
+    expect(criaEvento.mock.calls[0][1].pixKey).toBe('')
   })
 
   it('renderiza na tela a mensagem de erro que a API devolveu', async () => {
